@@ -43,6 +43,7 @@ import type {
   HealthStatus,
   ListCreativeAssetsParams,
   ListDriveAssetsParams,
+  ListReleasesParams,
   ListSongsParams,
   LyricVersion,
   LyricVersionInput,
@@ -1342,20 +1343,27 @@ export const useUpdateCreativeAsset = <TError = ErrorType<void>,
       return useMutation(getUpdateCreativeAssetMutationOptions(options), queryClient);
     }
 
-export const getListReleasesUrl = () => {
+export const getListReleasesUrl = (params?: ListReleasesParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/releases`
+  return stringifiedParams.length > 0 ? `/api/releases?${stringifiedParams}` : `/api/releases`
 }
 
 /**
- * @summary List release and album records
+ * @summary Search and filter release records
  */
-export const listReleases = async ( options?: Parameters<typeof customFetch>[1]): Promise<Release[]> => {
+export const listReleases = async (params?: ListReleasesParams, options?: Parameters<typeof customFetch>[1]): Promise<Release[]> => {
 
-  return customFetch<Release[]>(getListReleasesUrl(),
+  return customFetch<Release[]>(getListReleasesUrl(params),
   {
     ...options,
     method: 'GET'
@@ -1368,23 +1376,23 @@ export const listReleases = async ( options?: Parameters<typeof customFetch>[1])
 
 
 
-export const getListReleasesQueryKey = () => {
+export const getListReleasesQueryKey = (params?: ListReleasesParams,) => {
     return [
-    `/api/releases`
+    `/api/releases`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getListReleasesQueryOptions = <TData = Awaited<ReturnType<typeof listReleases>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReleases>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+export const getListReleasesQueryOptions = <TData = Awaited<ReturnType<typeof listReleases>>, TError = ErrorType<unknown>>(params?: ListReleasesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReleases>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListReleasesQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getListReleasesQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listReleases>>> = ({ signal }) => listReleases({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listReleases>>> = ({ signal }) => listReleases(params, { signal, ...requestOptions });
 
 
 
@@ -1398,7 +1406,7 @@ export type ListReleasesQueryError = ErrorType<unknown>
 
 
 export function useListReleases<TData = Awaited<ReturnType<typeof listReleases>>, TError = ErrorType<unknown>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReleases>>, TError, TData>> & Pick<
+ params: undefined |  ListReleasesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReleases>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listReleases>>,
           TError,
@@ -1408,7 +1416,7 @@ export function useListReleases<TData = Awaited<ReturnType<typeof listReleases>>
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useListReleases<TData = Awaited<ReturnType<typeof listReleases>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReleases>>, TError, TData>> & Pick<
+ params?: ListReleasesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReleases>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listReleases>>,
           TError,
@@ -1418,19 +1426,19 @@ export function useListReleases<TData = Awaited<ReturnType<typeof listReleases>>
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useListReleases<TData = Awaited<ReturnType<typeof listReleases>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReleases>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ params?: ListReleasesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReleases>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary List release and album records
+ * @summary Search and filter release records
  */
 
 export function useListReleases<TData = Awaited<ReturnType<typeof listReleases>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReleases>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ params?: ListReleasesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReleases>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getListReleasesQueryOptions(options)
+  const queryOptions = getListReleasesQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

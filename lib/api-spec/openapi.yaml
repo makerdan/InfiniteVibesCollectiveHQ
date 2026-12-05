@@ -297,7 +297,30 @@ paths:
     get:
       operationId: listReleases
       tags: [releases]
-      summary: List release and album records
+      summary: Search and filter release records
+      parameters:
+        - in: query
+          name: search
+          description: Case-insensitive search across release titles
+          schema:
+            type: string
+        - in: query
+          name: type
+          description: Filter by release format
+          schema:
+            $ref: "#/components/schemas/ReleaseType"
+        - in: query
+          name: dateFrom
+          description: Include releases on or after this date
+          schema:
+            type: string
+            pattern: '^\d{4}-\d{2}-\d{2}$'
+        - in: query
+          name: dateTo
+          description: Include releases on or before this date
+          schema:
+            type: string
+            pattern: '^\d{4}-\d{2}-\d{2}$'
       responses:
         "200":
           description: Release catalog

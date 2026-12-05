@@ -483,6 +483,27 @@ releaseId?: number;
 limit?: number;
 };
 
+export type ListReleasesParams = {
+/**
+ * Case-insensitive search across release titles
+ */
+search?: string;
+/**
+ * Filter by release format
+ */
+type?: ReleaseType;
+/**
+ * Include releases on or after this date
+ * @pattern ^\d{4}-\d{2}-\d{2}$
+ */
+dateFrom?: string;
+/**
+ * Include releases on or before this date
+ * @pattern ^\d{4}-\d{2}-\d{2}$
+ */
+dateTo?: string;
+};
+
 export type FindDriveFoldersParams = {
 name: string;
 };

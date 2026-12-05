@@ -1,10 +1,11 @@
-import { desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, gte, ilike, inArray, lte, sql } from "drizzle-orm";
 import { Router, type IRouter } from "express";
 import {
   CreateReleaseBody,
   CreateReleaseResponse,
   GetReleaseParams,
   GetReleaseResponse,
+  ListReleasesQueryParams,
   ListReleasesResponse,
   UpdateReleaseBody,
   UpdateReleaseParams,
@@ -52,7 +53,34 @@ function validDateOnly(value: string): boolean {
   );
 }
 
-router.get("/releases", async (_req, res): Promise<void> => {
+router.get("/releases", async (req, res): Promise<void> => {
+  const parsed = ListReleasesQueryParams.safeParse(req.query);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  const { search, type, dateFrom, dateTo } = parsed.data;
+  if (
+    (dateFrom != null && !validDateOnly(dateFrom)) ||
+    (dateTo != null && !validDateOnly(dateTo))
+  ) {
+    res.status(400).json({ error: "Enter release dates as YYYY-MM-DD." });
+    return;
+  }
+  if (dateFrom && dateTo && dateFrom > dateTo) {
+    res.status(400).json({ error: "The start date must be on or before the end date." });
+    return;
+  }
+
+  const filters = [];
+  if (search?.trim()) {
+    filters.push(ilike(releasesTable.title, `%${search.trim()}%`));
+  }
+  if (type) filters.push(eq(releasesTable.type, type));
+  if (dateFrom) filters.push(gte(releasesTable.releaseDate, dateFrom));
+  if (dateTo) filters.push(lte(releasesTable.releaseDate, dateTo));
+
   const rows = await db
     .select({
       release: releasesTable,
@@ -68,6 +96,7 @@ router.get("/releases", async (_req, res): Promise<void> => {
       creativeAssetsTable,
       eq(creativeAssetsTable.releaseId, releasesTable.id),
     )
+    .where(filters.length ? and(...filters) : undefined)
     .groupBy(releasesTable.id)
     .orderBy(desc(releasesTable.updatedAt));
   res.json(

@@ -445,8 +445,19 @@ export const UpdateCreativeAssetResponse = zod.object({
 
 
 /**
- * @summary List release and album records
+ * @summary Search and filter release records
  */
+export const listReleasesQueryDateFromRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const listReleasesQueryDateToRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const ListReleasesQueryParams = zod.object({
+  "search": zod.coerce.string().optional().describe('Case-insensitive search across release titles'),
+  "type": zod.enum(['single', 'ep', 'album', 'deluxe', 'compilation']).optional().describe('Filter by release format'),
+  "dateFrom": zod.coerce.string().regex(listReleasesQueryDateFromRegExp).optional().describe('Include releases on or after this date'),
+  "dateTo": zod.coerce.string().regex(listReleasesQueryDateToRegExp).optional().describe('Include releases on or before this date')
+})
+
 export const ListReleasesResponseItem = zod.object({
   "id": zod.int(),
   "title": zod.string(),

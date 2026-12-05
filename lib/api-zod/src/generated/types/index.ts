@@ -28,6 +28,7 @@ export * from './healthStatus';
 export * from './listCreativeAssetsParams';
 export * from './listDriveAssetsKind';
 export * from './listDriveAssetsParams';
+export * from './listReleasesParams';
 export * from './listSongsParams';
 export * from './lyricVersion';
 export * from './lyricVersionInput';
