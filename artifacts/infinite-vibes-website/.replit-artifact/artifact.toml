@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Infinite Vibes Collective Website"
+description = "The public Infinite Vibes Collective website with its original Home, Collective Music, About, and Contact pages."
+version = "1.0.0"
+id = "artifacts/infinite-vibes-website"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23697
+
+[services.development]
+run = "pnpm --filter @workspace/infinite-vibes-website run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/infinite-vibes-website", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/infinite-vibes-website/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23697"
+BASE_PATH = "/"

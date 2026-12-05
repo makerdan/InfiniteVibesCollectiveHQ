@@ -1,5 +1,5 @@
 kind = "web"
-previewPath = "/"
+previewPath = "/hq"
 title = "Infinite Vibes Collective HQ"
 description = "A private music catalog and release headquarters for Infinite Vibes Collective. Organize songs, versions, lyrics, Drive assets, and release readiness from one workspace."
 version = "1.0.0"
@@ -8,7 +8,7 @@ router = "path"
 
 [[services]]
 name = "web"
-paths = [ "/" ]
+paths = [ "/hq" ]
 localPort = 21383
 
 [services.development]
@@ -25,4 +25,4 @@ to = "/index.html"
 
 [services.env]
 PORT = "21383"
-BASE_PATH = "/"
+BASE_PATH = "/hq"

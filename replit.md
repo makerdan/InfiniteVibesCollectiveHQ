@@ -1,9 +1,14 @@
-# Infinite Vibes Collective HQ
+# Infinite Vibes Collective
 
-A private music headquarters for organizing one artist's songs and connecting their creative files from Google Drive.
+The public Infinite Vibes Collective website and private music headquarters live in this project.
+
+- `/` — public website with Home, Collective Music, About, and Contact pages. Keep it publicly accessible; it must not load Clerk or call private HQ APIs.
+- `/hq` — private music headquarters for organizing songs, releases, and creative files. Sign-in, account creation, and all HQ navigation stay under this path.
 
 ## Run & Operate
 
+- `pnpm --filter @workspace/infinite-vibes-website run dev` — run the public website
+- `pnpm --filter @workspace/infinite-vibes-hq run dev` — run the private HQ
 - `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
@@ -23,6 +28,7 @@ A private music headquarters for organizing one artist's songs and connecting th
 ## Where things live
 
 - `artifacts/infinite-vibes-hq` — React/Vite web app
+- `artifacts/infinite-vibes-website` — public React/Vite website
 - `artifacts/api-server/src/routes` — API routes for authentication, songs, lyrics, releases, creative assets, and Drive indexing
 - `lib/db/src/schema` — PostgreSQL schema source
 - `lib/api-spec/openapi.yaml` — API contract source; run codegen after changes

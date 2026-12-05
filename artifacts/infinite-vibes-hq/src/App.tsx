@@ -102,10 +102,10 @@ function ClerkCacheSync() {
 }
 
 function SignInPage() {
-  return <div className="auth-backdrop"><BrandStamp /><SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} /></div>;
+  return <div className="auth-backdrop"><BrandStamp /><SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} forceRedirectUrl={`${basePath}/dashboard`} /></div>;
 }
 function SignUpPage() {
-  return <div className="auth-backdrop"><BrandStamp /><SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} /></div>;
+  return <div className="auth-backdrop"><BrandStamp /><SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} forceRedirectUrl={`${basePath}/dashboard`} /></div>;
 }
 
 function BrandStamp() {
