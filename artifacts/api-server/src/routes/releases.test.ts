@@ -12,12 +12,13 @@ import {
 } from "@workspace/db";
 import releasesRouter from "./releases";
 
-test("tracklist replacement preserves order and rejects invalid updates safely", async () => {
+test("release pages, tracklists, and stale metadata updates stay safe", async () => {
   const app = express();
   app.use(express.json());
   app.use(releasesRouter);
   const server = app.listen(0, "127.0.0.1");
   let releaseId: number | undefined;
+  let paginationReleaseIds: number[] = [];
   let songIds: number[] = [];
 
   try {
@@ -26,6 +27,65 @@ test("tracklist replacement preserves order and rejects invalid updates safely",
     assert.ok(address && typeof address !== "string");
 
     const stamp = Date.now();
+    const paginationReleases = await db
+      .insert(releasesTable)
+      .values([
+        { title: `Pagination fixture ${stamp} A` },
+        { title: `Pagination fixture ${stamp} B` },
+        { title: `Pagination fixture ${stamp} C` },
+        {
+          title: `Pagination fixture ${stamp} D`,
+          type: "album",
+          status: "preparing",
+        },
+      ])
+      .returning({ id: releasesTable.id });
+    paginationReleaseIds = paginationReleases.map(({ id }) => id);
+    const [firstPageResponse, secondPageResponse, filteredPageResponse, oversizedPageResponse] =
+      await Promise.all([
+        fetch(
+          `http://127.0.0.1:${address.port}/releases?search=${encodeURIComponent(`Pagination fixture ${stamp}`)}&type=single&page=1&pageSize=2`,
+        ),
+        fetch(
+          `http://127.0.0.1:${address.port}/releases?search=${encodeURIComponent(`Pagination fixture ${stamp}`)}&type=single&page=2&pageSize=2`,
+        ),
+        fetch(
+          `http://127.0.0.1:${address.port}/releases?search=${encodeURIComponent(`Pagination fixture ${stamp}`)}&status=preparing&page=1&pageSize=2`,
+        ),
+        fetch(
+          `http://127.0.0.1:${address.port}/releases?page=1&pageSize=101`,
+        ),
+      ]);
+    assert.equal(firstPageResponse.status, 200);
+    assert.equal(secondPageResponse.status, 200);
+    assert.equal(filteredPageResponse.status, 200);
+    assert.equal(oversizedPageResponse.status, 400);
+    const firstPage = (await firstPageResponse.json()) as {
+      items: { id: number }[];
+      page: number;
+      pageSize: number;
+      total: number;
+      totalPages: number;
+    };
+    const secondPage = (await secondPageResponse.json()) as typeof firstPage;
+    const filteredPage = (await filteredPageResponse.json()) as typeof firstPage;
+    assert.equal(firstPage.page, 1);
+    assert.equal(firstPage.pageSize, 2);
+    assert.equal(firstPage.total, 3);
+    assert.equal(firstPage.totalPages, 2);
+    assert.equal(firstPage.items.length, 2);
+    assert.equal(secondPage.page, 2);
+    assert.equal(secondPage.items.length, 1);
+    assert.equal(filteredPage.total, 1);
+    assert.equal(filteredPage.items.length, 1);
+    assert.equal(
+      new Set([
+        ...firstPage.items.map(({ id }) => id),
+        ...secondPage.items.map(({ id }) => id),
+      ]).size,
+      3,
+    );
+
     const [release] = await db
       .insert(releasesTable)
       .values({ title: `Tracklist regression ${stamp}` })
@@ -194,6 +254,11 @@ test("tracklist replacement preserves order and rejects invalid updates safely",
     if (releaseId !== undefined) {
       await db.delete(releasesTable).where(eq(releasesTable.id, releaseId));
     }
+    if (paginationReleaseIds.length) {
+      await db
+        .delete(releasesTable)
+        .where(inArray(releasesTable.id, paginationReleaseIds));
+    }
     if (songIds.length) {
       await db.delete(songsTable).where(inArray(songsTable.id, songIds));
     }
@@ -242,9 +307,11 @@ test("release sorting combines with filters and places undated records last", as
       return {
         status: response.status,
         body: (await response.json()) as {
-          title?: string;
-          releaseDate?: string | null;
-        }[],
+          items: {
+            title?: string;
+            releaseDate?: string | null;
+          }[];
+        },
       };
     };
     const fixtureOrder = (releases: { title?: string }[]) =>
@@ -258,21 +325,21 @@ test("release sorting combines with filters and places undated records last", as
 
     const titleSorted = await list({ sort: "title" });
     assert.equal(titleSorted.status, 200);
-    assert.deepEqual(fixtureOrder(titleSorted.body), [
+    assert.deepEqual(fixtureOrder(titleSorted.body.items), [
       "Alpha",
       "Beta",
       "Undated",
     ]);
 
     const earliestFirst = await list({ sort: "date_asc" });
-    assert.deepEqual(fixtureOrder(earliestFirst.body), [
+    assert.deepEqual(fixtureOrder(earliestFirst.body.items), [
       "Beta",
       "Alpha",
       "Undated",
     ]);
 
     const latestFirst = await list({ sort: "date_desc" });
-    assert.deepEqual(fixtureOrder(latestFirst.body), [
+    assert.deepEqual(fixtureOrder(latestFirst.body.items), [
       "Alpha",
       "Beta",
       "Undated",
@@ -282,7 +349,7 @@ test("release sorting combines with filters and places undated records last", as
       sort: "date_asc",
       dateFrom: "2026-06-01",
     });
-    assert.deepEqual(fixtureOrder(filtered.body), ["Alpha"]);
+    assert.deepEqual(fixtureOrder(filtered.body.items), ["Alpha"]);
 
     const invalidSort = await list({ sort: "unknown" });
     assert.equal(invalidSort.status, 400);

@@ -60,7 +60,8 @@ router.get("/releases", async (req, res): Promise<void> => {
     return;
   }
 
-  const { search, type, status, dateFrom, dateTo, sort } = parsed.data;
+  const { search, type, status, dateFrom, dateTo, sort, page, pageSize } =
+    parsed.data;
   if (
     (dateFrom != null && !validDateOnly(dateFrom)) ||
     (dateTo != null && !validDateOnly(dateTo))
@@ -99,6 +100,12 @@ router.get("/releases", async (req, res): Promise<void> => {
             ]
           : [desc(releasesTable.updatedAt), sql`${releasesTable.id} asc`];
 
+  const [countResult] = await db
+    .select({ total: sql<number>`count(*)::int` })
+    .from(releasesTable)
+    .where(filters.length ? and(...filters) : undefined);
+  const total = Number(countResult?.total ?? 0);
+  const totalPages = Math.ceil(total / pageSize);
   const rows = await db
     .select({
       release: releasesTable,
@@ -116,12 +123,20 @@ router.get("/releases", async (req, res): Promise<void> => {
     )
     .where(filters.length ? and(...filters) : undefined)
     .groupBy(releasesTable.id)
-    .orderBy(...orderBy);
+    .orderBy(...orderBy)
+    .limit(pageSize)
+    .offset((page - 1) * pageSize);
   res.json(
     ListReleasesResponse.parse(
-      rows.map(({ release, creativeAssetCount, songCount }) =>
-        releaseDto(release, Number(creativeAssetCount), Number(songCount)),
-      ),
+      {
+        items: rows.map(({ release, creativeAssetCount, songCount }) =>
+          releaseDto(release, Number(creativeAssetCount), Number(songCount)),
+        ),
+        page,
+        pageSize,
+        total,
+        totalPages,
+      },
     ),
   );
 });

@@ -37,6 +37,7 @@ export * from './lyricVersionUpdate';
 export * from './release';
 export * from './releaseDetail';
 export * from './releaseInput';
+export * from './releasePage';
 export * from './releaseStatus';
 export * from './releaseTrack';
 export * from './releaseTracklistInput';

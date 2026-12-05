@@ -616,6 +616,11 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .release-card-bottom { margin-top: auto; padding-top: 12px; border-top: 1px solid #e6dfd2; display: flex; align-items: center; gap: 12px; }
 .release-card-bottom > span { color: #888e88; font: 8px var(--app-font-mono); display: flex; gap: 5px; align-items: center; }
 .release-card-bottom > svg { margin-left: auto; color: #9d7551; }
+.release-pagination { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.release-pagination-count, .release-pagination-page { color: #7b8582; font: 10px var(--app-font-mono); }
+.release-pagination-controls { display: flex; align-items: center; gap: 10px; }
+.release-pagination-controls .btn { min-height: 36px; padding: 7px 11px; font-size: 10px; }
+.release-pagination-controls .btn:disabled { opacity: .45; cursor: not-allowed; }
 .release-detail-hero { min-height: 192px; display: flex; align-items: center; gap: 24px; padding: 28px 32px; background: var(--navy); color: #f1eee4; border-radius: 8px; }
 .release-detail-seal { display: grid; place-items: center; width: 76px; height: 76px; flex: none; border: 1px solid rgba(203,177,123,.5); border-radius: 50%; color: #c6a46b; }
 .release-detail-hero h2 { margin: 9px 0 13px; font: 39px/.98 var(--app-font-serif); }
@@ -685,6 +690,9 @@ button:disabled { cursor: not-allowed; opacity: .58; }
   .release-orbit, .creative-stamp { margin-right: 0; width: 68px; height: 68px; flex: none; }
   .release-grid { grid-template-columns: 1fr; }
   .release-card { min-height: 205px; }
+  .release-pagination { align-items: stretch; flex-direction: column; }
+  .release-pagination-controls { justify-content: space-between; }
+  .release-pagination-page { text-align: center; }
   .release-filters { align-items: stretch; }
   .release-filters .release-search { flex-basis: 100%; }
   .release-filters .filter-select, .release-date-filter { flex: 1 1 calc(50% - 5px); }
@@ -770,6 +778,8 @@ html { font-size: 200%; }
 .catalog-search input, .folder-search-input input { font-size: 22px; }
 .filter-select select { min-height: 48px; font-size: 20px; }
 .catalog-meta { font-size: 16px; }
+.release-pagination-count, .release-pagination-page { font-size: 20px; }
+.release-pagination-controls .btn { min-height: 50px; font-size: 20px; }
 .song-table thead th { font-size: 16px; }
 .song-table td { font-size: 20px; }
 .row-number { font-size: 18px; }

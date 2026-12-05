@@ -51,6 +51,7 @@ import type {
   Release,
   ReleaseDetail,
   ReleaseInput,
+  ReleasePage,
   ReleaseTracklistInput,
   ReleaseTracklistResponse,
   ReleaseUpdate,
@@ -1362,9 +1363,9 @@ export const getListReleasesUrl = (params?: ListReleasesParams,) => {
 /**
  * @summary Search and filter release records
  */
-export const listReleases = async (params?: ListReleasesParams, options?: Parameters<typeof customFetch>[1]): Promise<Release[]> => {
+export const listReleases = async (params?: ListReleasesParams, options?: Parameters<typeof customFetch>[1]): Promise<ReleasePage> => {
 
-  return customFetch<Release[]>(getListReleasesUrl(params),
+  return customFetch<ReleasePage>(getListReleasesUrl(params),
   {
     ...options,
     method: 'GET'

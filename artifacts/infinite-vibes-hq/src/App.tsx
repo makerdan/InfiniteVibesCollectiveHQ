@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
-import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, useQueries, useQueryClient } from '@tanstack/react-query';
 import { ClerkProvider, Show, SignIn, SignUp, useClerk, useUser } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
 import { shadcn } from '@clerk/themes';
@@ -13,7 +13,7 @@ import {
 import { Link, Redirect, Route, Switch, Router as WouterRouter, useLocation, useRoute } from 'wouter';
 import {
   getFindDriveFoldersQueryKey, getGetAdminStatusQueryKey, getGetDashboardQueryKey, getGetReleaseQueryKey, getGetSongQueryKey, getListCreativeAssetsQueryKey, getListDriveAssetsQueryKey,
-  getListDriveGroupsQueryKey, getListReleasesQueryKey, getListSongLyricsQueryKey, getListSongsQueryKey, useAssignDriveAsset,
+  getListDriveGroupsQueryKey, getListReleasesQueryKey, getListReleasesQueryOptions, getListSongLyricsQueryKey, getListSongsQueryKey, useAssignDriveAsset,
   useCreateSong, useFindDriveFolders, useGetAdminStatus, useGetDashboard, useGetSong, useHealthCheck,
   useImportDriveGroup, useIndexDriveFolder, useListDriveAssets, useListDriveGroups,
   useListSongs, useUpdateSong, useCreateSongLyric, useUpdateSongLyric, useListSongLyrics, useCreateRelease, useGetRelease, useListReleases, useUpdateRelease, useUpdateReleaseTracklist,
@@ -512,6 +512,9 @@ function ReleasesPage() {
   const [dateFrom, setDateFrom] = useState(() => readReleaseFilters(window.location.search).dateFrom);
   const [dateTo, setDateTo] = useState(() => readReleaseFilters(window.location.search).dateTo);
   const [sort, setSort] = useState<NonNullable<ListReleasesParams['sort']>>(() => readReleaseFilters(window.location.search).sort);
+  const [page, setPage] = useState(1);
+  const pageSize = 24;
+  useEffect(() => { setPage(1); }, [search, type, status, dateFrom, dateTo, sort]);
   const releaseQuery = useMemo<ListReleasesParams>(() => ({
     search: search.trim() || undefined,
     type: type || undefined,
@@ -519,10 +522,19 @@ function ReleasesPage() {
     dateFrom: dateFrom || undefined,
     dateTo: dateTo || undefined,
     sort,
-  }), [search, type, status, dateFrom, dateTo, sort]);
+    page,
+    pageSize,
+  }), [search, type, status, dateFrom, dateTo, sort, page]);
   const hasFilters = Boolean(releaseQuery.search || type || status || dateFrom || dateTo);
   const invalidDateRange = Boolean(dateFrom && dateTo && dateFrom > dateTo);
   const releases = useListReleases(releaseQuery, { query: { enabled: !invalidDateRange, queryKey: getListReleasesQueryKey(releaseQuery) } });
+  const releaseCount = releases.data?.total ?? 0;
+  const totalPages = releases.data?.totalPages ?? 0;
+  const firstResult = releaseCount === 0 ? 0 : (page - 1) * pageSize + 1;
+  const lastResult = Math.min(page * pageSize, releaseCount);
+  useEffect(() => {
+    if (totalPages > 0 && page > totalPages) setPage(totalPages);
+  }, [page, totalPages]);
   const [formOpen, setFormOpen] = useState(false);
   const clearFilters = () => { setSearch(''); setType(''); setStatus(''); setDateFrom(''); setDateTo(''); };
   const filterQuery = releaseFiltersQuery({ search, type, status, dateFrom, dateTo, sort });
@@ -535,7 +547,7 @@ function ReleasesPage() {
   const saved = () => { setFormOpen(false); client.invalidateQueries({ queryKey: getListReleasesQueryKey() }); client.invalidateQueries({ queryKey: getGetDashboardQueryKey() }); client.invalidateQueries({ queryKey: getListCreativeAssetsQueryKey() }); };
   return <Shell title="Releases" kicker="The work, gathered into chapters">
     <div className="release-intro"><div><span className="intro-kicker"><Disc3 size={13} /> DISTRIBUTOR-NEUTRAL RECORDS</span><h2>Give the songs<br /><em>a shared cover.</em></h2><p>Singles, EPs, albums and compilations; held here without tying the archive to a platform.</p></div><span className="release-orbit"><Disc3 size={45} strokeWidth={1} /></span></div>
-    <div className="catalog-toolbar release-toolbar"><div className="catalog-meta">{releases.isLoading ? 'GATHERING RELEASE RECORDS…' : `${releases.data?.length ?? 0} ${hasFilters ? 'MATCHING ' : ''}RELEASE RECORDS`}<span> · CREATIVE ASSETS LINKED BY RECORD</span></div><button className="btn btn-copper" onClick={() => setFormOpen(true)} data-testid="button-new-release"><Plus size={15} /> New release</button></div>
+    <div className="catalog-toolbar release-toolbar"><div className="catalog-meta">{releases.isLoading ? 'GATHERING RELEASE RECORDS…' : `${releaseCount} ${hasFilters ? 'MATCHING ' : ''}RELEASE RECORDS`}<span> · CREATIVE ASSETS LINKED BY RECORD</span></div><button className="btn btn-copper" onClick={() => setFormOpen(true)} data-testid="button-new-release"><Plus size={15} /> New release</button></div>
     <div className="release-filters" role="search" aria-label="Filter release records">
       <div className="catalog-search release-search"><Search size={15} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Find a release by title…" aria-label="Search releases by title" data-testid="input-search-releases" />{search && <button onClick={() => setSearch('')} aria-label="Clear release title search"><X size={14} /></button>}</div>
       <div className="select-wrap filter-select"><select value={type} onChange={(e) => setType(e.target.value as ReleaseType | '')} aria-label="Filter releases by format" data-testid="select-filter-release-format"><option value="">Every format</option>{RELEASE_TYPES.map((releaseType) => <option key={releaseType} value={releaseType}>{statusLabel(releaseType)}</option>)}</select><ChevronDown size={14} /></div>
@@ -545,7 +557,17 @@ function ReleasesPage() {
       <label className="release-date-filter"><span>RELEASE DATE TO</span><input className="text-input" type="date" value={dateTo} min={dateFrom || undefined} onChange={(e) => setDateTo(e.target.value)} aria-label="Release date to" data-testid="input-release-date-to" /></label>
       {hasFilters && <button className="btn btn-outline release-clear-filters" onClick={clearFilters} data-testid="button-clear-release-filters">Clear filters</button>}
     </div>
-    {invalidDateRange ? <EmptyState icon={CalendarDays} title="Choose a valid date range" text="The start date must be on or before the end date." action={<button className="btn btn-outline" onClick={clearFilters} data-testid="button-reset-release-date-range">Clear filters</button>} /> : releases.isLoading ? <div className="loading-surface"><div className="skeleton skeleton-table" /><div className="skeleton skeleton-table" /></div> : releases.isError ? <ErrorState onRetry={() => releases.refetch()} message="Couldn’t read release records." /> : !releases.data?.length ? hasFilters ? <EmptyState icon={Disc3} title="No releases match these filters" text="Try a different title, format, stage, or date range." action={<button className="btn btn-outline" onClick={clearFilters} data-testid="button-reset-release-filters">Clear filters</button>} /> : <EmptyState icon={Disc3} title="No releases on the shelf" text="Start a release record when songs begin to gather around a shared idea." action={<button className="btn btn-copper" onClick={() => setFormOpen(true)}><Plus size={14} /> Create a release</button>} /> : <div className="release-grid">{releases.data.map((release) => <Link href={`/releases/${release.id}${filterQuery ? `?${filterQuery}` : ''}`} className="release-card" key={release.id} data-testid={`card-release-${release.id}`}><span className="release-card-index">IVC / REL / {String(release.id).padStart(3, '0')}</span><span className="release-card-disc"><Disc3 size={30} strokeWidth={1.1} /></span><span className="release-type">{statusLabel(release.type)} · {release.releaseDate ? new Date(`${release.releaseDate}T00:00:00`).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : 'DATE TBD'}</span><h3>{release.title}</h3><div className="release-card-bottom"><StatusPill status={release.status} /><span><Music2 size={13} /> {release.songCount} {release.songCount === 1 ? 'song' : 'songs'}</span><span><FileImage size={13} /> {release.creativeAssetCount} assets</span><ArrowRight size={15} /></div></Link>)}</div>}
+    {invalidDateRange ? <EmptyState icon={CalendarDays} title="Choose a valid date range" text="The start date must be on or before the end date." action={<button className="btn btn-outline" onClick={clearFilters} data-testid="button-reset-release-date-range">Clear filters</button>} /> : releases.isLoading ? <div className="loading-surface"><div className="skeleton skeleton-table" /><div className="skeleton skeleton-table" /></div> : releases.isError ? <ErrorState onRetry={() => releases.refetch()} message="Couldn’t read release records." /> : !releases.data?.items.length ? hasFilters ? <EmptyState icon={Disc3} title="No releases match these filters" text="Try a different title, format, stage, or date range." action={<button className="btn btn-outline" onClick={clearFilters} data-testid="button-reset-release-filters">Clear filters</button>} /> : <EmptyState icon={Disc3} title="No releases on the shelf" text="Start a release record when songs begin to gather around a shared idea." action={<button className="btn btn-copper" onClick={() => setFormOpen(true)}><Plus size={14} /> Create a release</button>} /> : <>
+      <div className="release-grid">{releases.data.items.map((release) => <Link href={`/releases/${release.id}${filterQuery ? `?${filterQuery}` : ''}`} className="release-card" key={release.id} data-testid={`card-release-${release.id}`}><span className="release-card-index">IVC / REL / {String(release.id).padStart(3, '0')}</span><span className="release-card-disc"><Disc3 size={30} strokeWidth={1.1} /></span><span className="release-type">{statusLabel(release.type)} · {release.releaseDate ? new Date(`${release.releaseDate}T00:00:00`).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : 'DATE TBD'}</span><h3>{release.title}</h3><div className="release-card-bottom"><StatusPill status={release.status} /><span><Music2 size={13} /> {release.songCount} {release.songCount === 1 ? 'song' : 'songs'}</span><span><FileImage size={13} /> {release.creativeAssetCount} assets</span><ArrowRight size={15} /></div></Link>)}</div>
+      <nav className="release-pagination" aria-label="Release pages">
+        <span className="release-pagination-count">Showing {firstResult}–{lastResult} of {releaseCount} {hasFilters ? 'matching ' : ''}releases</span>
+        <div className="release-pagination-controls">
+          <button className="btn btn-outline" onClick={() => setPage((current) => Math.max(1, current - 1))} disabled={page <= 1} aria-label="Previous release page" data-testid="button-previous-release-page"><ArrowLeft size={14} /> Previous</button>
+          <span className="release-pagination-page" aria-live="polite">Page {page} of {totalPages}</span>
+          <button className="btn btn-outline" onClick={() => setPage((current) => Math.min(totalPages, current + 1))} disabled={page >= totalPages} aria-label="Next release page" data-testid="button-next-release-page">Next <ArrowRight size={14} /></button>
+        </div>
+      </nav>
+    </>}
     {formOpen && <ReleaseForm onClose={() => setFormOpen(false)} onSaved={saved} />}
   </Shell>;
 }
@@ -635,7 +657,19 @@ function CreativeAssetForm({ initial, onClose, onSaved }: { initial?: CreativeAs
   const create = useCreateCreativeAsset();
   const update = useUpdateCreativeAsset();
   const songs = useListSongs({ limit: 200 });
-  const releases = useListReleases();
+  const firstReleasePage = useListReleases({ page: 1, pageSize: 100 });
+  const additionalReleasePages = useQueries({
+    queries: Array.from(
+      { length: Math.max(0, (firstReleasePage.data?.totalPages ?? 1) - 1) },
+      (_, index) => getListReleasesQueryOptions({ page: index + 2, pageSize: 100 }),
+    ),
+  });
+  const allReleasesLoaded = !firstReleasePage.isLoading && additionalReleasePages.every((query) => query.isSuccess);
+  const releaseLoadFailed = firstReleasePage.isError || additionalReleasePages.some((query) => query.isError);
+  const releaseOptions = [
+    ...(firstReleasePage.data?.items ?? []),
+    ...additionalReleasePages.flatMap((query) => query.data?.items ?? []),
+  ];
   const [title, setTitle] = useState(initial?.title ?? '');
   const [type, setType] = useState<CreativeAssetType>(initial?.type ?? 'song_artwork');
   const [status, setStatus] = useState<CreativeAssetStatus>(initial?.status ?? 'working');
@@ -644,6 +678,9 @@ function CreativeAssetForm({ initial, onClose, onSaved }: { initial?: CreativeAs
   const [releaseId, setReleaseId] = useState(initial?.releaseId ? String(initial.releaseId) : '');
   const [notes, setNotes] = useState(initial?.notes ?? '');
   const [error, setError] = useState('');
+  const releases = {
+    data: allReleasesLoaded ? releaseOptions : undefined,
+  };
   const pending = create.isPending || update.isPending;
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -656,7 +693,44 @@ function CreativeAssetForm({ initial, onClose, onSaved }: { initial?: CreativeAs
     if (initial) update.mutate({ assetId: initial.id, data: { title: title.trim(), type, status, songId: songId ? Number(songId) : null, releaseId: releaseId ? Number(releaseId) : null, notes: notes.trim() || null } }, { onSuccess: done, onError: () => setError('Could not update this creative asset.') });
     else create.mutate({ data: { title: title.trim(), type, driveUrl: parsed.toString(), songId: songId ? Number(songId) : null, releaseId: releaseId ? Number(releaseId) : null, notes: notes.trim() || null } }, { onSuccess: done, onError: () => setError('Could not add this Drive file. Check the link and try again.') });
   };
-  return <div className="modal-scrim" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}><div className="modal-card wide-modal" role="dialog" aria-modal="true" aria-labelledby="creative-form-title"><div className="modal-top"><span className="modal-kicker">{initial ? 'EDIT CREATIVE RECORD' : 'LINK ONE DRIVE FILE'}</span><button className="icon-button" onClick={onClose} aria-label="Close asset form"><X size={17} /></button></div><h2 id="creative-form-title">{initial ? 'Refine the asset record.' : 'Keep the original where it is.'}</h2><p className="modal-description">Add one file link at a time. HQ stores the reference, never a copy of the file.</p><form onSubmit={submit}><label className="field-label">Asset title</label><input className="text-input" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={240} placeholder="A name you will recognize" autoFocus /><label className="field-label">Google Drive file URL</label><input className="text-input" type="url" value={driveUrl} onChange={(e) => setDriveUrl(e.target.value)} placeholder="https://drive.google.com/file/d/…" disabled={Boolean(initial)} /><div className="field-grid"><div><label className="field-label">Asset kind</label><div className="select-wrap"><select className="text-input" value={type} onChange={(e) => setType(e.target.value as CreativeAssetType)}>{CREATIVE_TYPES.map((t) => <option key={t} value={t}>{statusLabel(t.replaceAll('_', ' '))}</option>)}</select><ChevronDown size={14} /></div></div><div><label className="field-label">Record status</label><div className="select-wrap"><select className="text-input" value={status} onChange={(e) => setStatus(e.target.value as CreativeAssetStatus)}>{CREATIVE_STATUSES.map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}</select><ChevronDown size={14} /></div></div></div><div className="field-grid"><div><label className="field-label">Song link <span>OPTIONAL</span></label><div className="select-wrap"><select className="text-input" value={songId} onChange={(e) => setSongId(e.target.value)}><option value="">No song linked</option>{songs.data?.map((song) => <option key={song.id} value={song.id}>{song.title}</option>)}</select><ChevronDown size={14} /></div></div><div><label className="field-label">Release link <span>OPTIONAL</span></label><div className="select-wrap"><select className="text-input" value={releaseId} onChange={(e) => setReleaseId(e.target.value)}><option value="">No release linked</option>{releases.data?.map((release) => <option key={release.id} value={release.id}>{release.title}</option>)}</select><ChevronDown size={14} /></div></div></div><label className="field-label">Notes <span>OPTIONAL</span></label><textarea className="text-input textarea" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={10000} placeholder="Version, crop, usage, or anything worth remembering…" />{error && <p className="form-error">{error}</p>}<div className="drive-origin-note"><ShieldCheck size={14} /> File stays in Drive. This record stores its link and archive metadata only.</div><div className="modal-actions"><button type="button" className="btn btn-quiet" onClick={onClose}>Cancel</button><button className="btn btn-copper" disabled={pending || (initial && !driveUrl)}>{pending ? <LoaderCircle className="spin" size={14} /> : <Save size={14} />}{initial ? 'Save changes' : 'Link Drive file'}</button></div></form></div></div>;
+  return (
+    <div className="modal-scrim" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="modal-card wide-modal" role="dialog" aria-modal="true" aria-labelledby="creative-form-title">
+        <div className="modal-top"><span className="modal-kicker">{initial ? 'EDIT CREATIVE RECORD' : 'LINK ONE DRIVE FILE'}</span><button className="icon-button" onClick={onClose} aria-label="Close asset form"><X size={17} /></button></div>
+        <h2 id="creative-form-title">{initial ? 'Refine the asset record.' : 'Keep the original where it is.'}</h2>
+        <p className="modal-description">Add one file link at a time. HQ stores the reference, never a copy of the file.</p>
+        <form onSubmit={submit}>
+          <label className="field-label">Asset title</label>
+          <input className="text-input" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={240} placeholder="A name you will recognize" autoFocus />
+          <label className="field-label">Google Drive file URL</label>
+          <input className="text-input" type="url" value={driveUrl} onChange={(e) => setDriveUrl(e.target.value)} placeholder="https://drive.google.com/file/d/…" disabled={Boolean(initial)} />
+          <div className="field-grid">
+            <div><label className="field-label">Asset kind</label><div className="select-wrap"><select className="text-input" value={type} onChange={(e) => setType(e.target.value as CreativeAssetType)}>{CREATIVE_TYPES.map((t) => <option key={t} value={t}>{statusLabel(t.replaceAll('_', ' '))}</option>)}</select><ChevronDown size={14} /></div></div>
+            <div><label className="field-label">Record status</label><div className="select-wrap"><select className="text-input" value={status} onChange={(e) => setStatus(e.target.value as CreativeAssetStatus)}>{CREATIVE_STATUSES.map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}</select><ChevronDown size={14} /></div></div>
+          </div>
+          <div className="field-grid">
+            <div><label className="field-label">Song link <span>OPTIONAL</span></label><div className="select-wrap"><select className="text-input" value={songId} onChange={(e) => setSongId(e.target.value)}><option value="">No song linked</option>{songs.data?.map((song) => <option key={song.id} value={song.id}>{song.title}</option>)}</select><ChevronDown size={14} /></div></div>
+            <div>
+              <label className="field-label">Release link <span>OPTIONAL</span></label>
+              <div className="select-wrap">
+                <select className="text-input" value={releaseId} onChange={(e) => setReleaseId(e.target.value)} disabled={!allReleasesLoaded || releaseLoadFailed}>
+                  <option value="">{releaseLoadFailed ? 'Release list unavailable' : allReleasesLoaded ? 'No release linked' : 'Loading releases…'}</option>
+                  {releases.data?.map((release) => <option key={release.id} value={release.id}>{release.title}</option>)}
+                </select>
+                <ChevronDown size={14} />
+              </div>
+              {releaseLoadFailed && <p className="form-error" role="alert">Could not load the release catalog. Try again before linking a release.</p>}
+            </div>
+          </div>
+          <label className="field-label">Notes <span>OPTIONAL</span></label>
+          <textarea className="text-input textarea" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={10000} placeholder="Version, crop, usage, or anything worth remembering…" />
+          {error && <p className="form-error">{error}</p>}
+          <div className="drive-origin-note"><ShieldCheck size={14} /> File stays in Drive. This record stores its link and archive metadata only.</div>
+          <div className="modal-actions"><button type="button" className="btn btn-quiet" onClick={onClose}>Cancel</button><button className="btn btn-copper" disabled={pending || (initial && !driveUrl)}>{pending ? <LoaderCircle className="spin" size={14} /> : <Save size={14} />}{initial ? 'Save changes' : 'Link Drive file'}</button></div>
+        </form>
+      </div>
+    </div>
+  );
 }
 
 function CreativeAssetsPage() {

@@ -36,4 +36,15 @@ dateTo?: string;
  * Sort by title or release date; releases without dates appear last for date sorts
  */
 sort?: ListReleasesSort;
+/**
+ * One-based page position
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Number of records per page
+ * @minimum 1
+ * @maximum 100
+ */
+pageSize?: number;
 };

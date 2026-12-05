@@ -343,6 +343,21 @@ export interface Release {
   updatedAt: string;
 }
 
+export interface ReleasePage {
+  items: Release[];
+  /** @minimum 1 */
+  page: number;
+  /**
+     * @minimum 1
+     * @maximum 100
+     */
+  pageSize: number;
+  /** @minimum 0 */
+  total: number;
+  /** @minimum 0 */
+  totalPages: number;
+}
+
 export interface ReleaseInput {
   /**
      * @minLength 1
@@ -526,13 +541,20 @@ dateTo?: string;
  * Sort by title or release date; releases without dates appear last for date sorts
  */
 sort?: ListReleasesSort;
+/**
+ * One-based page position
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Number of records per page
+ * @minimum 1
+ * @maximum 100
+ */
+pageSize?: number;
 };
 
 export type ListReleasesSort = typeof ListReleasesSort[keyof typeof ListReleasesSort];
-
-export type UpdateRelease409 = {
-  error: string;
-};
 
 
 export const ListReleasesSort = {
@@ -541,6 +563,10 @@ export const ListReleasesSort = {
   date_asc: 'date_asc',
   date_desc: 'date_desc',
 } as const;
+
+export type UpdateRelease409 = {
+  error: string;
+};
 
 export type FindDriveFoldersParams = {
 name: string;

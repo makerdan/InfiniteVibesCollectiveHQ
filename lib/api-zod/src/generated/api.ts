@@ -464,6 +464,11 @@ export const UpdateCreativeAssetResponse = zod.object({
  */
 export const listReleasesQueryDateFromRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const listReleasesQueryDateToRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const listReleasesQueryPageDefault = 1;
+
+export const listReleasesQueryPageSizeDefault = 24;
+export const listReleasesQueryPageSizeMax = 100;
+
 
 
 export const ListReleasesQueryParams = zod.object({
@@ -472,10 +477,22 @@ export const ListReleasesQueryParams = zod.object({
   "status": zod.enum(['draft', 'preparing', 'ready', 'released']).optional().describe('Filter by release preparation stage'),
   "dateFrom": zod.coerce.string().regex(listReleasesQueryDateFromRegExp).optional().describe('Include releases on or after this date'),
   "dateTo": zod.coerce.string().regex(listReleasesQueryDateToRegExp).optional().describe('Include releases on or before this date'),
-  "sort": zod.enum(['recent', 'title', 'date_asc', 'date_desc']).optional().describe('Sort by title or release date; releases without dates appear last for date sorts')
+  "sort": zod.enum(['recent', 'title', 'date_asc', 'date_desc']).optional().describe('Sort by title or release date; releases without dates appear last for date sorts'),
+  "page": zod.coerce.number().int().min(1).default(listReleasesQueryPageDefault).describe('One-based page position'),
+  "pageSize": zod.coerce.number().int().min(1).max(listReleasesQueryPageSizeMax).default(listReleasesQueryPageSizeDefault).describe('Number of records per page')
 })
 
-export const ListReleasesResponseItem = zod.object({
+
+export const listReleasesResponsePageSizeMax = 100;
+
+export const listReleasesResponseTotalMin = 0;
+
+export const listReleasesResponseTotalPagesMin = 0;
+
+
+
+export const ListReleasesResponse = zod.object({
+  "items": zod.array(zod.object({
   "id": zod.int(),
   "title": zod.string(),
   "type": zod.enum(['single', 'ep', 'album', 'deluxe', 'compilation']),
@@ -486,8 +503,12 @@ export const ListReleasesResponseItem = zod.object({
   "songCount": zod.int(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
+})),
+  "page": zod.int().min(1),
+  "pageSize": zod.int().min(1).max(listReleasesResponsePageSizeMax),
+  "total": zod.int().min(listReleasesResponseTotalMin),
+  "totalPages": zod.int().min(listReleasesResponseTotalPagesMin)
 })
-export const ListReleasesResponse = zod.array(ListReleasesResponseItem)
 
 
 /**
