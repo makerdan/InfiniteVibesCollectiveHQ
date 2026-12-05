@@ -28,6 +28,11 @@ A private music headquarters for organizing one artist's songs and connecting th
 - `lib/api-spec/openapi.yaml` — API contract source; run codegen after changes
 - `.local/conversation-workspace/files/artist-hq-plan.md` — staged product plan
 
+## Custom skills
+
+- Project-authored custom skills are canonically maintained in `.agents/skills/<skill-id>/`.
+- Platform-managed and runtime skill definitions, including copies under `.local/skills/` and `.local/custom_skills/`, are separate from the canonical project sources. Do not treat them as authoritative or change them when editing a project-authored skill unless a task explicitly asks for it.
+
 ## Architecture decisions
 
 - The server grants catalog access only to the verified Clerk account matching `HQ_ADMIN_EMAIL`; the address is environment configuration, never source code.
