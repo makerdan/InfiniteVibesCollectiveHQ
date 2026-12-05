@@ -10,7 +10,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test:drive-grouping": "node --experimental-strip-types --test src/lib/driveGrouping.test.mjs",
     "test:cover-art-index": "node --experimental-strip-types --test src/lib/coverArtIndex.test.mjs",
-    "test:release-tracklist": "tsx --test src/routes/releases.test.ts"
+    "test:release-tracklist": "tsx --test src/routes/releases.test.ts",
+    "test:dashboard-release-counts": "tsx --test src/routes/songs.dashboard.test.ts"
   },
   "dependencies": {
     "@clerk/express": "^2.1.103",
