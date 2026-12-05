@@ -1,0 +1,132 @@
+import { expect, test } from '@playwright/test';
+
+const viewports = [
+  { width: 320, height: 860 },
+  { width: 402, height: 860 },
+];
+
+async function expectNoHorizontalPageOverflow(page: import('@playwright/test').Page) {
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    page: document.documentElement.scrollWidth,
+  }));
+  expect(dimensions.page, `page width ${dimensions.page}px exceeds viewport ${dimensions.viewport}px`).toBeLessThanOrEqual(dimensions.viewport + 1);
+}
+
+async function expectLandingHeaderLabelsNotToOverlap(page: import('@playwright/test').Page) {
+  const overlaps = await page.evaluate(() => {
+    const brand = document.querySelector('.landing-top .auth-brand')?.getBoundingClientRect();
+    const edition = document.querySelector('.landing-edition')?.getBoundingClientRect();
+    if (!brand || !edition) return false;
+    return brand.left < edition.right && brand.right > edition.left && brand.top < edition.bottom && brand.bottom > edition.top;
+  });
+  expect(overlaps, 'landing brand overlaps the edition label').toBe(false);
+}
+
+async function expectTextAndControlsFit(page: import('@playwright/test').Page, rootSelector: string) {
+  const issues = await page.locator(rootSelector).evaluateAll((roots) => {
+    const selectors = [
+      '.cl-headerTitle',
+      '.cl-headerSubtitle',
+      '.cl-formFieldLabel',
+      '.cl-footerActionText',
+      '.cl-footerActionLink',
+      '.cl-socialButtonsBlockButtonText',
+      '.field-label',
+      '.form-label',
+      '.fixture-long-label',
+      '.btn',
+      '.cl-formButtonPrimary',
+      '.cl-socialButtonsBlockButton',
+      'input',
+      'textarea',
+      'select',
+    ].join(',');
+    const problems: string[] = [];
+
+    for (const root of roots) {
+      const rootRect = root.getBoundingClientRect();
+      if (rootRect.left < -1 || rootRect.right > window.innerWidth + 1) {
+        problems.push(`${root.className || root.tagName} extends outside viewport`);
+      }
+      for (const element of root.querySelectorAll<HTMLElement>(selectors)) {
+        if (element.getClientRects().length === 0) continue;
+        const rect = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        if (rect.left < rootRect.left - 1 || rect.right > rootRect.right + 1) {
+          problems.push(`${element.className || element.tagName} extends outside its form`);
+        }
+        if (element.scrollWidth > element.clientWidth + 2 && style.overflowX !== 'auto' && style.overflowX !== 'scroll') {
+          problems.push(`${element.className || element.tagName} clips horizontally (${element.scrollWidth}px > ${element.clientWidth}px)`);
+        }
+        if (element.scrollHeight > element.clientHeight + 2 && style.overflowY !== 'auto' && style.overflowY !== 'scroll') {
+          problems.push(`${element.className || element.tagName} clips vertically (${element.scrollHeight}px > ${element.clientHeight}px)`);
+        }
+      }
+    }
+    return problems;
+  });
+  expect(issues, issues.join('\n')).toEqual([]);
+}
+
+for (const viewport of viewports) {
+  test.describe(`${viewport.width}px wide`, () => {
+    test.use({ viewport });
+
+    test('public landing labels, entry button, and footer fit', async ({ page }) => {
+      await page.goto('/');
+      await expect(page.getByRole('heading', { name: /make room for the music/i })).toBeVisible();
+      await expect(page.getByTestId('link-sign-in')).toBeVisible();
+      await expect(page.locator('.landing-bottom')).toBeVisible();
+      await expectNoHorizontalPageOverflow(page);
+      await expectLandingHeaderLabelsNotToOverlap(page);
+      await expectTextAndControlsFit(page, '.landing');
+    });
+
+    test('sign-in labels, input, buttons, and footer action fit', async ({ page }) => {
+      await page.goto('/sign-in');
+      const card = page.locator('.cl-cardBox');
+      await expect(card).toBeVisible({ timeout: 30_000 });
+      await expect(card.locator('input, textarea, select').first()).toBeVisible({ timeout: 30_000 });
+      await expect(card.locator('.cl-footerActionLink')).toBeVisible();
+      await expectNoHorizontalPageOverflow(page);
+      await expectTextAndControlsFit(page, '.cl-cardBox');
+    });
+
+    test('sign-up labels, input, buttons, and footer action fit', async ({ page }) => {
+      await page.goto('/sign-up');
+      const card = page.locator('.cl-cardBox');
+      await expect(card).toBeVisible({ timeout: 30_000 });
+      await expect(card.locator('input, textarea, select').first()).toBeVisible({ timeout: 30_000 });
+      await expect(card.locator('.cl-footerActionLink')).toBeVisible();
+      await expectNoHorizontalPageOverflow(page);
+      await expectTextAndControlsFit(page, '.cl-cardBox');
+    });
+
+    test('studio form labels, inputs, buttons, and footer actions fit', async ({ page }) => {
+      await page.goto('/');
+      await page.evaluate(() => {
+        const fixture = document.createElement('section');
+        fixture.className = 'modal-scrim';
+        fixture.setAttribute('aria-label', 'Responsive form check');
+        fixture.innerHTML = `
+          <div class="modal-card" role="group" aria-label="Create release form">
+            <div class="modal-top"><span class="modal-kicker">NEW RELEASE RECORD</span></div>
+            <h2>Start a new release.</h2>
+            <label class="field-label fixture-long-label" for="fixture-release-title">A long release title label that should wrap without clipping</label>
+            <input class="text-input" id="fixture-release-title" placeholder="Enter a release title">
+            <label class="field-label fixture-long-label" for="fixture-release-notes">Additional context worth keeping with this release record</label>
+            <textarea class="text-input textarea" id="fixture-release-notes" placeholder="Notes"></textarea>
+            <div class="modal-actions">
+              <button class="btn btn-quiet" type="button">Cancel and return to the release archive</button>
+              <button class="btn btn-copper" type="button">Create this release record</button>
+            </div>
+          </div>`;
+        document.body.append(fixture);
+      });
+      await expect(page.getByRole('group', { name: 'Create release form' })).toBeVisible();
+      await expectNoHorizontalPageOverflow(page);
+      await expectTextAndControlsFit(page, '[aria-label="Responsive form check"]');
+    });
+  });
+}

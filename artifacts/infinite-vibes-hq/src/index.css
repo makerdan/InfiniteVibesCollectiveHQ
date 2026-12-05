@@ -364,7 +364,7 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .art-index { position: absolute; bottom: 4%; right: 4%; color: #738581; font: 8px var(--app-font-mono); letter-spacing: .1em; }
 .landing-bottom { color: #899996; font: 8px var(--app-font-mono); letter-spacing: .12em; border-top: 1px solid rgba(221,209,178,.16); padding-top: 18px; }
 .landing-bottom span:last-child { display: flex; align-items: center; gap: 10px; color: #c6a46b; }
-.auth-backdrop { min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 28px; padding: 28px 20px; background: radial-gradient(ellipse at 50% 10%, #e5ddcc 0, #f1eee4 52%, #eae5d9 100%); }
+.auth-backdrop { width: 100%; min-width: 0; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 28px; padding: 28px 20px; background: radial-gradient(ellipse at 50% 10%, #e5ddcc 0, #f1eee4 52%, #eae5d9 100%); }
 .auth-backdrop .auth-brand { align-self: center; margin-bottom: 2px; }
 .access-card { width: min(100%, 440px); padding: 34px; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; background: #f8f5ed; border: 1px solid #d7d0c1; border-radius: 22px; box-shadow: 0 24px 70px rgba(38, 54, 60, .12); }
 .access-card h1 { margin: 0; font-family: var(--app-font-serif); font-size: clamp(32px, 6vw, 44px); line-height: 1.06; color: #26363c; }
@@ -870,13 +870,18 @@ html { font-size: 200%; }
 .field-grid-three { row-gap: 8px; }
 .cl-socialButtonsBlock { width: 100%; }
 .cl-main, .cl-form, .cl-socialButtonsBlock { width: 100% !important; max-width: none; }
+.cl-card { padding: clamp(16px, 6vw, 26px) !important; }
 .cl-socialButtonsBlockButton, .cl-formButtonPrimary { width: 100%; max-width: none; min-height: 68px; white-space: normal; }
 .cl-socialButtonsBlockButtonText { font-size: 22px !important; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
 .cl-formFieldLabel, .cl-footerActionText, .cl-footerActionLink, .cl-dividerText { font-size: 24px !important; }
-.cl-footerActionLink { white-space: nowrap; }
+.cl-footerAction, .cl-footerActionText, .cl-footerActionLink { min-width: 0; }
+.cl-footerAction { flex-wrap: wrap; justify-content: center; row-gap: .5rem; }
+.cl-footerActionLink { white-space: normal; overflow-wrap: anywhere; }
 .cl-formFieldInput { box-sizing: border-box; width: 100%; min-height: 60px; font-size: 24px !important; }
 .cl-formFieldInput::placeholder { font-size: 20px; }
-.cl-headerTitle { font-size: 42px !important; line-height: 1.1; }
+.cl-formField, .cl-formFieldRow, .cl-main, .cl-cardBox { min-width: 0; max-width: 100%; }
+.cl-formFieldLabel, .cl-footerActionText, .cl-footerActionLink, .cl-headerSubtitle { overflow-wrap: anywhere; }
+.cl-headerTitle { font-size: 42px !important; line-height: 1.2 !important; }
 .cl-headerSubtitle { font-size: 26px !important; line-height: 1.35; }
 
 @media (max-width: 1050px) {
@@ -930,6 +935,8 @@ html { font-size: 200%; }
 }
 
 @media (max-width: 520px) {
+  .landing-top { flex-wrap: wrap; row-gap: 10px; }
+  .landing-edition { flex-basis: 100%; margin: 0 0 0 80px; }
   .field-grid, .field-grid-three, .metadata-grid { grid-template-columns: 1fr; }
   .cover-review-title-row { flex-direction: column; align-items: stretch; }
   .cover-review-count { align-self: flex-end; }
@@ -938,6 +945,7 @@ html { font-size: 200%; }
 }
 
 @media (max-width: 390px) {
+  .hero-copy h1 { font-size: clamp(68px, 23vw, 88px); }
   .dashboard-intro h2 { font-size: 62px; }
   .page-heading h1 { font-size: 58px; }
   .group-actions .btn { padding-inline: 8px; font-size: 16px; }
