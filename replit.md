@@ -34,7 +34,7 @@ A private music headquarters for organizing one artist's songs and connecting th
 - Google Drive remains the source of originals. The app reads metadata and links catalog records; it never moves, renames, deletes, or copies Drive files.
 - Drive indexing is limited to two exact sources: `Infinite Vibes Collective / Tracks (All) / Tracks (All) - WAV Files` for audio, and `Infinite Vibes Collective / Website Images / Tracks Cover Art` for images only.
 - The WAV scan indexed 168 files and produced 143 review groups, 19 of which contain multiple files. None are linked to songs yet.
-- The cover-art scan indexed 199 images as unlinked review candidates and skipped one MP4. Music videos must be linked individually; the server verifies each file is inside the Infinite Vibes Collective Drive folder and never downloads or changes originals.
+- The cover-art scan indexed 199 images as unlinked review candidates and skipped one MP4. Creative assets now has a review queue for the working candidates; artwork classification, links, and archiving happen only after an explicit admin action. Music videos must be linked individually; the server verifies each file is inside the Infinite Vibes Collective Drive folder and never downloads or changes originals.
 - Keep release and distributor data neutral until the artist chooses a distributor; royalty reporting is the last planned stage.
 - The dated distributor comparison and its current unknowns are in `docs/distributor-comparison.md`; no distributor is selected or connected.
 - Clerk MFA is configured in Replit's Clerk dashboard, not in application code; enable it before relying on the app for unreleased music.

@@ -1,0 +1,133 @@
+.cover-review {
+  --cr-ink: #26363c;
+  --cr-muted: #788386;
+  --cr-paper: #f8f5ed;
+  --cr-line: #d7d0c1;
+  --cr-copper: #9d583c;
+  --cr-copper-dark: #82452f;
+  --cr-sage: #397264;
+  color: var(--cr-ink);
+  width: 100%;
+}
+
+.cover-review-heading { margin-bottom: 19px; }
+.cover-review-back {
+  border: 0; background: transparent; color: #69777a; padding: 0; display: inline-flex;
+  align-items: center; gap: 8px; font-size: 11px; font-weight: 600; margin-bottom: 22px;
+  transition: color .16s ease, transform .16s ease;
+}
+.cover-review-back:hover { color: var(--cr-copper); transform: translateX(-2px); }
+.cover-review-title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+.cover-review-kicker {
+  display: flex; align-items: center; gap: 8px; color: var(--cr-copper);
+  font: 9px var(--app-font-mono, 'DM Mono', monospace); letter-spacing: .11em;
+}
+.cover-review-kicker span { width: 17px; height: 1px; background: currentColor; }
+.cover-review-title-row h2 { margin: 9px 0 6px; font: 400 clamp(28px, 4vw, 38px)/1 var(--app-font-serif, 'Instrument Serif', serif); letter-spacing: -.025em; }
+.cover-review-intro { margin: 0; color: #727d7c; font-size: 11px; line-height: 1.6; }
+.cover-review-count {
+  min-width: 100px; padding: 10px 14px; border: 1px solid var(--cr-line); border-radius: 6px;
+  background: rgba(248,245,237,.66); text-align: right; display: flex; flex-direction: column; gap: 4px;
+}
+.cover-review-count strong { font: 25px/.9 var(--app-font-serif, 'Instrument Serif', serif); }
+.cover-review-count span { color: #89908c; font: 8px var(--app-font-mono, 'DM Mono', monospace); letter-spacing: .09em; }
+.cover-review-list { border: 1px solid var(--cr-line); border-radius: 7px; background: var(--cr-paper); overflow: hidden; }
+.cover-review-record {
+  min-height: 128px; display: grid; grid-template-columns: 34px minmax(180px, 1fr) minmax(280px, auto);
+  align-items: center; gap: 14px; padding: 16px 19px; border-bottom: 1px solid #e8e2d7;
+  animation: cover-review-arrive .32s ease both;
+}
+.cover-review-record:last-child { border-bottom: 0; }
+.cover-review-index { align-self: start; padding-top: 3px; color: #a19c8f; font: 9px var(--app-font-mono, 'DM Mono', monospace); }
+.cover-review-record-main { min-width: 0; }
+.cover-review-record-title { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+.cover-review-record-title > svg { flex: none; color: #a3774d; }
+.cover-review-record-title h3 { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.cover-review-status {
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid #d7dfd3; border-radius: 20px;
+  padding: 4px 8px; color: #567267; background: #edf1e9; font: 8px var(--app-font-mono, 'DM Mono', monospace); letter-spacing: .025em;
+}
+.cover-review-status i { width: 5px; height: 5px; border-radius: 50%; background: #6d927b; }
+.cover-review-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 11px; min-height: 16px; }
+.cover-review-association, .cover-review-unlinked { display: inline-flex; align-items: center; gap: 5px; min-width: 0; color: #78817e; font-size: 10px; }
+.cover-review-association > svg { color: #748477; flex: none; }
+.cover-review-association b { color: #46575a; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+.cover-review-association span { color: #90958d; }
+.cover-review-unlinked { color: #9b7559; }
+.cover-review-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 9px; }
+.cover-review-drive { color: var(--cr-copper); display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 600; }
+.cover-review-drive:hover { color: var(--cr-copper-dark); text-decoration: underline; text-underline-offset: 3px; }
+.cover-review-classify { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.cover-review-button {
+  min-height: 32px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 1px solid transparent; border-radius: 5px; font: 600 9px var(--app-font-sans, 'DM Sans', sans-serif);
+  transition: background-color .16s ease, color .16s ease, border-color .16s ease, transform .16s ease;
+}
+.cover-review-button:hover:not(:disabled), .cover-review-archive:hover:not(:disabled) { transform: translateY(-1px); }
+.cover-review-song { color: #fff8ed; background: var(--cr-copper); border-color: var(--cr-copper); }
+.cover-review-song:hover:not(:disabled) { background: var(--cr-copper-dark); border-color: var(--cr-copper-dark); }
+.cover-review-album { color: #42695f; background: #e8eee5; border-color: #d4dfd1; }
+.cover-review-album:hover:not(:disabled) { background: #dce7dc; border-color: #afc4b4; }
+.cover-review-archive {
+  border: 0; background: transparent; color: #8a8176; display: inline-flex; align-items: center; gap: 6px;
+  padding: 2px 4px; font-size: 9px; transition: color .16s ease, transform .16s ease;
+}
+.cover-review-archive:hover:not(:disabled) { color: #984b3e; }
+.cover-review-state {
+  min-height: 220px; padding: 30px; border: 1px dashed #d0c8b9; border-radius: 7px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; background: rgba(248,245,237,.55);
+}
+.cover-review-error { border-style: solid; border-color: #d8c3b7; background: #f2e9de; }
+.cover-review-state-icon {
+  width: 39px; height: 39px; border-radius: 50%; border: 1px solid #d7cabc; color: var(--cr-copper);
+  display: grid; place-items: center; margin-bottom: 11px;
+}
+.cover-review-state h3 { margin: 0 0 6px; font: 21px var(--app-font-serif, 'Instrument Serif', serif); }
+.cover-review-state p { max-width: 380px; color: var(--cr-muted); font-size: 11px; line-height: 1.65; margin: 0 0 14px; }
+.cover-review-empty p { margin-bottom: 0; }
+.cover-review-secondary { color: var(--cr-ink); background: transparent; border-color: var(--cr-line); }
+.cover-review-secondary:hover { color: var(--cr-copper); border-color: var(--cr-copper); background: #f8f2e8; }
+.cover-review-skeleton { display: grid; gap: 8px; }
+.cover-review-skeleton-row {
+  min-height: 76px; display: flex; align-items: center; gap: 12px; padding: 14px 18px;
+  border: 1px solid #dfd8ca; border-radius: 6px; background: rgba(248,245,237,.7);
+}
+.cover-review-skeleton-row i, .cover-review-skeleton-row span, .cover-review-skeleton-row b {
+  height: 10px; border-radius: 4px; background: linear-gradient(100deg, #e7e1d4 20%, #eee9de 40%, #e7e1d4 60%);
+  background-size: 200% 100%; animation: cover-review-shimmer 1.5s linear infinite;
+}
+.cover-review-skeleton-row i { width: 24px; height: 24px; border-radius: 50%; }
+.cover-review-skeleton-row span { width: min(46%, 330px); }
+.cover-review-skeleton-row b { width: 18%; margin-left: auto; }
+.cover-review-pending { display: flex; align-items: center; justify-content: flex-end; gap: 7px; color: #7a6e5f; font-size: 10px; margin: 12px 2px 0; }
+.cover-review-spin { animation: cover-review-spin .9s linear infinite; }
+@keyframes cover-review-spin { to { transform: rotate(360deg); } }
+@keyframes cover-review-shimmer { to { background-position: -200% 0; } }
+@keyframes cover-review-arrive { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 820px) {
+  .cover-review-record { grid-template-columns: 25px minmax(0, 1fr); gap: 10px; }
+  .cover-review-actions { grid-column: 2; align-items: flex-start; }
+  .cover-review-classify { justify-content: flex-start; }
+}
+@media (max-width: 520px) {
+  .cover-review-back { margin-bottom: 18px; }
+  .cover-review-title-row { align-items: flex-start; }
+  .cover-review-count { min-width: 76px; padding: 8px 9px; }
+  .cover-review-count strong { font-size: 22px; }
+  .cover-review-intro { max-width: 265px; }
+  .cover-review-record { padding: 15px 12px; grid-template-columns: 19px minmax(0, 1fr); gap: 8px; }
+  .cover-review-record-title { gap: 7px; }
+  .cover-review-record-title h3 { flex-basis: calc(100% - 30px); }
+  .cover-review-status { margin-left: 23px; }
+  .cover-review-actions { width: 100%; }
+  .cover-review-classify { width: 100%; }
+  .cover-review-button { flex: 1; min-width: 0; padding-inline: 7px; }
+  .cover-review-state { padding: 24px 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cover-review-record, .cover-review-skeleton-row i, .cover-review-skeleton-row span, .cover-review-skeleton-row b,
+  .cover-review-spin { animation-duration: .01ms; animation-iteration-count: 1; }
+  .cover-review-back, .cover-review-button, .cover-review-archive { transition: none; }
+}
