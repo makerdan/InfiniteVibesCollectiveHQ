@@ -60,7 +60,7 @@ router.get("/releases", async (req, res): Promise<void> => {
     return;
   }
 
-  const { search, type, dateFrom, dateTo } = parsed.data;
+  const { search, type, status, dateFrom, dateTo } = parsed.data;
   if (
     (dateFrom != null && !validDateOnly(dateFrom)) ||
     (dateTo != null && !validDateOnly(dateTo))
@@ -78,6 +78,7 @@ router.get("/releases", async (req, res): Promise<void> => {
     filters.push(ilike(releasesTable.title, `%${search.trim()}%`));
   }
   if (type) filters.push(eq(releasesTable.type, type));
+  if (status) filters.push(eq(releasesTable.status, status));
   if (dateFrom) filters.push(gte(releasesTable.releaseDate, dateFrom));
   if (dateTo) filters.push(lte(releasesTable.releaseDate, dateTo));
 

@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { ReleaseStatus } from './releaseStatus';
 import type { ReleaseType } from './releaseType';
 
 export type ListReleasesParams = {
@@ -16,6 +17,10 @@ search?: string;
  * Filter by release format
  */
 type?: ReleaseType;
+/**
+ * Filter by release preparation stage
+ */
+status?: ReleaseStatus;
 /**
  * Include releases on or after this date
  * @pattern ^\d{4}-\d{2}-\d{2}$

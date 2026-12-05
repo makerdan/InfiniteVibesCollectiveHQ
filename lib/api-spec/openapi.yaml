@@ -310,6 +310,11 @@ paths:
           schema:
             $ref: "#/components/schemas/ReleaseType"
         - in: query
+          name: status
+          description: Filter by release preparation stage
+          schema:
+            $ref: "#/components/schemas/ReleaseStatus"
+        - in: query
           name: dateFrom
           description: Include releases on or after this date
           schema:

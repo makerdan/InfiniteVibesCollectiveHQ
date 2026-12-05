@@ -459,6 +459,7 @@ export const listReleasesQueryDateToRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$'
 export const ListReleasesQueryParams = zod.object({
   "search": zod.coerce.string().optional().describe('Case-insensitive search across release titles'),
   "type": zod.enum(['single', 'ep', 'album', 'deluxe', 'compilation']).optional().describe('Filter by release format'),
+  "status": zod.enum(['draft', 'preparing', 'ready', 'released']).optional().describe('Filter by release preparation stage'),
   "dateFrom": zod.coerce.string().regex(listReleasesQueryDateFromRegExp).optional().describe('Include releases on or after this date'),
   "dateTo": zod.coerce.string().regex(listReleasesQueryDateToRegExp).optional().describe('Include releases on or before this date')
 })

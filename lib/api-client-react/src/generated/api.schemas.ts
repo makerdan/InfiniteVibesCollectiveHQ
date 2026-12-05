@@ -498,6 +498,10 @@ search?: string;
  */
 type?: ReleaseType;
 /**
+ * Filter by release preparation stage
+ */
+status?: ReleaseStatus;
+/**
  * Include releases on or after this date
  * @pattern ^\d{4}-\d{2}-\d{2}$
  */
