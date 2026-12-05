@@ -435,6 +435,35 @@ const RELEASE_STATUSES: ReleaseStatus[] = ['draft', 'preparing', 'ready', 'relea
 const CREATIVE_TYPES: CreativeAssetType[] = ['song_artwork', 'album_artwork', 'cover_art_candidate', 'press_photo', 'music_video', 'lyric_video', 'visualizer', 'live_video', 'promo_video', 'other'];
 const CREATIVE_STATUSES: CreativeAssetStatus[] = ['working', 'approved', 'archived'];
 
+function readReleaseFilters(query: string): { search: string; type: ReleaseType | ''; status: ReleaseStatus | ''; dateFrom: string; dateTo: string } {
+  const params = new URLSearchParams(query);
+  const dateValue = (key: string) => {
+    const value = params.get(key) ?? '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return '';
+    const date = new Date(`${value}T00:00:00Z`);
+    return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value ? '' : value;
+  };
+  const rawType = params.get('type') ?? '';
+  const rawStatus = params.get('status') ?? '';
+  return {
+    search: params.get('search') ?? '',
+    type: RELEASE_TYPES.includes(rawType as ReleaseType) ? rawType as ReleaseType : '',
+    status: RELEASE_STATUSES.includes(rawStatus as ReleaseStatus) ? rawStatus as ReleaseStatus : '',
+    dateFrom: dateValue('dateFrom'),
+    dateTo: dateValue('dateTo'),
+  };
+}
+
+function releaseFiltersQuery(filters: { search: string; type: ReleaseType | ''; status: ReleaseStatus | ''; dateFrom: string; dateTo: string }) {
+  const params = new URLSearchParams();
+  if (filters.search.trim()) params.set('search', filters.search.trim());
+  if (filters.type) params.set('type', filters.type);
+  if (filters.status) params.set('status', filters.status);
+  if (filters.dateFrom) params.set('dateFrom', filters.dateFrom);
+  if (filters.dateTo) params.set('dateTo', filters.dateTo);
+  return params.toString();
+}
+
 function ReleaseForm({ initial, onClose, onSaved }: { initial?: Release; onClose: () => void; onSaved: (release: Release) => void }) {
   const create = useCreateRelease();
   const update = useUpdateRelease();
@@ -471,11 +500,11 @@ function ReleaseForm({ initial, onClose, onSaved }: { initial?: Release; onClose
 
 function ReleasesPage() {
   const client = useQueryClient();
-  const [search, setSearch] = useState('');
-  const [type, setType] = useState<ReleaseType | ''>('');
-  const [status, setStatus] = useState<ReleaseStatus | ''>('');
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
+  const [search, setSearch] = useState(() => readReleaseFilters(window.location.search).search);
+  const [type, setType] = useState<ReleaseType | ''>(() => readReleaseFilters(window.location.search).type);
+  const [status, setStatus] = useState<ReleaseStatus | ''>(() => readReleaseFilters(window.location.search).status);
+  const [dateFrom, setDateFrom] = useState(() => readReleaseFilters(window.location.search).dateFrom);
+  const [dateTo, setDateTo] = useState(() => readReleaseFilters(window.location.search).dateTo);
   const releaseQuery = useMemo<ListReleasesParams>(() => ({
     search: search.trim() || undefined,
     type: type || undefined,
@@ -488,6 +517,13 @@ function ReleasesPage() {
   const releases = useListReleases(releaseQuery, { query: { enabled: !invalidDateRange, queryKey: getListReleasesQueryKey(releaseQuery) } });
   const [formOpen, setFormOpen] = useState(false);
   const clearFilters = () => { setSearch(''); setType(''); setStatus(''); setDateFrom(''); setDateTo(''); };
+  const filterQuery = releaseFiltersQuery({ search, type, status, dateFrom, dateTo });
+  useEffect(() => {
+    const nextUrl = `${window.location.pathname}${filterQuery ? `?${filterQuery}` : ''}${window.location.hash}`;
+    if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== nextUrl) {
+      window.history.replaceState(window.history.state, '', nextUrl);
+    }
+  }, [filterQuery]);
   const saved = () => { setFormOpen(false); client.invalidateQueries({ queryKey: getListReleasesQueryKey() }); client.invalidateQueries({ queryKey: getGetDashboardQueryKey() }); client.invalidateQueries({ queryKey: getListCreativeAssetsQueryKey() }); };
   return <Shell title="Releases" kicker="The work, gathered into chapters">
     <div className="release-intro"><div><span className="intro-kicker"><Disc3 size={13} /> DISTRIBUTOR-NEUTRAL RECORDS</span><h2>Give the songs<br /><em>a shared cover.</em></h2><p>Singles, EPs, albums and compilations; held here without tying the archive to a platform.</p></div><span className="release-orbit"><Disc3 size={45} strokeWidth={1} /></span></div>
@@ -500,7 +536,7 @@ function ReleasesPage() {
       <label className="release-date-filter"><span>RELEASE DATE TO</span><input className="text-input" type="date" value={dateTo} min={dateFrom || undefined} onChange={(e) => setDateTo(e.target.value)} aria-label="Release date to" data-testid="input-release-date-to" /></label>
       {hasFilters && <button className="btn btn-outline release-clear-filters" onClick={clearFilters} data-testid="button-clear-release-filters">Clear filters</button>}
     </div>
-    {invalidDateRange ? <EmptyState icon={CalendarDays} title="Choose a valid date range" text="The start date must be on or before the end date." action={<button className="btn btn-outline" onClick={clearFilters} data-testid="button-reset-release-date-range">Clear filters</button>} /> : releases.isLoading ? <div className="loading-surface"><div className="skeleton skeleton-table" /><div className="skeleton skeleton-table" /></div> : releases.isError ? <ErrorState onRetry={() => releases.refetch()} message="Couldn’t read release records." /> : !releases.data?.length ? hasFilters ? <EmptyState icon={Disc3} title="No releases match these filters" text="Try a different title, format, stage, or date range." action={<button className="btn btn-outline" onClick={clearFilters} data-testid="button-reset-release-filters">Clear filters</button>} /> : <EmptyState icon={Disc3} title="No releases on the shelf" text="Start a release record when songs begin to gather around a shared idea." action={<button className="btn btn-copper" onClick={() => setFormOpen(true)}><Plus size={14} /> Create a release</button>} /> : <div className="release-grid">{releases.data.map((release) => <Link href={`/releases/${release.id}`} className="release-card" key={release.id} data-testid={`card-release-${release.id}`}><span className="release-card-index">IVC / REL / {String(release.id).padStart(3, '0')}</span><span className="release-card-disc"><Disc3 size={30} strokeWidth={1.1} /></span><span className="release-type">{statusLabel(release.type)} · {release.releaseDate ? new Date(`${release.releaseDate}T00:00:00`).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : 'DATE TBD'}</span><h3>{release.title}</h3><div className="release-card-bottom"><StatusPill status={release.status} /><span><Music2 size={13} /> {release.songCount} {release.songCount === 1 ? 'song' : 'songs'}</span><span><FileImage size={13} /> {release.creativeAssetCount} assets</span><ArrowRight size={15} /></div></Link>)}</div>}
+    {invalidDateRange ? <EmptyState icon={CalendarDays} title="Choose a valid date range" text="The start date must be on or before the end date." action={<button className="btn btn-outline" onClick={clearFilters} data-testid="button-reset-release-date-range">Clear filters</button>} /> : releases.isLoading ? <div className="loading-surface"><div className="skeleton skeleton-table" /><div className="skeleton skeleton-table" /></div> : releases.isError ? <ErrorState onRetry={() => releases.refetch()} message="Couldn’t read release records." /> : !releases.data?.length ? hasFilters ? <EmptyState icon={Disc3} title="No releases match these filters" text="Try a different title, format, stage, or date range." action={<button className="btn btn-outline" onClick={clearFilters} data-testid="button-reset-release-filters">Clear filters</button>} /> : <EmptyState icon={Disc3} title="No releases on the shelf" text="Start a release record when songs begin to gather around a shared idea." action={<button className="btn btn-copper" onClick={() => setFormOpen(true)}><Plus size={14} /> Create a release</button>} /> : <div className="release-grid">{releases.data.map((release) => <Link href={`/releases/${release.id}${filterQuery ? `?${filterQuery}` : ''}`} className="release-card" key={release.id} data-testid={`card-release-${release.id}`}><span className="release-card-index">IVC / REL / {String(release.id).padStart(3, '0')}</span><span className="release-card-disc"><Disc3 size={30} strokeWidth={1.1} /></span><span className="release-type">{statusLabel(release.type)} · {release.releaseDate ? new Date(`${release.releaseDate}T00:00:00`).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : 'DATE TBD'}</span><h3>{release.title}</h3><div className="release-card-bottom"><StatusPill status={release.status} /><span><Music2 size={13} /> {release.songCount} {release.songCount === 1 ? 'song' : 'songs'}</span><span><FileImage size={13} /> {release.creativeAssetCount} assets</span><ArrowRight size={15} /></div></Link>)}</div>}
     {formOpen && <ReleaseForm onClose={() => setFormOpen(false)} onSaved={saved} />}
   </Shell>;
 }
@@ -508,6 +544,8 @@ function ReleasesPage() {
 function ReleaseDetailPage() {
   const [, params] = useRoute('/releases/:releaseId');
   const releaseId = Number(params?.releaseId);
+  const backQuery = releaseFiltersQuery(readReleaseFilters(window.location.search));
+  const backHref = `/releases${backQuery ? `?${backQuery}` : ''}`;
   const client = useQueryClient();
   const query = useGetRelease(releaseId, { query: { enabled: Number.isFinite(releaseId) && releaseId > 0, queryKey: getGetReleaseQueryKey(releaseId) } });
   const [editing, setEditing] = useState(false);
@@ -516,7 +554,7 @@ function ReleaseDetailPage() {
   if (query.isError || !query.data) return <Shell title="Release record" kicker="A chapter in the archive"><ErrorState onRetry={() => query.refetch()} message="Couldn’t open this release record." /></Shell>;
   const { release, assets, tracks } = query.data;
   const saved = () => { setEditing(false); client.invalidateQueries({ queryKey: getGetReleaseQueryKey(releaseId) }); client.invalidateQueries({ queryKey: getListReleasesQueryKey() }); client.invalidateQueries({ queryKey: getGetDashboardQueryKey() }); };
-  return <Shell title="Release record" kicker="A chapter in the archive"><div className="back-link-row"><Link href="/releases" className="back-link"><ArrowLeft size={15} /> All releases</Link><button className="btn btn-outline" onClick={() => setEditing(true)}><Pencil size={14} /> Edit record</button></div><section className="release-detail-hero"><span className="release-detail-seal"><Disc3 size={34} strokeWidth={1.1} /></span><div><span className="detail-number">RELEASE NO. {String(release.id).padStart(3, '0')} · {statusLabel(release.type).toUpperCase()}</span><h2>{release.title}</h2><div className="detail-status-row"><StatusPill status={release.status} /><span>{release.releaseDate ? new Date(`${release.releaseDate}T00:00:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : 'Release date not set'}</span></div></div></section><ReleaseTracklist releaseId={releaseId} tracks={tracks} /><div className="release-detail-grid"><section className="panel release-assets-panel"><SectionHeader eyebrow="ORIGINALS REMAIN IN DRIVE" title="Creative assets" trailing={<Link href={`/creative-assets?releaseId=${releaseId}`} className="text-link">Manage assets <ArrowRight size={14} /></Link>} />{assets.length ? <div className="creative-asset-list">{assets.map((asset) => <CreativeAssetRow key={asset.id} asset={asset} />)}</div> : <EmptyState icon={FileImage} title="No creative files linked" text="Add a Drive-linked asset from Creative assets and associate it with this release." action={<Link href="/creative-assets" className="btn btn-outline">Open creative assets <ArrowRight size={14} /></Link>} />}</section><aside className="panel release-notes"><span className="section-eyebrow">RELEASE NOTES</span><h3>Keep the<br /><em>context close.</em></h3><p>{release.notes || 'No notes have been added to this release.'}</p><div className="notes-footer"><CalendarDays size={13} /> UPDATED {new Date(release.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase()}</div></aside></div>{editing && <ReleaseForm initial={release} onClose={() => setEditing(false)} onSaved={saved} />}</Shell>;
+  return <Shell title="Release record" kicker="A chapter in the archive"><div className="back-link-row"><Link href={backHref} className="back-link"><ArrowLeft size={15} /> All releases</Link><button className="btn btn-outline" onClick={() => setEditing(true)}><Pencil size={14} /> Edit record</button></div><section className="release-detail-hero"><span className="release-detail-seal"><Disc3 size={34} strokeWidth={1.1} /></span><div><span className="detail-number">RELEASE NO. {String(release.id).padStart(3, '0')} · {statusLabel(release.type).toUpperCase()}</span><h2>{release.title}</h2><div className="detail-status-row"><StatusPill status={release.status} /><span>{release.releaseDate ? new Date(`${release.releaseDate}T00:00:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : 'Release date not set'}</span></div></div></section><ReleaseTracklist releaseId={releaseId} tracks={tracks} /><div className="release-detail-grid"><section className="panel release-assets-panel"><SectionHeader eyebrow="ORIGINALS REMAIN IN DRIVE" title="Creative assets" trailing={<Link href={`/creative-assets?releaseId=${releaseId}`} className="text-link">Manage assets <ArrowRight size={14} /></Link>} />{assets.length ? <div className="creative-asset-list">{assets.map((asset) => <CreativeAssetRow key={asset.id} asset={asset} />)}</div> : <EmptyState icon={FileImage} title="No creative files linked" text="Add a Drive-linked asset from Creative assets and associate it with this release." action={<Link href="/creative-assets" className="btn btn-outline">Open creative assets <ArrowRight size={14} /></Link>} />}</section><aside className="panel release-notes"><span className="section-eyebrow">RELEASE NOTES</span><h3>Keep the<br /><em>context close.</em></h3><p>{release.notes || 'No notes have been added to this release.'}</p><div className="notes-footer"><CalendarDays size={13} /> UPDATED {new Date(release.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase()}</div></aside></div>{editing && <ReleaseForm initial={release} onClose={() => setEditing(false)} onSaved={saved} />}</Shell>;
 }
 
 function ReleaseTracklist({ releaseId, tracks }: { releaseId: number; tracks: ReleaseTrack[] }) {
