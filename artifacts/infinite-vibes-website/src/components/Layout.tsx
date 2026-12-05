@@ -2,6 +2,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { SocialIcons } from "./Social";
 
+const asset = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, "")}`;
+
 const NAV = [
   { href: "/", label: "Home" },
   { href: "/collectivemusic", label: "Collective Music" },
@@ -26,7 +28,7 @@ export function Layout({ theme, title, description, children }: { theme: "bright
       <a href="#page" className="skip">Skip to Content</a>
       <header className="header">
         <div className="header-inner">
-          <Link href="/" className="logo" data-testid="link-logo"><img src="/images/8f0aa5173ade.jpg" alt="Infinite Vibes Collective" /></Link>
+          <Link href="/" className="logo" data-testid="link-logo"><img src={asset("images/8f0aa5173ade.jpg")} alt="Infinite Vibes Collective" /></Link>
           <nav className="nav">
             {NAV.map((n) => <Link key={n.href} href={n.href} className={loc === n.href ? "active" : ""} data-testid={`link-nav-${n.label}`}>{n.label}</Link>)}
           </nav>

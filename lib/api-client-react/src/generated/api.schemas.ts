@@ -420,6 +420,121 @@ export interface ReleaseTracklistResponse {
   tracks: ReleaseTrack[];
 }
 
+export interface WebsiteListeningLink {
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  platform: string;
+  /** @maxLength 2048 */
+  url: string;
+}
+
+export interface WebsiteSocialLink {
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  label: string;
+  /** @maxLength 2048 */
+  url: string;
+}
+
+export interface WebsiteTrackAdmin {
+  songId: number;
+  title: string;
+  websiteLyricsVisible: boolean;
+  hasCurrentLyrics: boolean;
+}
+
+export interface WebsiteReleaseAdmin {
+  releaseId: number;
+  title: string;
+  websitePublished: boolean;
+  /** @nullable */
+  websiteSlug: string | null;
+  websiteDescription: string;
+  /** @nullable */
+  websiteImageUrl: string | null;
+  websiteListeningLinks: WebsiteListeningLink[];
+  websiteOrder: number;
+  tracks: WebsiteTrackAdmin[];
+}
+
+export interface WebsiteReleaseUpdate {
+  websitePublished: boolean;
+  /**
+     * @maxLength 80
+     * @nullable
+     */
+  websiteSlug: string | null;
+  /** @maxLength 10000 */
+  websiteDescription: string;
+  /**
+     * @maxLength 2048
+     * @nullable
+     */
+  websiteImageUrl: string | null;
+  /** @maxItems 20 */
+  websiteListeningLinks: WebsiteListeningLink[];
+  /**
+     * @minimum 0
+     * @maximum 1000000
+     */
+  websiteOrder: number;
+  /**
+     * @maxItems 100
+     * @items.minimum 1
+     */
+  lyricVisibleSongIds: number[];
+}
+
+export interface WebsiteContent {
+  homeText: string;
+  aboutText: string;
+  contactText: string;
+  socialLinks: WebsiteSocialLink[];
+}
+
+export interface WebsiteContentUpdate {
+  /** @maxLength 20000 */
+  homeText: string;
+  /** @maxLength 30000 */
+  aboutText: string;
+  /** @maxLength 20000 */
+  contactText: string;
+  /** @maxItems 30 */
+  socialLinks: WebsiteSocialLink[];
+}
+
+export interface PublicWebsiteReleaseCard {
+  title: string;
+  slug: string;
+  description: string;
+  /** @nullable */
+  imageUrl: string | null;
+  websiteOrder: number;
+  listeningLinks: WebsiteListeningLink[];
+}
+
+export interface PublicWebsiteTrack {
+  position: number;
+  title: string;
+  /** @nullable */
+  lyrics: string | null;
+}
+
+export type PublicWebsiteRelease = PublicWebsiteReleaseCard & {
+  tracks: PublicWebsiteTrack[];
+};
+
+export interface PublicWebsiteContent {
+  homeText: string;
+  aboutText: string;
+  contactText: string;
+  socialLinks: WebsiteSocialLink[];
+}
+
 export interface UpcomingRelease {
   id: number;
   title: string;
@@ -556,6 +671,10 @@ pageSize?: number;
 
 export type ListReleasesSort = typeof ListReleasesSort[keyof typeof ListReleasesSort];
 
+export type UpdateRelease409 = {
+  error: string;
+};
+
 
 export const ListReleasesSort = {
   recent: 'recent',
@@ -563,10 +682,6 @@ export const ListReleasesSort = {
   date_asc: 'date_asc',
   date_desc: 'date_desc',
 } as const;
-
-export type UpdateRelease409 = {
-  error: string;
-};
 
 export type FindDriveFoldersParams = {
 name: string;

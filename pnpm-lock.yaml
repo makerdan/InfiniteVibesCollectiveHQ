@@ -19,7 +19,7 @@ catalogs:
       specifier: ^4.1.14
       version: 4.3.3
     '@tanstack/react-query':
-      specifier: ^5.90.21
+      specifier: 5.104.1
       version: 5.104.1
     '@types/node':
       specifier: ^25.3.3
@@ -447,6 +447,13 @@ importers:
         version: 4.6.7
 
   artifacts/infinite-vibes-website:
+    dependencies:
+      '@tanstack/react-query':
+        specifier: 'catalog:'
+        version: 5.104.1(react@19.1.0)
+      '@workspace/api-client-react':
+        specifier: workspace:*
+        version: link:../../lib/api-client-react
     devDependencies:
       '@hookform/resolvers':
         specifier: ^3.10.0
@@ -5340,6 +5347,11 @@ snapshots:
       vite: 7.3.7(@types/node@25.9.9)(jiti@2.7.0)(lightningcss@1.32.0)(tsx@4.23.15)(yaml@2.9.1)
 
   '@tanstack/query-core@5.104.1': {}
+
+  '@tanstack/react-query@5.104.1(react@19.1.0)':
+    dependencies:
+      '@tanstack/query-core': 5.104.1
+      react: 19.1.0
 
   '@tanstack/react-query@5.104.1(react@19.1.4)':
     dependencies:

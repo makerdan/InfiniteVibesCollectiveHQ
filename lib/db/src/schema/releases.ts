@@ -9,6 +9,8 @@ import {
   timestamp,
   integer,
   uniqueIndex,
+  boolean,
+  jsonb,
 } from "drizzle-orm/pg-core";
 import { z } from "zod/v4";
 import { songsTable } from "./songs";
@@ -28,6 +30,11 @@ export const releaseStatusEnum = pgEnum("release_status", [
   "released",
 ]);
 
+export type WebsiteListeningLink = {
+  platform: string;
+  url: string;
+};
+
 export const releasesTable = pgTable(
   "releases",
   {
@@ -37,6 +44,15 @@ export const releasesTable = pgTable(
     status: releaseStatusEnum("status").notNull().default("draft"),
     releaseDate: date("release_date", { mode: "string" }),
     notes: text("notes"),
+    websitePublished: boolean("website_published").notNull().default(false),
+    websiteSlug: text("website_slug"),
+    websiteDescription: text("website_description").notNull().default(""),
+    websiteImageUrl: text("website_image_url"),
+    websiteListeningLinks: jsonb("website_listening_links")
+      .$type<WebsiteListeningLink[]>()
+      .notNull()
+      .default([]),
+    websiteOrder: integer("website_order").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -48,6 +64,13 @@ export const releasesTable = pgTable(
   (table) => ({
     statusIdx: index("releases_status_idx").on(table.status),
     updatedIdx: index("releases_updated_idx").on(table.updatedAt),
+    websiteOrderIdx: index("releases_website_order_idx").on(
+      table.websiteOrder,
+      table.id,
+    ),
+    websiteSlugIdx: uniqueIndex("releases_website_slug_idx").on(
+      table.websiteSlug,
+    ),
   }),
 );
 
@@ -62,6 +85,9 @@ export const releaseTracksTable = pgTable(
       .notNull()
       .references(() => songsTable.id, { onDelete: "cascade" }),
     position: integer("position").notNull(),
+    websiteLyricsVisible: boolean("website_lyrics_visible")
+      .notNull()
+      .default(false),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

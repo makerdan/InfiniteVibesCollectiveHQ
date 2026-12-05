@@ -658,6 +658,277 @@ export const UpdateReleaseTracklistResponse = zod.object({
 
 
 /**
+ * @summary List website settings for all releases
+ */
+export const listWebsiteReleasesResponseWebsiteListeningLinksItemPlatformMax = 80;
+
+export const listWebsiteReleasesResponseWebsiteListeningLinksItemUrlMax = 2048;
+
+
+
+export const ListWebsiteReleasesResponseItem = zod.object({
+  "releaseId": zod.int(),
+  "title": zod.string(),
+  "websitePublished": zod.boolean(),
+  "websiteSlug": zod.string().nullable(),
+  "websiteDescription": zod.string(),
+  "websiteImageUrl": zod.string().nullable(),
+  "websiteListeningLinks": zod.array(zod.object({
+  "platform": zod.string().min(1).max(listWebsiteReleasesResponseWebsiteListeningLinksItemPlatformMax),
+  "url": zod.url().max(listWebsiteReleasesResponseWebsiteListeningLinksItemUrlMax)
+})),
+  "websiteOrder": zod.int(),
+  "tracks": zod.array(zod.object({
+  "songId": zod.int(),
+  "title": zod.string(),
+  "websiteLyricsVisible": zod.boolean(),
+  "hasCurrentLyrics": zod.boolean()
+}))
+})
+export const ListWebsiteReleasesResponse = zod.array(ListWebsiteReleasesResponseItem)
+
+
+/**
+ * @summary Get website settings for one release
+ */
+export const GetWebsiteReleaseParams = zod.object({
+  "releaseId": zod.coerce.number().int()
+})
+
+export const getWebsiteReleaseResponseWebsiteListeningLinksItemPlatformMax = 80;
+
+export const getWebsiteReleaseResponseWebsiteListeningLinksItemUrlMax = 2048;
+
+
+
+export const GetWebsiteReleaseResponse = zod.object({
+  "releaseId": zod.int(),
+  "title": zod.string(),
+  "websitePublished": zod.boolean(),
+  "websiteSlug": zod.string().nullable(),
+  "websiteDescription": zod.string(),
+  "websiteImageUrl": zod.string().nullable(),
+  "websiteListeningLinks": zod.array(zod.object({
+  "platform": zod.string().min(1).max(getWebsiteReleaseResponseWebsiteListeningLinksItemPlatformMax),
+  "url": zod.url().max(getWebsiteReleaseResponseWebsiteListeningLinksItemUrlMax)
+})),
+  "websiteOrder": zod.int(),
+  "tracks": zod.array(zod.object({
+  "songId": zod.int(),
+  "title": zod.string(),
+  "websiteLyricsVisible": zod.boolean(),
+  "hasCurrentLyrics": zod.boolean()
+}))
+})
+
+
+/**
+ * @summary Update website settings for one release
+ */
+export const UpdateWebsiteReleaseParams = zod.object({
+  "releaseId": zod.coerce.number().int()
+})
+
+export const updateWebsiteReleaseBodyWebsiteSlugMax = 80;
+
+export const updateWebsiteReleaseBodyWebsiteDescriptionMax = 10000;
+
+export const updateWebsiteReleaseBodyWebsiteImageUrlMax = 2048;
+
+export const updateWebsiteReleaseBodyWebsiteListeningLinksItemPlatformMax = 80;
+
+export const updateWebsiteReleaseBodyWebsiteListeningLinksItemUrlMax = 2048;
+
+export const updateWebsiteReleaseBodyWebsiteListeningLinksMax = 20;
+
+export const updateWebsiteReleaseBodyWebsiteOrderMin = 0;
+export const updateWebsiteReleaseBodyWebsiteOrderMax = 1000000;
+
+
+export const updateWebsiteReleaseBodyLyricVisibleSongIdsMax = 100;
+
+
+
+export const UpdateWebsiteReleaseBody = zod.object({
+  "websitePublished": zod.boolean(),
+  "websiteSlug": zod.string().max(updateWebsiteReleaseBodyWebsiteSlugMax).nullable(),
+  "websiteDescription": zod.string().max(updateWebsiteReleaseBodyWebsiteDescriptionMax),
+  "websiteImageUrl": zod.string().max(updateWebsiteReleaseBodyWebsiteImageUrlMax).nullable(),
+  "websiteListeningLinks": zod.array(zod.object({
+  "platform": zod.string().min(1).max(updateWebsiteReleaseBodyWebsiteListeningLinksItemPlatformMax),
+  "url": zod.url().max(updateWebsiteReleaseBodyWebsiteListeningLinksItemUrlMax)
+})).max(updateWebsiteReleaseBodyWebsiteListeningLinksMax),
+  "websiteOrder": zod.int().min(updateWebsiteReleaseBodyWebsiteOrderMin).max(updateWebsiteReleaseBodyWebsiteOrderMax),
+  "lyricVisibleSongIds": zod.array(zod.int().min(1)).max(updateWebsiteReleaseBodyLyricVisibleSongIdsMax)
+})
+
+export const updateWebsiteReleaseResponseWebsiteListeningLinksItemPlatformMax = 80;
+
+export const updateWebsiteReleaseResponseWebsiteListeningLinksItemUrlMax = 2048;
+
+
+
+export const UpdateWebsiteReleaseResponse = zod.object({
+  "releaseId": zod.int(),
+  "title": zod.string(),
+  "websitePublished": zod.boolean(),
+  "websiteSlug": zod.string().nullable(),
+  "websiteDescription": zod.string(),
+  "websiteImageUrl": zod.string().nullable(),
+  "websiteListeningLinks": zod.array(zod.object({
+  "platform": zod.string().min(1).max(updateWebsiteReleaseResponseWebsiteListeningLinksItemPlatformMax),
+  "url": zod.url().max(updateWebsiteReleaseResponseWebsiteListeningLinksItemUrlMax)
+})),
+  "websiteOrder": zod.int(),
+  "tracks": zod.array(zod.object({
+  "songId": zod.int(),
+  "title": zod.string(),
+  "websiteLyricsVisible": zod.boolean(),
+  "hasCurrentLyrics": zod.boolean()
+}))
+})
+
+
+/**
+ * @summary Get editable website page text and social links
+ */
+export const getWebsiteContentResponseSocialLinksItemLabelMax = 80;
+
+export const getWebsiteContentResponseSocialLinksItemUrlMax = 2048;
+
+
+
+export const GetWebsiteContentResponse = zod.object({
+  "homeText": zod.string(),
+  "aboutText": zod.string(),
+  "contactText": zod.string(),
+  "socialLinks": zod.array(zod.object({
+  "label": zod.string().min(1).max(getWebsiteContentResponseSocialLinksItemLabelMax),
+  "url": zod.url().max(getWebsiteContentResponseSocialLinksItemUrlMax)
+}))
+})
+
+
+/**
+ * @summary Update website page text and social links
+ */
+export const updateWebsiteContentBodyHomeTextMax = 20000;
+
+export const updateWebsiteContentBodyAboutTextMax = 30000;
+
+export const updateWebsiteContentBodyContactTextMax = 20000;
+
+export const updateWebsiteContentBodySocialLinksItemLabelMax = 80;
+
+export const updateWebsiteContentBodySocialLinksItemUrlMax = 2048;
+
+export const updateWebsiteContentBodySocialLinksMax = 30;
+
+
+
+export const UpdateWebsiteContentBody = zod.object({
+  "homeText": zod.string().max(updateWebsiteContentBodyHomeTextMax),
+  "aboutText": zod.string().max(updateWebsiteContentBodyAboutTextMax),
+  "contactText": zod.string().max(updateWebsiteContentBodyContactTextMax),
+  "socialLinks": zod.array(zod.object({
+  "label": zod.string().min(1).max(updateWebsiteContentBodySocialLinksItemLabelMax),
+  "url": zod.url().max(updateWebsiteContentBodySocialLinksItemUrlMax)
+})).max(updateWebsiteContentBodySocialLinksMax)
+})
+
+export const updateWebsiteContentResponseSocialLinksItemLabelMax = 80;
+
+export const updateWebsiteContentResponseSocialLinksItemUrlMax = 2048;
+
+
+
+export const UpdateWebsiteContentResponse = zod.object({
+  "homeText": zod.string(),
+  "aboutText": zod.string(),
+  "contactText": zod.string(),
+  "socialLinks": zod.array(zod.object({
+  "label": zod.string().min(1).max(updateWebsiteContentResponseSocialLinksItemLabelMax),
+  "url": zod.url().max(updateWebsiteContentResponseSocialLinksItemUrlMax)
+}))
+})
+
+
+/**
+ * @summary List releases published on the public website
+ */
+export const listPublicWebsiteReleasesResponseListeningLinksItemPlatformMax = 80;
+
+export const listPublicWebsiteReleasesResponseListeningLinksItemUrlMax = 2048;
+
+
+
+export const ListPublicWebsiteReleasesResponseItem = zod.object({
+  "title": zod.string(),
+  "slug": zod.string(),
+  "description": zod.string(),
+  "imageUrl": zod.string().nullable(),
+  "websiteOrder": zod.int(),
+  "listeningLinks": zod.array(zod.object({
+  "platform": zod.string().min(1).max(listPublicWebsiteReleasesResponseListeningLinksItemPlatformMax),
+  "url": zod.url().max(listPublicWebsiteReleasesResponseListeningLinksItemUrlMax)
+}))
+})
+export const ListPublicWebsiteReleasesResponse = zod.array(ListPublicWebsiteReleasesResponseItem)
+
+
+/**
+ * @summary Get a published release and its public tracklist
+ */
+export const GetPublicWebsiteReleaseParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+export const getPublicWebsiteReleaseResponseOneListeningLinksItemPlatformMax = 80;
+
+export const getPublicWebsiteReleaseResponseOneListeningLinksItemUrlMax = 2048;
+
+
+
+export const GetPublicWebsiteReleaseResponse = zod.object({
+  "title": zod.string(),
+  "slug": zod.string(),
+  "description": zod.string(),
+  "imageUrl": zod.string().nullable(),
+  "websiteOrder": zod.int(),
+  "listeningLinks": zod.array(zod.object({
+  "platform": zod.string().min(1).max(getPublicWebsiteReleaseResponseOneListeningLinksItemPlatformMax),
+  "url": zod.url().max(getPublicWebsiteReleaseResponseOneListeningLinksItemUrlMax)
+}))
+}).and(zod.object({
+  "tracks": zod.array(zod.object({
+  "position": zod.int(),
+  "title": zod.string(),
+  "lyrics": zod.string().nullable()
+}))
+}))
+
+
+/**
+ * @summary Get public website text and social links
+ */
+export const getPublicWebsiteContentResponseSocialLinksItemLabelMax = 80;
+
+export const getPublicWebsiteContentResponseSocialLinksItemUrlMax = 2048;
+
+
+
+export const GetPublicWebsiteContentResponse = zod.object({
+  "homeText": zod.string(),
+  "aboutText": zod.string(),
+  "contactText": zod.string(),
+  "socialLinks": zod.array(zod.object({
+  "label": zod.string().min(1).max(getPublicWebsiteContentResponseSocialLinksItemLabelMax),
+  "url": zod.url().max(getPublicWebsiteContentResponseSocialLinksItemUrlMax)
+}))
+})
+
+
+/**
  * @summary Find the named Drive folder
  */
 export const FindDriveFoldersQueryParams = zod.object({

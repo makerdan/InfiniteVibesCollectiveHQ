@@ -48,6 +48,9 @@ import type {
   LyricVersion,
   LyricVersionInput,
   LyricVersionUpdate,
+  PublicWebsiteContent,
+  PublicWebsiteRelease,
+  PublicWebsiteReleaseCard,
   Release,
   ReleaseDetail,
   ReleaseInput,
@@ -59,7 +62,11 @@ import type {
   SongDetail,
   SongInput,
   SongUpdate,
-  UpdateRelease409
+  UpdateRelease409,
+  WebsiteContent,
+  WebsiteContentUpdate,
+  WebsiteReleaseAdmin,
+  WebsiteReleaseUpdate
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -1819,6 +1826,789 @@ export const useUpdateReleaseTracklist = <TError = ErrorType<void>,
       > => {
       return useMutation(getUpdateReleaseTracklistMutationOptions(options), queryClient);
     }
+
+export const getListWebsiteReleasesUrl = () => {
+
+
+
+
+  return `/api/website/releases`
+}
+
+/**
+ * @summary List website settings for all releases
+ */
+export const listWebsiteReleases = async ( options?: Parameters<typeof customFetch>[1]): Promise<WebsiteReleaseAdmin[]> => {
+
+  return customFetch<WebsiteReleaseAdmin[]>(getListWebsiteReleasesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListWebsiteReleasesQueryKey = () => {
+    return [
+    `/api/website/releases`
+    ] as const;
+    }
+
+
+export const getListWebsiteReleasesQueryOptions = <TData = Awaited<ReturnType<typeof listWebsiteReleases>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWebsiteReleases>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListWebsiteReleasesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listWebsiteReleases>>> = ({ signal }) => listWebsiteReleases({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listWebsiteReleases>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListWebsiteReleasesQueryResult = NonNullable<Awaited<ReturnType<typeof listWebsiteReleases>>>
+export type ListWebsiteReleasesQueryError = ErrorType<unknown>
+
+
+export function useListWebsiteReleases<TData = Awaited<ReturnType<typeof listWebsiteReleases>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWebsiteReleases>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listWebsiteReleases>>,
+          TError,
+          Awaited<ReturnType<typeof listWebsiteReleases>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListWebsiteReleases<TData = Awaited<ReturnType<typeof listWebsiteReleases>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWebsiteReleases>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listWebsiteReleases>>,
+          TError,
+          Awaited<ReturnType<typeof listWebsiteReleases>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListWebsiteReleases<TData = Awaited<ReturnType<typeof listWebsiteReleases>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWebsiteReleases>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List website settings for all releases
+ */
+
+export function useListWebsiteReleases<TData = Awaited<ReturnType<typeof listWebsiteReleases>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWebsiteReleases>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListWebsiteReleasesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetWebsiteReleaseUrl = (releaseId: number,) => {
+
+
+
+
+  return `/api/website/releases/${releaseId}`
+}
+
+/**
+ * @summary Get website settings for one release
+ */
+export const getWebsiteRelease = async (releaseId: number, options?: Parameters<typeof customFetch>[1]): Promise<WebsiteReleaseAdmin> => {
+
+  return customFetch<WebsiteReleaseAdmin>(getGetWebsiteReleaseUrl(releaseId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetWebsiteReleaseQueryKey = (releaseId: number,) => {
+    return [
+    `/api/website/releases/${releaseId}`
+    ] as const;
+    }
+
+
+export const getGetWebsiteReleaseQueryOptions = <TData = Awaited<ReturnType<typeof getWebsiteRelease>>, TError = ErrorType<void>>(releaseId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWebsiteRelease>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWebsiteReleaseQueryKey(releaseId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWebsiteRelease>>> = ({ signal }) => getWebsiteRelease(releaseId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: releaseId !== null && releaseId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWebsiteRelease>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetWebsiteReleaseQueryResult = NonNullable<Awaited<ReturnType<typeof getWebsiteRelease>>>
+export type GetWebsiteReleaseQueryError = ErrorType<void>
+
+
+export function useGetWebsiteRelease<TData = Awaited<ReturnType<typeof getWebsiteRelease>>, TError = ErrorType<void>>(
+ releaseId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWebsiteRelease>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWebsiteRelease>>,
+          TError,
+          Awaited<ReturnType<typeof getWebsiteRelease>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetWebsiteRelease<TData = Awaited<ReturnType<typeof getWebsiteRelease>>, TError = ErrorType<void>>(
+ releaseId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWebsiteRelease>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWebsiteRelease>>,
+          TError,
+          Awaited<ReturnType<typeof getWebsiteRelease>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetWebsiteRelease<TData = Awaited<ReturnType<typeof getWebsiteRelease>>, TError = ErrorType<void>>(
+ releaseId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWebsiteRelease>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get website settings for one release
+ */
+
+export function useGetWebsiteRelease<TData = Awaited<ReturnType<typeof getWebsiteRelease>>, TError = ErrorType<void>>(
+ releaseId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWebsiteRelease>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetWebsiteReleaseQueryOptions(releaseId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateWebsiteReleaseUrl = (releaseId: number,) => {
+
+
+
+
+  return `/api/website/releases/${releaseId}`
+}
+
+/**
+ * @summary Update website settings for one release
+ */
+export const updateWebsiteRelease = async (releaseId: number,
+    websiteReleaseUpdate: WebsiteReleaseUpdate, options?: Parameters<typeof customFetch>[1]): Promise<WebsiteReleaseAdmin> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<WebsiteReleaseAdmin>(getUpdateWebsiteReleaseUrl(releaseId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(websiteReleaseUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateWebsiteReleaseMutationKey = () => ['updateWebsiteRelease'] as const;
+
+export const getUpdateWebsiteReleaseMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateWebsiteRelease>>, TError,UpdateWebsiteReleaseMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateWebsiteRelease>>, TError,UpdateWebsiteReleaseMutationVariables, TContext> => {
+
+const mutationKey = getUpdateWebsiteReleaseMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateWebsiteRelease>>, UpdateWebsiteReleaseMutationVariables> = (props) => {
+          const {releaseId,data} = props ?? {};
+
+          return  updateWebsiteRelease(releaseId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateWebsiteReleaseMutationResult = NonNullable<Awaited<ReturnType<typeof updateWebsiteRelease>>>
+    export type UpdateWebsiteReleaseMutationBody = BodyType<WebsiteReleaseUpdate>
+    export type UpdateWebsiteReleaseMutationError = ErrorType<void>
+    export type UpdateWebsiteReleaseMutationVariables = {releaseId: number;data: BodyType<WebsiteReleaseUpdate>}
+
+    /**
+ * @summary Update website settings for one release
+ */
+export const useUpdateWebsiteRelease = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateWebsiteRelease>>, TError,UpdateWebsiteReleaseMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateWebsiteRelease>>,
+        TError,
+        UpdateWebsiteReleaseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateWebsiteReleaseMutationOptions(options), queryClient);
+    }
+
+export const getGetWebsiteContentUrl = () => {
+
+
+
+
+  return `/api/website/content`
+}
+
+/**
+ * @summary Get editable website page text and social links
+ */
+export const getWebsiteContent = async ( options?: Parameters<typeof customFetch>[1]): Promise<WebsiteContent> => {
+
+  return customFetch<WebsiteContent>(getGetWebsiteContentUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetWebsiteContentQueryKey = () => {
+    return [
+    `/api/website/content`
+    ] as const;
+    }
+
+
+export const getGetWebsiteContentQueryOptions = <TData = Awaited<ReturnType<typeof getWebsiteContent>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWebsiteContent>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWebsiteContentQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWebsiteContent>>> = ({ signal }) => getWebsiteContent({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWebsiteContent>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetWebsiteContentQueryResult = NonNullable<Awaited<ReturnType<typeof getWebsiteContent>>>
+export type GetWebsiteContentQueryError = ErrorType<unknown>
+
+
+export function useGetWebsiteContent<TData = Awaited<ReturnType<typeof getWebsiteContent>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWebsiteContent>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWebsiteContent>>,
+          TError,
+          Awaited<ReturnType<typeof getWebsiteContent>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetWebsiteContent<TData = Awaited<ReturnType<typeof getWebsiteContent>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWebsiteContent>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWebsiteContent>>,
+          TError,
+          Awaited<ReturnType<typeof getWebsiteContent>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetWebsiteContent<TData = Awaited<ReturnType<typeof getWebsiteContent>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWebsiteContent>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get editable website page text and social links
+ */
+
+export function useGetWebsiteContent<TData = Awaited<ReturnType<typeof getWebsiteContent>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWebsiteContent>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetWebsiteContentQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateWebsiteContentUrl = () => {
+
+
+
+
+  return `/api/website/content`
+}
+
+/**
+ * @summary Update website page text and social links
+ */
+export const updateWebsiteContent = async (websiteContentUpdate: WebsiteContentUpdate, options?: Parameters<typeof customFetch>[1]): Promise<WebsiteContent> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<WebsiteContent>(getUpdateWebsiteContentUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(websiteContentUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateWebsiteContentMutationKey = () => ['updateWebsiteContent'] as const;
+
+export const getUpdateWebsiteContentMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateWebsiteContent>>, TError,UpdateWebsiteContentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateWebsiteContent>>, TError,UpdateWebsiteContentMutationVariables, TContext> => {
+
+const mutationKey = getUpdateWebsiteContentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateWebsiteContent>>, UpdateWebsiteContentMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateWebsiteContent(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateWebsiteContentMutationResult = NonNullable<Awaited<ReturnType<typeof updateWebsiteContent>>>
+    export type UpdateWebsiteContentMutationBody = BodyType<WebsiteContentUpdate>
+    export type UpdateWebsiteContentMutationError = ErrorType<unknown>
+    export type UpdateWebsiteContentMutationVariables = {data: BodyType<WebsiteContentUpdate>}
+
+    /**
+ * @summary Update website page text and social links
+ */
+export const useUpdateWebsiteContent = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateWebsiteContent>>, TError,UpdateWebsiteContentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateWebsiteContent>>,
+        TError,
+        UpdateWebsiteContentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateWebsiteContentMutationOptions(options), queryClient);
+    }
+
+export const getListPublicWebsiteReleasesUrl = () => {
+
+
+
+
+  return `/api/public/website/releases`
+}
+
+/**
+ * @summary List releases published on the public website
+ */
+export const listPublicWebsiteReleases = async ( options?: Parameters<typeof customFetch>[1]): Promise<PublicWebsiteReleaseCard[]> => {
+
+  return customFetch<PublicWebsiteReleaseCard[]>(getListPublicWebsiteReleasesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPublicWebsiteReleasesQueryKey = () => {
+    return [
+    `/api/public/website/releases`
+    ] as const;
+    }
+
+
+export const getListPublicWebsiteReleasesQueryOptions = <TData = Awaited<ReturnType<typeof listPublicWebsiteReleases>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPublicWebsiteReleases>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPublicWebsiteReleasesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPublicWebsiteReleases>>> = ({ signal }) => listPublicWebsiteReleases({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPublicWebsiteReleases>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListPublicWebsiteReleasesQueryResult = NonNullable<Awaited<ReturnType<typeof listPublicWebsiteReleases>>>
+export type ListPublicWebsiteReleasesQueryError = ErrorType<unknown>
+
+
+export function useListPublicWebsiteReleases<TData = Awaited<ReturnType<typeof listPublicWebsiteReleases>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPublicWebsiteReleases>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPublicWebsiteReleases>>,
+          TError,
+          Awaited<ReturnType<typeof listPublicWebsiteReleases>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListPublicWebsiteReleases<TData = Awaited<ReturnType<typeof listPublicWebsiteReleases>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPublicWebsiteReleases>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPublicWebsiteReleases>>,
+          TError,
+          Awaited<ReturnType<typeof listPublicWebsiteReleases>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListPublicWebsiteReleases<TData = Awaited<ReturnType<typeof listPublicWebsiteReleases>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPublicWebsiteReleases>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List releases published on the public website
+ */
+
+export function useListPublicWebsiteReleases<TData = Awaited<ReturnType<typeof listPublicWebsiteReleases>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPublicWebsiteReleases>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListPublicWebsiteReleasesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetPublicWebsiteReleaseUrl = (slug: string,) => {
+
+
+
+
+  return `/api/public/website/releases/${slug}`
+}
+
+/**
+ * @summary Get a published release and its public tracklist
+ */
+export const getPublicWebsiteRelease = async (slug: string, options?: Parameters<typeof customFetch>[1]): Promise<PublicWebsiteRelease> => {
+
+  return customFetch<PublicWebsiteRelease>(getGetPublicWebsiteReleaseUrl(slug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPublicWebsiteReleaseQueryKey = (slug: string,) => {
+    return [
+    `/api/public/website/releases/${slug}`
+    ] as const;
+    }
+
+
+export const getGetPublicWebsiteReleaseQueryOptions = <TData = Awaited<ReturnType<typeof getPublicWebsiteRelease>>, TError = ErrorType<void>>(slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicWebsiteRelease>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPublicWebsiteReleaseQueryKey(slug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublicWebsiteRelease>>> = ({ signal }) => getPublicWebsiteRelease(slug, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicWebsiteRelease>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetPublicWebsiteReleaseQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicWebsiteRelease>>>
+export type GetPublicWebsiteReleaseQueryError = ErrorType<void>
+
+
+export function useGetPublicWebsiteRelease<TData = Awaited<ReturnType<typeof getPublicWebsiteRelease>>, TError = ErrorType<void>>(
+ slug: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicWebsiteRelease>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPublicWebsiteRelease>>,
+          TError,
+          Awaited<ReturnType<typeof getPublicWebsiteRelease>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPublicWebsiteRelease<TData = Awaited<ReturnType<typeof getPublicWebsiteRelease>>, TError = ErrorType<void>>(
+ slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicWebsiteRelease>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPublicWebsiteRelease>>,
+          TError,
+          Awaited<ReturnType<typeof getPublicWebsiteRelease>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPublicWebsiteRelease<TData = Awaited<ReturnType<typeof getPublicWebsiteRelease>>, TError = ErrorType<void>>(
+ slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicWebsiteRelease>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get a published release and its public tracklist
+ */
+
+export function useGetPublicWebsiteRelease<TData = Awaited<ReturnType<typeof getPublicWebsiteRelease>>, TError = ErrorType<void>>(
+ slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicWebsiteRelease>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetPublicWebsiteReleaseQueryOptions(slug,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetPublicWebsiteContentUrl = () => {
+
+
+
+
+  return `/api/public/website/content`
+}
+
+/**
+ * @summary Get public website text and social links
+ */
+export const getPublicWebsiteContent = async ( options?: Parameters<typeof customFetch>[1]): Promise<PublicWebsiteContent> => {
+
+  return customFetch<PublicWebsiteContent>(getGetPublicWebsiteContentUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPublicWebsiteContentQueryKey = () => {
+    return [
+    `/api/public/website/content`
+    ] as const;
+    }
+
+
+export const getGetPublicWebsiteContentQueryOptions = <TData = Awaited<ReturnType<typeof getPublicWebsiteContent>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicWebsiteContent>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPublicWebsiteContentQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublicWebsiteContent>>> = ({ signal }) => getPublicWebsiteContent({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicWebsiteContent>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetPublicWebsiteContentQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicWebsiteContent>>>
+export type GetPublicWebsiteContentQueryError = ErrorType<unknown>
+
+
+export function useGetPublicWebsiteContent<TData = Awaited<ReturnType<typeof getPublicWebsiteContent>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicWebsiteContent>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPublicWebsiteContent>>,
+          TError,
+          Awaited<ReturnType<typeof getPublicWebsiteContent>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPublicWebsiteContent<TData = Awaited<ReturnType<typeof getPublicWebsiteContent>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicWebsiteContent>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPublicWebsiteContent>>,
+          TError,
+          Awaited<ReturnType<typeof getPublicWebsiteContent>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPublicWebsiteContent<TData = Awaited<ReturnType<typeof getPublicWebsiteContent>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicWebsiteContent>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get public website text and social links
+ */
+
+export function useGetPublicWebsiteContent<TData = Awaited<ReturnType<typeof getPublicWebsiteContent>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicWebsiteContent>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetPublicWebsiteContentQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getFindDriveFoldersUrl = (params: FindDriveFoldersParams,) => {
   const normalizedParams = new URLSearchParams();

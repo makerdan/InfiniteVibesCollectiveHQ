@@ -6,13 +6,17 @@ import authRouter from "./auth";
 import lyricsRouter from "./lyrics";
 import releasesRouter from "./releases";
 import creativeAssetsRouter from "./creativeAssets";
+import websiteAdminRouter from "./websiteAdmin";
+import websitePublicRouter from "./websitePublic";
 import { requireAdmin } from "../middlewares/requireAdmin";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
 router.use(authRouter);
+router.use(websitePublicRouter);
 router.use(requireAdmin);
+router.use(websiteAdminRouter);
 router.use(songsRouter);
 router.use(lyricsRouter);
 router.use(releasesRouter);

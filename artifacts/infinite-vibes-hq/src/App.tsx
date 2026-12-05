@@ -8,7 +8,7 @@ import {
   ChevronDown, CircleHelp, Clock3, Disc3, FileAudio2, FileImage, FileText, FileVideo2,
   Folder, FolderSearch, HardDrive, LayoutDashboard, Link2, LoaderCircle,
   LogOut, Music2, Pencil, Plus, Search, Settings2, ShieldCheck,
-  X, CalendarDays, ExternalLink, Save,
+  X, CalendarDays, ExternalLink, Save, Globe2, Eye, EyeOff, Trash2,
 } from 'lucide-react';
 import { Link, Redirect, Route, Switch, Router as WouterRouter, useLocation, useRoute } from 'wouter';
 import {
@@ -19,8 +19,10 @@ import {
   useListSongs, useUpdateSong, useCreateSongLyric, useUpdateSongLyric, useListSongLyrics, useCreateRelease, useGetRelease, useListReleases, useUpdateRelease, useUpdateReleaseTracklist,
   useCreateCreativeAsset, useUpdateCreativeAsset, useListCreativeAssets,
   useIndexCoverArtFolder,
+  getGetWebsiteContentQueryKey, getGetWebsiteReleaseQueryKey, getListWebsiteReleasesQueryKey,
+  useGetWebsiteContent, useGetWebsiteRelease, useListWebsiteReleases, useUpdateWebsiteContent, useUpdateWebsiteRelease,
 } from '@workspace/api-client-react';
-import type { CreativeAsset, CreativeAssetStatus, CreativeAssetType, DriveAsset, DriveFolder, DriveGroup, LyricVersion, ListReleasesParams, Release, ReleaseStatus, ReleaseTrack, ReleaseType, Song, SongStatus } from '@workspace/api-client-react';
+import type { CreativeAsset, CreativeAssetStatus, CreativeAssetType, DriveAsset, DriveFolder, DriveGroup, LyricVersion, ListReleasesParams, Release, ReleaseStatus, ReleaseTrack, ReleaseType, Song, SongStatus, WebsiteReleaseAdmin, WebsiteListeningLink, WebsiteSocialLink } from '@workspace/api-client-react';
 import NotFound from '@/pages/not-found';
 import CoverArtReviewQueue from '@/components/CoverArtReviewQueue';
 import { ErrorBoundary } from '@/components/error-boundary';
@@ -173,6 +175,7 @@ const navItems = [
   { href: '/songs', label: 'Song catalog', icon: Music2 },
   { href: '/releases', label: 'Releases', icon: Disc3 },
   { href: '/creative-assets', label: 'Creative assets', icon: FileImage },
+  { href: '/website', label: 'Website', icon: Globe2 },
   { href: '/drive', label: 'Drive index', icon: HardDrive },
   { href: '/settings', label: 'Settings', icon: Settings2 },
 ];
@@ -712,6 +715,113 @@ function ReleaseDetailPage() {
   return <Shell title="Release record" kicker="A chapter in the archive"><div className="back-link-row"><Link href={backHref} className="back-link"><ArrowLeft size={15} /> All releases</Link><button className="btn btn-outline" onClick={() => setEditing(true)}><Pencil size={14} /> Edit record</button></div><section className="release-detail-hero"><span className="release-detail-seal"><Disc3 size={34} strokeWidth={1.1} /></span><div><span className="detail-number">RELEASE NO. {String(release.id).padStart(3, '0')} · {statusLabel(release.type).toUpperCase()}</span><h2>{release.title}</h2><div className="detail-status-row"><StatusPill status={release.status} /><span>{release.releaseDate ? new Date(`${release.releaseDate}T00:00:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : 'Release date not set'}</span></div></div></section><ReleaseTracklist releaseId={releaseId} tracks={tracks} /><div className="release-detail-grid"><section className="panel release-assets-panel"><SectionHeader eyebrow="ORIGINALS REMAIN IN DRIVE" title="Creative assets" trailing={<Link href={`/creative-assets?releaseId=${releaseId}`} className="text-link">Manage assets <ArrowRight size={14} /></Link>} />{assets.length ? <div className="creative-asset-list">{assets.map((asset) => <CreativeAssetRow key={asset.id} asset={asset} />)}</div> : <EmptyState icon={FileImage} title="No creative files linked" text="Add a Drive-linked asset from Creative assets and associate it with this release." action={<Link href="/creative-assets" className="btn btn-outline">Open creative assets <ArrowRight size={14} /></Link>} />}</section><aside className="panel release-notes"><span className="section-eyebrow">RELEASE NOTES</span><h3>Keep the<br /><em>context close.</em></h3><p>{release.notes || 'No notes have been added to this release.'}</p><div className="notes-footer"><CalendarDays size={13} /> UPDATED {new Date(release.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase()}</div></aside></div>{editing && <ReleaseForm initial={release} onClose={() => setEditing(false)} onSaved={saved} />}</Shell>;
 }
 
+function WebsitePage() {
+  const releases = useListWebsiteReleases();
+  return <Shell title="Website" kicker="The public face of the archive">
+    <section className="website-intro enter"><div><span className="intro-kicker"><span className="live-dot" /> PUBLISHING DESK</span><h2>Choose what<br /><em>leaves the room.</em></h2><p>Shape the public story, one release and one line at a time.</p></div><div className="website-stamp"><Globe2 size={25} /><span>PUBLIC<br />EDITION</span><i /></div></section>
+    <WebsiteContentEditor />
+    <section className="website-release-section">
+      <SectionHeader eyebrow="RELEASES · IN DISPLAY ORDER" title="Public release shelf" trailing={<span className="website-count">{releases.data?.length ?? 0} RECORDS</span>} />
+      <p className="website-helper">Set the order number to control the public sequence. Lower numbers appear first.</p>
+      {releases.isLoading ? <div className="loading-surface"><div className="skeleton skeleton-table" /><div className="skeleton skeleton-table" /></div> : releases.isError ? <ErrorState onRetry={() => releases.refetch()} message="Couldn’t load the website release shelf." /> : !releases.data?.length ? <EmptyState icon={Globe2} title="The public shelf is empty" text="Release records will appear here when they are ready to be presented." /> : <div className="website-release-list">{[...releases.data].sort((a, b) => a.websiteOrder - b.websiteOrder || a.title.localeCompare(b.title)).map((release, index) => <WebsiteReleaseCard key={release.releaseId} release={release} index={index} />)}</div>}
+    </section>
+  </Shell>;
+}
+
+function WebsiteContentEditor() {
+  const query = useGetWebsiteContent();
+  const client = useQueryClient();
+  const update = useUpdateWebsiteContent();
+  const [homeText, setHomeText] = useState('');
+  const [aboutText, setAboutText] = useState('');
+  const [contactText, setContactText] = useState('');
+  const [socialLinks, setSocialLinks] = useState<WebsiteSocialLink[]>([]);
+  const [error, setError] = useState('');
+  const [saved, setSaved] = useState(false);
+  useEffect(() => {
+    if (!query.data) return;
+    setHomeText(query.data.homeText); setAboutText(query.data.aboutText); setContactText(query.data.contactText); setSocialLinks(query.data.socialLinks || []);
+  }, [query.data]);
+  const save = (event: FormEvent) => {
+    event.preventDefault(); setError(''); setSaved(false);
+    update.mutate({ data: { homeText, aboutText, contactText, socialLinks: socialLinks.filter((link) => link.label.trim() && link.url.trim()) } }, {
+      onSuccess: () => { client.invalidateQueries({ queryKey: getGetWebsiteContentQueryKey() }); setSaved(true); },
+      onError: () => setError('These site details could not be saved. Your draft remains here.'),
+    });
+  };
+  return <section className="panel website-content-panel">
+    <SectionHeader eyebrow="SHARED SITE COPY" title="Words & connections" trailing={<span className="website-save-note"><span className="live-dot" /> HOME · ABOUT · CONTACT</span>} />
+    {query.isLoading ? <div className="loading-surface"><div className="skeleton skeleton-table" /></div> : query.isError ? <ErrorState onRetry={() => query.refetch()} message="Couldn’t load website copy." /> : <form onSubmit={save} className="website-content-form">
+      <div className="website-copy-grid">
+        <label><span className="field-label">Home introduction</span><textarea className="text-input textarea" value={homeText} onChange={(e) => setHomeText(e.target.value)} maxLength={20000} placeholder="A short welcome for the front page…" data-testid="input-website-home" /></label>
+        <label><span className="field-label">About the collective</span><textarea className="text-input textarea" value={aboutText} onChange={(e) => setAboutText(e.target.value)} maxLength={30000} placeholder="The story behind the work…" data-testid="input-website-about" /></label>
+        <label><span className="field-label">Contact details</span><textarea className="text-input textarea" value={contactText} onChange={(e) => setContactText(e.target.value)} maxLength={20000} placeholder="How people can reach the collective…" data-testid="input-website-contact" /></label>
+      </div>
+      <div className="social-editor"><div className="social-editor-heading"><div><span className="section-eyebrow">OUTWARD SIGNALS</span><h3>Social links</h3></div><button className="btn btn-outline" type="button" onClick={() => setSocialLinks((links) => [...links, { label: '', url: '' }])} data-testid="button-add-social-link"><Plus size={14} /> Add link</button></div>
+        {socialLinks.length ? socialLinks.map((link, index) => <div className="social-edit-row" key={`social-${index}`} data-testid={`social-link-row-${index}`}><input className="text-input" aria-label="Social platform label" placeholder="Label, e.g. Instagram" value={link.label} onChange={(e) => setSocialLinks((all) => all.map((item, i) => i === index ? { ...item, label: e.target.value } : item))} data-testid={`input-social-label-${index}`} /><input className="text-input" aria-label="Social URL" type="url" placeholder="https://" value={link.url} onChange={(e) => setSocialLinks((all) => all.map((item, i) => i === index ? { ...item, url: e.target.value } : item))} data-testid={`input-social-url-${index}`} /><button className="icon-button track-remove" type="button" aria-label="Remove social link" onClick={() => setSocialLinks((all) => all.filter((_, i) => i !== index))} data-testid={`button-remove-social-${index}`}><Trash2 size={14} /></button></div>) : <p className="social-empty">No social links listed. Add the channels you want to share publicly.</p>}
+      </div>
+      {error && <p className="form-error" role="alert" data-testid="status-website-content-error">{error}</p>}
+      <div className="website-form-footer"><span className={saved ? 'save-feedback save-success' : 'save-feedback'} data-testid="status-website-content">{saved ? <><CheckCircle2 size={14} /> Site copy saved</> : 'Changes are saved only when you publish them here.'}</span><button type="submit" className="btn btn-copper" disabled={update.isPending} data-testid="button-save-website-content">{update.isPending ? <LoaderCircle size={14} className="spin" /> : <Save size={14} />} Save site copy</button></div>
+    </form>}
+  </section>;
+}
+
+function WebsiteReleaseCard({ release, index }: { release: WebsiteReleaseAdmin; index: number }) {
+  return <article className="website-release-card" data-testid={`website-release-${release.releaseId}`}><div className="website-release-card-top"><span className="website-index">{String(index + 1).padStart(2, '0')}</span><div className="website-release-title"><span className="section-eyebrow">RELEASE {String(release.releaseId).padStart(3, '0')}</span><h3>{release.title}</h3></div><span className={`publish-pill ${release.websitePublished ? 'is-published' : ''}`} data-testid={`status-published-${release.releaseId}`}><i />{release.websitePublished ? 'PUBLIC' : 'HIDDEN'}</span><Link href={`/releases/${release.releaseId}`} className="website-open-link" data-testid={`link-website-release-${release.releaseId}`} aria-label={`Open ${release.title} release`}><ArrowRight size={16} /></Link></div><WebsiteReleaseEditor releaseId={release.releaseId} compact /></article>;
+}
+
+function WebsiteReleaseEditor({ releaseId, compact = false }: { releaseId: number; compact?: boolean }) {
+  const client = useQueryClient();
+  const query = useGetWebsiteRelease(releaseId, { query: { enabled: Number.isFinite(releaseId) && releaseId > 0, queryKey: getGetWebsiteReleaseQueryKey(releaseId) } });
+  const update = useUpdateWebsiteRelease();
+  const [published, setPublished] = useState(false);
+  const [slug, setSlug] = useState('');
+  const [description, setDescription] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
+  const [links, setLinks] = useState<WebsiteListeningLink[]>([]);
+  const [order, setOrder] = useState('0');
+  const [lyrics, setLyrics] = useState<number[]>([]);
+  const [error, setError] = useState('');
+  const [saved, setSaved] = useState(false);
+  useEffect(() => {
+    if (!query.data) return;
+    const item = query.data;
+    setPublished(item.websitePublished); setSlug(item.websiteSlug ?? ''); setDescription(item.websiteDescription); setImageUrl(item.websiteImageUrl ?? '');
+    setLinks(item.websiteListeningLinks || []); setOrder(String(item.websiteOrder));
+    setLyrics(item.tracks.filter((track) => track.websiteLyricsVisible && track.hasCurrentLyrics).map((track) => track.songId));
+  }, [query.data]);
+  const setLink = (index: number, patch: Partial<WebsiteListeningLink>) => setLinks((all) => all.map((item, i) => i === index ? { ...item, ...patch } : item));
+  const moveLink = (index: number, delta: number) => setLinks((all) => { const copy = [...all]; const target = index + delta; if (target < 0 || target >= copy.length) return all; [copy[index], copy[target]] = [copy[target], copy[index]]; return copy; });
+  const save = (event: FormEvent) => {
+    event.preventDefault(); setError(''); setSaved(false);
+    update.mutate({ releaseId, data: { websitePublished: published, websiteSlug: slug.trim() || null, websiteDescription: description, websiteImageUrl: imageUrl.trim() || null, websiteListeningLinks: links.filter((link) => link.platform.trim() && link.url.trim()), websiteOrder: Math.max(0, Number(order) || 0), lyricVisibleSongIds: lyrics } }, {
+      onSuccess: () => { client.invalidateQueries({ queryKey: getGetWebsiteReleaseQueryKey(releaseId) }); client.invalidateQueries({ queryKey: getListWebsiteReleasesQueryKey() }); setSaved(true); },
+      onError: () => setError('Could not save these release settings. Your previous public version is unchanged.'),
+    });
+  };
+  if (query.isLoading) return <div className="website-editor-loading"><span className="skeleton" /></div>;
+  if (query.isError || !query.data) return <div className="website-editor-error"><span>Website settings could not be loaded.</span><button className="text-link" onClick={() => query.refetch()} data-testid={`button-retry-website-release-${releaseId}`}>Retry <ArrowRight size={13} /></button></div>;
+  const current = query.data;
+  return <form className={`website-release-editor ${compact ? 'compact-editor' : ''}`} onSubmit={save}>
+    {!compact && <SectionHeader eyebrow="PUBLICATION SETTINGS" title="Website presentation" trailing={<span className={`publish-pill ${published ? 'is-published' : ''}`}><i />{published ? 'PUBLIC' : 'HIDDEN'}</span>} />}
+    <div className="website-release-fields">
+      <label className="website-publish-toggle"><input type="checkbox" checked={published} onChange={(e) => setPublished(e.target.checked)} data-testid={`toggle-website-published-${releaseId}`} /><span className="toggle-track"><i /></span><span><b>Publish this release</b><small>{published ? 'Visible on the public release shelf' : 'Kept private on the public site'}</small></span></label>
+      <label><span className="field-label">Public slug</span><div className="slug-input"><span>/collectivemusic/</span><input className="text-input" value={slug} onChange={(e) => setSlug(e.target.value)} maxLength={80} placeholder="release-name" data-testid={`input-website-slug-${releaseId}`} /></div></label>
+      <label><span className="field-label">Display order</span><input className="text-input" type="number" min="0" max="1000000" value={order} onChange={(e) => setOrder(e.target.value)} data-testid={`input-website-order-${releaseId}`} /></label>
+      <label className="website-wide"><span className="field-label">Public description</span><textarea className="text-input textarea" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={10000} placeholder="The words visitors will read about this release…" data-testid={`input-website-description-${releaseId}`} /></label>
+      <label className="website-wide"><span className="field-label">Cover image URL</span><input className="text-input" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} maxLength={2048} placeholder="/images/cover.jpg or https://…" data-testid={`input-website-image-${releaseId}`} /></label>
+    </div>
+    <div className="website-link-editor"><div className="website-subheading"><div><span className="section-eyebrow">LISTENING DESTINATIONS</span><h4>Platform links</h4></div><button className="btn btn-outline" type="button" onClick={() => setLinks((all) => [...all, { platform: '', url: '' }])} disabled={links.length >= 20} data-testid={`button-add-listening-link-${releaseId}`}><Plus size={13} /> Add destination</button></div>
+      {links.length ? links.map((link, index) => <div className="listening-edit-row" key={`listen-${index}`} data-testid={`listening-link-row-${releaseId}-${index}`}><span className="listening-position">{String(index + 1).padStart(2, '0')}</span><input className="text-input" aria-label="Listening platform" placeholder="Platform" value={link.platform} onChange={(e) => setLink(index, { platform: e.target.value })} data-testid={`input-listening-platform-${releaseId}-${index}`} /><input className="text-input" type="url" aria-label="Listening link URL" placeholder="https://" value={link.url} onChange={(e) => setLink(index, { url: e.target.value })} data-testid={`input-listening-url-${releaseId}-${index}`} /><div className="listening-actions"><button type="button" className="icon-button" aria-label="Move destination up" disabled={index === 0} onClick={() => moveLink(index, -1)} data-testid={`button-listening-up-${releaseId}-${index}`}><ChevronDown className="track-up-icon" size={14} /></button><button type="button" className="icon-button" aria-label="Move destination down" disabled={index === links.length - 1} onClick={() => moveLink(index, 1)} data-testid={`button-listening-down-${releaseId}-${index}`}><ChevronDown size={14} /></button><button type="button" className="icon-button track-remove" aria-label="Remove destination" onClick={() => setLinks((all) => all.filter((_, i) => i !== index))} data-testid={`button-listening-remove-${releaseId}-${index}`}><Trash2 size={14} /></button></div></div>) : <p className="social-empty">No listening links yet. Add a platform and URL for visitors.</p>}
+    </div>
+    <div className="website-lyrics"><div className="website-subheading"><div><span className="section-eyebrow">LYRIC VISIBILITY</span><h4>Tracks on this release</h4></div><span className="website-count">{current.tracks.filter((track) => track.hasCurrentLyrics).length} WITH CURRENT LYRICS</span></div>
+      {current.tracks.length ? <div className="website-track-list">{current.tracks.map((track) => { const checked = lyrics.includes(track.songId); return <label className={`website-track-option ${!track.hasCurrentLyrics ? 'lyrics-unavailable' : ''}`} key={track.songId} data-testid={`website-track-${releaseId}-${track.songId}`}><span className="website-track-icon">{checked ? <Eye size={14} /> : <EyeOff size={14} />}</span><span className="website-track-copy"><b>{track.title}</b><small>{track.hasCurrentLyrics ? (checked ? 'Current lyrics are public' : 'Current lyrics stay private') : 'No current lyrics available'}</small></span><input type="checkbox" checked={checked} disabled={!track.hasCurrentLyrics} onChange={(e) => setLyrics((ids) => e.target.checked ? [...ids, track.songId] : ids.filter((id) => id !== track.songId))} data-testid={`toggle-website-lyrics-${releaseId}-${track.songId}`} /></label>; })}</div> : <p className="social-empty">No linked tracks yet. Add songs to the release tracklist first.</p>}
+    </div>
+    {error && <p className="form-error" role="alert" data-testid={`status-website-release-error-${releaseId}`}>{error}</p>}
+    <div className="website-form-footer"><span className={saved ? 'save-feedback save-success' : 'save-feedback'} data-testid={`status-website-release-${releaseId}`}>{saved ? <><CheckCircle2 size={14} /> Website settings saved</> : 'Publishing changes never alters the archive record.'}</span><button type="submit" className="btn btn-copper" disabled={update.isPending} data-testid={`button-save-website-release-${releaseId}`}>{update.isPending ? <LoaderCircle size={14} className="spin" /> : <Save size={14} />} Save website settings</button></div>
+  </form>;
+}
+
 function ReleaseTracklist({ releaseId, tracks }: { releaseId: number; tracks: ReleaseTrack[] }) {
   const client = useQueryClient();
   const songs = useListSongs({ limit: 200 });
@@ -743,7 +853,7 @@ function ReleaseTracklist({ releaseId, tracks }: { releaseId: number; tracks: Re
     save(next);
   };
 
-  return <section className="panel release-tracklist-panel">
+  return <><WebsiteReleaseEditor releaseId={releaseId} /><section className="panel release-tracklist-panel">
     <SectionHeader eyebrow="ORDERED SONGS" title="Tracklist" trailing={<span className="track-count">{tracks.length} {tracks.length === 1 ? 'TRACK' : 'TRACKS'}</span>} />
     {tracks.length ? <ol className="release-tracklist" aria-label="Release tracklist">
       {tracks.map((track, index) => <li className="release-track-row" key={track.songId} data-testid={`release-track-${track.songId}`}>
@@ -767,7 +877,7 @@ function ReleaseTracklist({ releaseId, tracks }: { releaseId: number; tracks: Re
     </div>
     {songs.isError && <p className="form-error">Could not load catalog songs. Try refreshing this page.</p>}
     {error && <p className="form-error" role="alert">{error}</p>}
-  </section>;
+  </section></>;
 }
 
 function CreativeAssetRow({ asset }: { asset: CreativeAsset }) {
@@ -1023,6 +1133,7 @@ function Router() {
       <Route path="/songs/:songId"><ProtectedShellPage><SongDetailPage /></ProtectedShellPage></Route>
       <Route path="/releases"><ProtectedShellPage><ReleasesPage /></ProtectedShellPage></Route>
       <Route path="/releases/:releaseId"><ProtectedShellPage><ReleaseDetailPage /></ProtectedShellPage></Route>
+      <Route path="/website"><ProtectedShellPage><WebsitePage /></ProtectedShellPage></Route>
       <Route path="/creative-assets"><ProtectedShellPage><CreativeAssetsPage /></ProtectedShellPage></Route>
       <Route path="/drive"><ProtectedShellPage><DrivePage /></ProtectedShellPage></Route>
       <Route path="/settings"><ProtectedShellPage><SettingsPage /></ProtectedShellPage></Route>

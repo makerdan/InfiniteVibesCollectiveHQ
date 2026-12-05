@@ -20,6 +20,8 @@ tags:
     description: Drive-linked artwork and video records
   - name: releases
     description: Distributor-neutral release catalog
+  - name: website
+    description: HQ-managed public website content
 paths:
   /auth/status:
     get:
@@ -443,6 +445,140 @@ paths:
           description: Invalid tracklist
         "404":
           description: Release or song not found
+  /website/releases:
+    get:
+      operationId: listWebsiteReleases
+      tags: [website]
+      summary: List website settings for all releases
+      responses:
+        "200":
+          description: Website settings, including unpublished release drafts
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/WebsiteReleaseAdmin" }
+  /website/releases/{releaseId}:
+    get:
+      operationId: getWebsiteRelease
+      tags: [website]
+      summary: Get website settings for one release
+      parameters:
+        - in: path
+          name: releaseId
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Website release settings and track lyric visibility
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WebsiteReleaseAdmin" }
+        "404":
+          description: Release not found
+    patch:
+      operationId: updateWebsiteRelease
+      tags: [website]
+      summary: Update website settings for one release
+      parameters:
+        - in: path
+          name: releaseId
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WebsiteReleaseUpdate" }
+      responses:
+        "200":
+          description: Updated website settings
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WebsiteReleaseAdmin" }
+        "400":
+          description: Invalid website settings
+        "404":
+          description: Release not found
+        "409":
+          description: Website address name is already in use
+  /website/content:
+    get:
+      operationId: getWebsiteContent
+      tags: [website]
+      summary: Get editable website page text and social links
+      responses:
+        "200":
+          description: Website content
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WebsiteContent" }
+    patch:
+      operationId: updateWebsiteContent
+      tags: [website]
+      summary: Update website page text and social links
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WebsiteContentUpdate" }
+      responses:
+        "200":
+          description: Updated website content
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WebsiteContent" }
+  /public/website/releases:
+    get:
+      operationId: listPublicWebsiteReleases
+      tags: [website]
+      summary: List releases published on the public website
+      responses:
+        "200":
+          description: Public release cards, ordered as configured in HQ
+          headers:
+            Cache-Control:
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/PublicWebsiteReleaseCard" }
+  /public/website/releases/{slug}:
+    get:
+      operationId: getPublicWebsiteRelease
+      tags: [website]
+      summary: Get a published release and its public tracklist
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Public release details
+          headers:
+            Cache-Control:
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PublicWebsiteRelease" }
+        "404":
+          description: Release is unpublished or unknown
+  /public/website/content:
+    get:
+      operationId: getPublicWebsiteContent
+      tags: [website]
+      summary: Get public website text and social links
+      responses:
+        "200":
+          description: Public website content
+          headers:
+            Cache-Control:
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PublicWebsiteContent" }
   /drive/folders:
     get:
       operationId: findDriveFolders
@@ -860,6 +996,120 @@ components:
         tracks:
           type: array
           items: { $ref: "#/components/schemas/ReleaseTrack" }
+    WebsiteListeningLink:
+      type: object
+      required: [platform, url]
+      properties:
+        platform: { type: string, minLength: 1, maxLength: 80 }
+        url: { type: string, format: uri, maxLength: 2048 }
+    WebsiteSocialLink:
+      type: object
+      required: [label, url]
+      properties:
+        label: { type: string, minLength: 1, maxLength: 80 }
+        url: { type: string, format: uri, maxLength: 2048 }
+    WebsiteTrackAdmin:
+      type: object
+      required: [songId, title, websiteLyricsVisible, hasCurrentLyrics]
+      properties:
+        songId: { type: integer }
+        title: { type: string }
+        websiteLyricsVisible: { type: boolean }
+        hasCurrentLyrics: { type: boolean }
+    WebsiteReleaseAdmin:
+      type: object
+      required: [releaseId, title, websitePublished, websiteSlug, websiteDescription, websiteImageUrl, websiteListeningLinks, websiteOrder, tracks]
+      properties:
+        releaseId: { type: integer }
+        title: { type: string }
+        websitePublished: { type: boolean }
+        websiteSlug: { type: ["string", "null"] }
+        websiteDescription: { type: string }
+        websiteImageUrl: { type: ["string", "null"] }
+        websiteListeningLinks:
+          type: array
+          items: { $ref: "#/components/schemas/WebsiteListeningLink" }
+        websiteOrder: { type: integer }
+        tracks:
+          type: array
+          items: { $ref: "#/components/schemas/WebsiteTrackAdmin" }
+    WebsiteReleaseUpdate:
+      type: object
+      required: [websitePublished, websiteSlug, websiteDescription, websiteImageUrl, websiteListeningLinks, websiteOrder, lyricVisibleSongIds]
+      properties:
+        websitePublished: { type: boolean }
+        websiteSlug: { type: ["string", "null"], maxLength: 80 }
+        websiteDescription: { type: string, maxLength: 10000 }
+        websiteImageUrl: { type: ["string", "null"], maxLength: 2048 }
+        websiteListeningLinks:
+          type: array
+          maxItems: 20
+          items: { $ref: "#/components/schemas/WebsiteListeningLink" }
+        websiteOrder: { type: integer, minimum: 0, maximum: 1000000 }
+        lyricVisibleSongIds:
+          type: array
+          maxItems: 100
+          uniqueItems: true
+          items: { type: integer, minimum: 1 }
+    WebsiteContent:
+      type: object
+      required: [homeText, aboutText, contactText, socialLinks]
+      properties:
+        homeText: { type: string }
+        aboutText: { type: string }
+        contactText: { type: string }
+        socialLinks:
+          type: array
+          items: { $ref: "#/components/schemas/WebsiteSocialLink" }
+    WebsiteContentUpdate:
+      type: object
+      required: [homeText, aboutText, contactText, socialLinks]
+      properties:
+        homeText: { type: string, maxLength: 20000 }
+        aboutText: { type: string, maxLength: 30000 }
+        contactText: { type: string, maxLength: 20000 }
+        socialLinks:
+          type: array
+          maxItems: 30
+          items: { $ref: "#/components/schemas/WebsiteSocialLink" }
+    PublicWebsiteReleaseCard:
+      type: object
+      required: [title, slug, description, imageUrl, websiteOrder, listeningLinks]
+      properties:
+        title: { type: string }
+        slug: { type: string }
+        description: { type: string }
+        imageUrl: { type: ["string", "null"] }
+        websiteOrder: { type: integer }
+        listeningLinks:
+          type: array
+          items: { $ref: "#/components/schemas/WebsiteListeningLink" }
+    PublicWebsiteTrack:
+      type: object
+      required: [position, title, lyrics]
+      properties:
+        position: { type: integer }
+        title: { type: string }
+        lyrics: { type: ["string", "null"] }
+    PublicWebsiteRelease:
+      allOf:
+        - $ref: "#/components/schemas/PublicWebsiteReleaseCard"
+        - type: object
+          required: [tracks]
+          properties:
+            tracks:
+              type: array
+              items: { $ref: "#/components/schemas/PublicWebsiteTrack" }
+    PublicWebsiteContent:
+      type: object
+      required: [homeText, aboutText, contactText, socialLinks]
+      properties:
+        homeText: { type: string }
+        aboutText: { type: string }
+        contactText: { type: string }
+        socialLinks:
+          type: array
+          items: { $ref: "#/components/schemas/WebsiteSocialLink" }
     Dashboard:
       type: object
       required: [totalSongs, inProgressSongs, releasedSongs, totalReleases, draftReleases, preparingReleases, readyReleases, releasedReleases, indexedFiles, unassignedFiles, totalDriveBytes, recentAssets, upcomingReleases]

@@ -4,6 +4,7 @@ import Home from "@/pages/Home";
 import About from "@/pages/About";
 import Contact from "@/pages/Contact";
 import Music from "@/pages/Music";
+import Release from "@/pages/Release";
 import NotFound from "@/pages/not-found";
 
 function LegacyDashboardRedirect() {
@@ -26,6 +27,7 @@ function App() {
         <Route path="/dashboard" component={LegacyDashboardRedirect} />
         <Route path="/about" component={About} />
         <Route path="/collectivemusic" component={Music} />
+        <Route path="/collectivemusic/:slug" component={Release} />
         <Route path="/contact" component={Contact} />
         <Route component={NotFound} />
       </Switch>
