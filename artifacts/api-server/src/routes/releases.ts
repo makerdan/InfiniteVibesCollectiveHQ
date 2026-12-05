@@ -200,6 +200,16 @@ router.put("/releases/:releaseId/tracklist", async (req, res): Promise<void> => 
   }
 
   const tracks = await db.transaction(async (tx) => {
+    const [lockedRelease] = await tx
+      .select({ id: releasesTable.id })
+      .from(releasesTable)
+      .where(eq(releasesTable.id, releaseId))
+      .for("update")
+      .limit(1);
+    if (!lockedRelease) {
+      return null;
+    }
+
     await tx
       .delete(releaseTracksTable)
       .where(eq(releaseTracksTable.releaseId, releaseId));
@@ -228,6 +238,10 @@ router.put("/releases/:releaseId/tracklist", async (req, res): Promise<void> => 
       .where(eq(releaseTracksTable.releaseId, releaseId))
       .orderBy(releaseTracksTable.position);
   });
+  if (!tracks) {
+    res.status(404).json({ error: "Release not found." });
+    return;
+  }
   res.json(
     UpdateReleaseTracklistResponse.parse({
       releaseId,

@@ -88,14 +88,44 @@ test("tracklist replacement preserves order and rejects invalid updates safely",
     await assertSavedOrder([songA, songB, songC]);
     await assertSavedOrder([songC, songA, songB]);
 
+    const concurrentOrders = [
+      [songA, songB, songC],
+      [songB, songC, songA],
+    ];
+    const concurrentResults = await Promise.all(
+      concurrentOrders.map((order) => save(order)),
+    );
+    for (const result of concurrentResults) {
+      assert.equal(result.status, 200);
+      const responseOrder = result.body.tracks?.map(
+        ({ position, songId }) => [position, songId],
+      );
+      assert.ok(
+        concurrentOrders.some(
+          (order) =>
+            JSON.stringify(responseOrder) ===
+            JSON.stringify(
+              order.map((songId, index) => [index + 1, songId]),
+            ),
+        ),
+      );
+    }
+    const concurrentPersistedOrder = await persistedSongIds();
+    assert.ok(
+      concurrentOrders.some(
+        (order) =>
+          JSON.stringify(concurrentPersistedOrder) === JSON.stringify(order),
+      ),
+    );
+
     const duplicateResult = await save([songA, songA]);
     assert.equal(duplicateResult.status, 400);
-    assert.deepEqual(await persistedSongIds(), [songC, songA, songB]);
+    assert.deepEqual(await persistedSongIds(), concurrentPersistedOrder);
 
     await db.delete(songsTable).where(eq(songsTable.id, removedSong));
     const missingResult = await save([songB, removedSong, songC]);
     assert.equal(missingResult.status, 404);
-    assert.deepEqual(await persistedSongIds(), [songC, songA, songB]);
+    assert.deepEqual(await persistedSongIds(), concurrentPersistedOrder);
 
     await assertSavedOrder([songC, songB]);
     await assertSavedOrder([]);
