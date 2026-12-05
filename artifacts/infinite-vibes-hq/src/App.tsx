@@ -44,7 +44,7 @@ const appearance = {
   options: {
     logoPlacement: 'inside' as const,
     logoLinkUrl: basePath || '/',
-    logoImageUrl: `${window.location.origin}${basePath}/logo.svg`,
+    logoImageUrl: `${window.location.origin}${basePath}/infinite-vibes-logo.png`,
   },
   variables: {
     colorPrimary: '#9d583c',
@@ -74,7 +74,7 @@ const appearance = {
     formFieldSuccessText: 'text-[#397264]',
     alertText: 'text-[#26363c]',
     logoBox: 'mb-3',
-    logoImage: 'max-h-9',
+    logoImage: 'max-h-[112px] w-auto max-w-full object-contain rounded-md bg-white',
     socialButtonsBlockButton: 'border border-[#d7d0c1] bg-[#f5f1e7] rounded-xl hover:bg-[#eee8da]',
     formButtonPrimary: 'bg-[#9d583c] hover:bg-[#82452f] text-[#fffaf1] rounded-xl shadow-none',
     formFieldInput: 'border-[#d7d0c1] bg-[#f8f5ed] text-[#26363c] rounded-xl',
@@ -219,7 +219,7 @@ function Shell({ children, title, kicker }: { children: ReactNode; title: string
 }
 
 function BrandMark() {
-  return <span className="brand-mark" aria-hidden="true"><span /><span /><span /><span /></span>;
+  return <img className="brand-mark" src={`${basePath}/infinite-vibes-logo.png`} alt="" aria-hidden="true" />;
 }
 
 function PageLoading() {
