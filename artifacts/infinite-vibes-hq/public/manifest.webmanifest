@@ -1,0 +1,21 @@
+{
+  "name": "Infinite Vibes Collective HQ",
+  "short_name": "Infinite Vibes HQ",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f3ec",
+  "theme_color": "#243d4b",
+  "icons": [
+    {
+      "src": "./infinite-vibes-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./infinite-vibes-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
