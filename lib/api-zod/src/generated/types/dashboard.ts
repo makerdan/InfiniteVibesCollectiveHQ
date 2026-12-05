@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { DriveAsset } from './driveAsset';
+import type { UpcomingRelease } from './upcomingRelease';
 
 export interface Dashboard {
   totalSongs: number;
@@ -20,4 +21,5 @@ export interface Dashboard {
   unassignedFiles: number;
   totalDriveBytes: number;
   recentAssets: DriveAsset[];
+  upcomingReleases: UpcomingRelease[];
 }

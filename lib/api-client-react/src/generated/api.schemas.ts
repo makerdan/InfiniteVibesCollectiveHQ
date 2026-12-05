@@ -405,6 +405,15 @@ export interface ReleaseTracklistResponse {
   tracks: ReleaseTrack[];
 }
 
+export interface UpcomingRelease {
+  id: number;
+  title: string;
+  type: ReleaseType;
+  status: ReleaseStatus;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  releaseDate: string;
+}
+
 export interface Dashboard {
   totalSongs: number;
   inProgressSongs: number;
@@ -418,6 +427,7 @@ export interface Dashboard {
   unassignedFiles: number;
   totalDriveBytes: number;
   recentAssets: DriveAsset[];
+  upcomingReleases: UpcomingRelease[];
 }
 
 export interface DriveFolder {

@@ -28,6 +28,9 @@ export const HealthCheckResponse = zod.object({
 /**
  * @summary Get headquarters summary
  */
+export const getDashboardResponseUpcomingReleasesItemReleaseDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
 export const GetDashboardResponse = zod.object({
   "totalSongs": zod.int(),
   "inProgressSongs": zod.int(),
@@ -51,6 +54,13 @@ export const GetDashboardResponse = zod.object({
   "suggestedTitle": zod.string(),
   "assignedSongId": zod.int().nullable(),
   "assignedSongTitle": zod.string().nullable()
+})),
+  "upcomingReleases": zod.array(zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "type": zod.enum(['single', 'ep', 'album', 'deluxe', 'compilation']),
+  "status": zod.enum(['draft', 'preparing', 'ready', 'released']),
+  "releaseDate": zod.string().regex(getDashboardResponseUpcomingReleasesItemReleaseDateRegExp)
 }))
 })
 

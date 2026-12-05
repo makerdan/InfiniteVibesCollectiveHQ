@@ -68,6 +68,22 @@ router.get("/hq/dashboard", async (_req, res): Promise<void> => {
       releasedReleases: sql<number>`count(*) filter (where ${releasesTable.status} = 'released')`,
     })
     .from(releasesTable);
+  const upcomingReleases = await db
+    .select({
+      id: releasesTable.id,
+      title: releasesTable.title,
+      type: releasesTable.type,
+      status: releasesTable.status,
+      releaseDate: releasesTable.releaseDate,
+    })
+    .from(releasesTable)
+    .where(
+      and(
+        sql`${releasesTable.releaseDate} >= CURRENT_DATE`,
+        sql`${releasesTable.status} <> 'released'`,
+      ),
+    )
+    .orderBy(releasesTable.releaseDate);
   const recentRows = await db
     .select({ asset: driveAssetsTable, songTitle: songsTable.title })
     .from(driveAssetsTable)
@@ -91,6 +107,7 @@ router.get("/hq/dashboard", async (_req, res): Promise<void> => {
       unassignedFiles: Number(assetCounts?.unassignedFiles ?? 0),
       totalDriveBytes: Number(assetCounts?.totalDriveBytes ?? 0),
       recentAssets,
+      upcomingReleases,
     }),
   );
 });

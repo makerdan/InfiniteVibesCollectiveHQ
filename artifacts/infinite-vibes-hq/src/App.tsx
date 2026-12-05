@@ -261,6 +261,19 @@ function DashboardPage() {
         <Metric label="INDEXED DRIVE FILES" value={data.indexedFiles} detail={`${bytes} held in the archive`} icon={Folder} tone="metric-sage" />
         <Metric label="NEED A SONG" value={data.unassignedFiles} detail="Unlinked files to review" icon={Link2} tone="metric-copper" />
       </section>
+      <section className="panel upcoming-panel">
+        <SectionHeader eyebrow="ON THE HORIZON" title="Upcoming releases" trailing={<Link href="/releases" className="text-link" data-testid="link-open-upcoming-releases">View releases <ArrowRight size={14} /></Link>} />
+        {!data.upcomingReleases.length
+          ? <EmptyState icon={CalendarDays} title="Nothing scheduled yet" text="Dated releases that are still in the pipeline will appear here." />
+          : <div className="upcoming-release-list">{data.upcomingReleases.map((release) => (
+            <Link href={`/releases/${release.id}`} className="upcoming-release-row" key={release.id} data-testid={`upcoming-release-${release.id}`}>
+              <span className="upcoming-date"><CalendarDays size={14} />{new Date(`${release.releaseDate}T00:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+              <span className="upcoming-release-copy"><b>{release.title}</b><small>{statusLabel(release.type)}</small></span>
+              <StatusPill status={release.status} />
+              <ArrowRight size={15} className="upcoming-arrow" />
+            </Link>
+          ))}</div>}
+      </section>
       <section className="dashboard-lower">
         <div className="panel recent-panel">
           <SectionHeader eyebrow="LATEST IN THE ARCHIVE" title="Recently indexed" trailing={<Link href="/drive" className="text-link" data-testid="link-open-drive">Open Drive index <ArrowRight size={14} /></Link>} />
