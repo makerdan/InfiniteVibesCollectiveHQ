@@ -35,6 +35,7 @@ A private music headquarters for organizing one artist's songs and connecting th
 - Stage 1's Drive index can read only `Infinite Vibes Collective / Tracks (All) / Tracks (All) - WAV Files`. The first read-only scan is complete: 168 WAV files are indexed, but no song records have been imported or linked yet.
 - Stage 2 creative asset links are added one file at a time. The server verifies file metadata and that the file is inside the Infinite Vibes Collective Drive folder; it never downloads or changes the original.
 - Keep release and distributor data neutral until the artist chooses a distributor; royalty reporting is the last planned stage.
+- The dated distributor comparison and its current unknowns are in `docs/distributor-comparison.md`; no distributor is selected or connected.
 - Clerk MFA is configured in Replit's Clerk dashboard, not in application code; enable it before relying on the app for unreleased music.
 
 ## Product
