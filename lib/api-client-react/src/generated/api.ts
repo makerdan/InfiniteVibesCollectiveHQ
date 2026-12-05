@@ -48,6 +48,8 @@ import type {
   Release,
   ReleaseDetail,
   ReleaseInput,
+  ReleaseTracklistInput,
+  ReleaseTracklistResponse,
   ReleaseUpdate,
   Song,
   SongDetail,
@@ -1715,6 +1717,95 @@ export const useUpdateRelease = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getUpdateReleaseMutationOptions(options), queryClient);
+    }
+
+export const getUpdateReleaseTracklistUrl = (releaseId: number,) => {
+
+
+
+
+  return `/api/releases/${releaseId}/tracklist`
+}
+
+/**
+ * @summary Replace the ordered songs in a release
+ */
+export const updateReleaseTracklist = async (releaseId: number,
+    releaseTracklistInput: ReleaseTracklistInput, options?: Parameters<typeof customFetch>[1]): Promise<ReleaseTracklistResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ReleaseTracklistResponse>(getUpdateReleaseTracklistUrl(releaseId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(releaseTracklistInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateReleaseTracklistMutationKey = () => ['updateReleaseTracklist'] as const;
+
+export const getUpdateReleaseTracklistMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateReleaseTracklist>>, TError,UpdateReleaseTracklistMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateReleaseTracklist>>, TError,UpdateReleaseTracklistMutationVariables, TContext> => {
+
+const mutationKey = getUpdateReleaseTracklistMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateReleaseTracklist>>, UpdateReleaseTracklistMutationVariables> = (props) => {
+          const {releaseId,data} = props ?? {};
+
+          return  updateReleaseTracklist(releaseId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateReleaseTracklistMutationResult = NonNullable<Awaited<ReturnType<typeof updateReleaseTracklist>>>
+    export type UpdateReleaseTracklistMutationBody = BodyType<ReleaseTracklistInput>
+    export type UpdateReleaseTracklistMutationError = ErrorType<void>
+    export type UpdateReleaseTracklistMutationVariables = {releaseId: number;data: BodyType<ReleaseTracklistInput>}
+
+    /**
+ * @summary Replace the ordered songs in a release
+ */
+export const useUpdateReleaseTracklist = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateReleaseTracklist>>, TError,UpdateReleaseTracklistMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateReleaseTracklist>>,
+        TError,
+        UpdateReleaseTracklistMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateReleaseTracklistMutationOptions(options), queryClient);
     }
 
 export const getFindDriveFoldersUrl = (params: FindDriveFoldersParams,) => {

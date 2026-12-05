@@ -361,6 +361,31 @@ paths:
               schema: { $ref: "#/components/schemas/Release" }
         "404":
           description: Release not found
+  /releases/{releaseId}/tracklist:
+    put:
+      operationId: updateReleaseTracklist
+      tags: [releases]
+      summary: Replace the ordered songs in a release
+      parameters:
+        - in: path
+          name: releaseId
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReleaseTracklistInput" }
+      responses:
+        "200":
+          description: Saved release tracklist
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReleaseTracklistResponse" }
+        "400":
+          description: Invalid tracklist
+        "404":
+          description: Release or song not found
   /drive/folders:
     get:
       operationId: findDriveFolders
@@ -700,12 +725,39 @@ components:
         notes: { type: ["string", "null"], maxLength: 10000 }
     ReleaseDetail:
       type: object
-      required: [release, assets]
+      required: [release, assets, tracks]
       properties:
         release: { $ref: "#/components/schemas/Release" }
         assets:
           type: array
           items: { $ref: "#/components/schemas/CreativeAsset" }
+        tracks:
+          type: array
+          items: { $ref: "#/components/schemas/ReleaseTrack" }
+    ReleaseTrack:
+      type: object
+      required: [position, songId, songTitle, songStatus]
+      properties:
+        position: { type: integer, minimum: 1 }
+        songId: { type: integer }
+        songTitle: { type: string }
+        songStatus: { $ref: "#/components/schemas/SongStatus" }
+    ReleaseTracklistInput:
+      type: object
+      required: [songIds]
+      properties:
+        songIds:
+          type: array
+          maxItems: 100
+          items: { type: integer, minimum: 1 }
+    ReleaseTracklistResponse:
+      type: object
+      required: [releaseId, tracks]
+      properties:
+        releaseId: { type: integer }
+        tracks:
+          type: array
+          items: { $ref: "#/components/schemas/ReleaseTrack" }
     Dashboard:
       type: object
       required: [totalSongs, inProgressSongs, releasedSongs, indexedFiles, unassignedFiles, totalDriveBytes, recentAssets]

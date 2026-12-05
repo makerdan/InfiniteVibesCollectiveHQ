@@ -7,8 +7,10 @@
  */
 import type { CreativeAsset } from './creativeAsset';
 import type { Release } from './release';
+import type { ReleaseTrack } from './releaseTrack';
 
 export interface ReleaseDetail {
   release: Release;
   assets: CreativeAsset[];
+  tracks: ReleaseTrack[];
 }

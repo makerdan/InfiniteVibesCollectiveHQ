@@ -1,4 +1,4 @@
-import { desc, eq, sql } from "drizzle-orm";
+import { desc, eq, inArray, sql } from "drizzle-orm";
 import { Router, type IRouter } from "express";
 import {
   CreateReleaseBody,
@@ -9,11 +9,15 @@ import {
   UpdateReleaseBody,
   UpdateReleaseParams,
   UpdateReleaseResponse,
+  UpdateReleaseTracklistBody,
+  UpdateReleaseTracklistParams,
+  UpdateReleaseTracklistResponse,
 } from "@workspace/api-zod";
 import {
   creativeAssetsTable,
   db,
   releasesTable,
+  releaseTracksTable,
   songsTable,
 } from "@workspace/db";
 import { toCreativeAsset } from "./shared";
@@ -129,12 +133,98 @@ router.get("/releases/:releaseId", async (req, res): Promise<void> => {
     )
     .where(eq(creativeAssetsTable.releaseId, release.id))
     .orderBy(desc(creativeAssetsTable.updatedAt));
+  const tracks = await db
+    .select({
+      position: releaseTracksTable.position,
+      songId: songsTable.id,
+      songTitle: songsTable.title,
+      songStatus: songsTable.status,
+    })
+    .from(releaseTracksTable)
+    .innerJoin(songsTable, eq(releaseTracksTable.songId, songsTable.id))
+    .where(eq(releaseTracksTable.releaseId, release.id))
+    .orderBy(releaseTracksTable.position);
   res.json(
     GetReleaseResponse.parse({
       release: releaseDto(release, assets.length),
       assets: assets.map(({ asset, songTitle, releaseTitle }) =>
         toCreativeAsset(asset, songTitle, releaseTitle),
       ),
+      tracks,
+    }),
+  );
+});
+
+router.put("/releases/:releaseId/tracklist", async (req, res): Promise<void> => {
+  const params = UpdateReleaseTracklistParams.safeParse(req.params);
+  const parsed = UpdateReleaseTracklistBody.safeParse(req.body);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  const { releaseId } = params.data;
+  const { songIds } = parsed.data;
+  if (new Set(songIds).size !== songIds.length) {
+    res.status(400).json({ error: "A song can only appear once in a release." });
+    return;
+  }
+  const [release] = await db
+    .select({ id: releasesTable.id })
+    .from(releasesTable)
+    .where(eq(releasesTable.id, releaseId))
+    .limit(1);
+  if (!release) {
+    res.status(404).json({ error: "Release not found." });
+    return;
+  }
+  const existingSongs = songIds.length
+    ? await db
+        .select({ id: songsTable.id })
+        .from(songsTable)
+        .where(inArray(songsTable.id, songIds))
+    : [];
+  if (existingSongs.length !== songIds.length) {
+    res.status(404).json({ error: "One or more songs were not found." });
+    return;
+  }
+
+  const tracks = await db.transaction(async (tx) => {
+    await tx
+      .delete(releaseTracksTable)
+      .where(eq(releaseTracksTable.releaseId, releaseId));
+    if (songIds.length) {
+      await tx.insert(releaseTracksTable).values(
+        songIds.map((songId, index) => ({
+          releaseId,
+          songId,
+          position: index + 1,
+        })),
+      );
+    }
+    await tx
+      .update(releasesTable)
+      .set({ updatedAt: new Date() })
+      .where(eq(releasesTable.id, releaseId));
+    return tx
+      .select({
+        position: releaseTracksTable.position,
+        songId: songsTable.id,
+        songTitle: songsTable.title,
+        songStatus: songsTable.status,
+      })
+      .from(releaseTracksTable)
+      .innerJoin(songsTable, eq(releaseTracksTable.songId, songsTable.id))
+      .where(eq(releaseTracksTable.releaseId, releaseId))
+      .orderBy(releaseTracksTable.position);
+  });
+  res.json(
+    UpdateReleaseTracklistResponse.parse({
+      releaseId,
+      tracks,
     }),
   );
 });

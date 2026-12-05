@@ -617,6 +617,23 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .release-detail-hero .detail-number { color: #c6a46b; font: 8px var(--app-font-mono); letter-spacing: .1em; }
 .release-detail-hero .detail-status-row { color: #aebbb4; }
 .release-detail-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(230px, .8fr); gap: 14px; margin-top: 16px; align-items: stretch; }
+.release-tracklist-panel { margin-top: 16px; padding: 20px; }
+.track-count { color: #92958b; font: 8px var(--app-font-mono); letter-spacing: .08em; }
+.release-tracklist { list-style: none; padding: 0; margin: 6px 0 0; }
+.release-track-row { min-height: 57px; display: flex; align-items: center; gap: 13px; border-top: 1px solid #e8e2d7; }
+.track-position { width: 30px; color: #a5a296; font: 10px var(--app-font-mono); }
+.release-track-title { display: flex; flex: 1; flex-direction: column; gap: 4px; color: var(--ink); font-size: 12px; font-weight: 600; }
+.release-track-title:hover { color: var(--copper); }
+.release-track-title small { color: #92958b; font: 8px var(--app-font-mono); text-transform: uppercase; }
+.track-actions { display: flex; align-items: center; gap: 3px; }
+.track-actions .icon-button { width: 28px; height: 28px; }
+.track-up-icon { transform: rotate(180deg); }
+.track-remove { color: #a26a5b; }
+.track-actions button:disabled { opacity: .35; cursor: not-allowed; }
+.tracklist-empty { color: #858b84; font-size: 11px; line-height: 1.6; margin: 12px 0 18px; }
+.tracklist-add-row { display: flex; gap: 9px; margin-top: 13px; }
+.tracklist-add-row .select-wrap { flex: 1; min-width: 0; }
+.tracklist-add-row select { width: 100%; min-height: 38px; border: 1px solid var(--line); border-radius: 6px; background: #f8f5ed; padding: 0 34px 0 11px; color: var(--ink); font-size: 10px; }
 .release-assets-panel { padding: 20px; }
 .release-notes { padding: 21px; display: flex; flex-direction: column; }
 .release-notes h3 { margin: 8px 0 12px; font: 27px/.98 var(--app-font-serif); }
@@ -667,6 +684,8 @@ button:disabled { cursor: not-allowed; opacity: .58; }
   .release-detail-hero h2 { font-size: 31px; }
   .release-detail-seal { width: 56px; height: 56px; }
   .release-detail-grid { grid-template-columns: 1fr; }
+  .release-tracklist-panel { padding: 16px; }
+  .tracklist-add-row { align-items: stretch; flex-direction: column; }
   .creative-toolbar { align-items: stretch; flex-direction: column; }
   .creative-toolbar .catalog-controls { width: 100%; }
   .creative-toolbar .filter-select { flex: 1; }

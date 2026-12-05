@@ -16,10 +16,10 @@ import {
   getListDriveGroupsQueryKey, getListReleasesQueryKey, getListSongLyricsQueryKey, getListSongsQueryKey, useAssignDriveAsset,
   useCreateSong, useFindDriveFolders, useGetAdminStatus, useGetDashboard, useGetSong, useHealthCheck,
   useImportDriveGroup, useIndexDriveFolder, useListDriveAssets, useListDriveGroups,
-  useListSongs, useUpdateSong, useCreateSongLyric, useUpdateSongLyric, useListSongLyrics, useCreateRelease, useGetRelease, useListReleases, useUpdateRelease,
+  useListSongs, useUpdateSong, useCreateSongLyric, useUpdateSongLyric, useListSongLyrics, useCreateRelease, useGetRelease, useListReleases, useUpdateRelease, useUpdateReleaseTracklist,
   useCreateCreativeAsset, useUpdateCreativeAsset, useListCreativeAssets,
 } from '@workspace/api-client-react';
-import type { CreativeAsset, CreativeAssetStatus, CreativeAssetType, DriveAsset, DriveFolder, DriveGroup, LyricVersion, Release, ReleaseStatus, ReleaseType, Song, SongStatus } from '@workspace/api-client-react';
+import type { CreativeAsset, CreativeAssetStatus, CreativeAssetType, DriveAsset, DriveFolder, DriveGroup, LyricVersion, Release, ReleaseStatus, ReleaseTrack, ReleaseType, Song, SongStatus } from '@workspace/api-client-react';
 import NotFound from '@/pages/not-found';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
@@ -462,9 +462,67 @@ function ReleaseDetailPage() {
   if (!Number.isFinite(releaseId) || releaseId <= 0) return <NotFound />;
   if (query.isLoading) return <Shell title="Release record" kicker="A chapter in the archive"><PageLoading /></Shell>;
   if (query.isError || !query.data) return <Shell title="Release record" kicker="A chapter in the archive"><ErrorState onRetry={() => query.refetch()} message="Couldn’t open this release record." /></Shell>;
-  const { release, assets } = query.data;
+  const { release, assets, tracks } = query.data;
   const saved = () => { setEditing(false); client.invalidateQueries({ queryKey: getGetReleaseQueryKey(releaseId) }); client.invalidateQueries({ queryKey: getListReleasesQueryKey() }); client.invalidateQueries({ queryKey: getGetDashboardQueryKey() }); };
-  return <Shell title="Release record" kicker="A chapter in the archive"><div className="back-link-row"><Link href="/releases" className="back-link"><ArrowLeft size={15} /> All releases</Link><button className="btn btn-outline" onClick={() => setEditing(true)}><Pencil size={14} /> Edit record</button></div><section className="release-detail-hero"><span className="release-detail-seal"><Disc3 size={34} strokeWidth={1.1} /></span><div><span className="detail-number">RELEASE NO. {String(release.id).padStart(3, '0')} · {statusLabel(release.type).toUpperCase()}</span><h2>{release.title}</h2><div className="detail-status-row"><StatusPill status={release.status} /><span>{release.releaseDate ? new Date(`${release.releaseDate}T00:00:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : 'Release date not set'}</span></div></div></section><div className="release-detail-grid"><section className="panel release-assets-panel"><SectionHeader eyebrow="ORIGINALS REMAIN IN DRIVE" title="Creative assets" trailing={<Link href={`/creative-assets?releaseId=${releaseId}`} className="text-link">Manage assets <ArrowRight size={14} /></Link>} />{assets.length ? <div className="creative-asset-list">{assets.map((asset) => <CreativeAssetRow key={asset.id} asset={asset} />)}</div> : <EmptyState icon={FileImage} title="No creative files linked" text="Add a Drive-linked asset from Creative assets and associate it with this release." action={<Link href="/creative-assets" className="btn btn-outline">Open creative assets <ArrowRight size={14} /></Link>} />}</section><aside className="panel release-notes"><span className="section-eyebrow">RELEASE NOTES</span><h3>Keep the<br /><em>context close.</em></h3><p>{release.notes || 'No notes have been added to this release.'}</p><div className="notes-footer"><CalendarDays size={13} /> UPDATED {new Date(release.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase()}</div></aside></div>{editing && <ReleaseForm initial={release} onClose={() => setEditing(false)} onSaved={saved} />}</Shell>;
+  return <Shell title="Release record" kicker="A chapter in the archive"><div className="back-link-row"><Link href="/releases" className="back-link"><ArrowLeft size={15} /> All releases</Link><button className="btn btn-outline" onClick={() => setEditing(true)}><Pencil size={14} /> Edit record</button></div><section className="release-detail-hero"><span className="release-detail-seal"><Disc3 size={34} strokeWidth={1.1} /></span><div><span className="detail-number">RELEASE NO. {String(release.id).padStart(3, '0')} · {statusLabel(release.type).toUpperCase()}</span><h2>{release.title}</h2><div className="detail-status-row"><StatusPill status={release.status} /><span>{release.releaseDate ? new Date(`${release.releaseDate}T00:00:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : 'Release date not set'}</span></div></div></section><ReleaseTracklist releaseId={releaseId} tracks={tracks} /><div className="release-detail-grid"><section className="panel release-assets-panel"><SectionHeader eyebrow="ORIGINALS REMAIN IN DRIVE" title="Creative assets" trailing={<Link href={`/creative-assets?releaseId=${releaseId}`} className="text-link">Manage assets <ArrowRight size={14} /></Link>} />{assets.length ? <div className="creative-asset-list">{assets.map((asset) => <CreativeAssetRow key={asset.id} asset={asset} />)}</div> : <EmptyState icon={FileImage} title="No creative files linked" text="Add a Drive-linked asset from Creative assets and associate it with this release." action={<Link href="/creative-assets" className="btn btn-outline">Open creative assets <ArrowRight size={14} /></Link>} />}</section><aside className="panel release-notes"><span className="section-eyebrow">RELEASE NOTES</span><h3>Keep the<br /><em>context close.</em></h3><p>{release.notes || 'No notes have been added to this release.'}</p><div className="notes-footer"><CalendarDays size={13} /> UPDATED {new Date(release.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase()}</div></aside></div>{editing && <ReleaseForm initial={release} onClose={() => setEditing(false)} onSaved={saved} />}</Shell>;
+}
+
+function ReleaseTracklist({ releaseId, tracks }: { releaseId: number; tracks: ReleaseTrack[] }) {
+  const client = useQueryClient();
+  const songs = useListSongs({ limit: 200 });
+  const saveTracklist = useUpdateReleaseTracklist();
+  const [selectedSongId, setSelectedSongId] = useState('');
+  const [error, setError] = useState('');
+  const pending = saveTracklist.isPending;
+  const currentIds = tracks.map((track) => track.songId);
+  const availableSongs = songs.data?.filter((song) => !currentIds.includes(song.id)) ?? [];
+
+  const save = (songIds: number[]) => {
+    setError('');
+    saveTracklist.mutate(
+      { releaseId, data: { songIds } },
+      {
+        onSuccess: () => {
+          setSelectedSongId('');
+          client.invalidateQueries({ queryKey: getGetReleaseQueryKey(releaseId) });
+          client.invalidateQueries({ queryKey: getListReleasesQueryKey() });
+        },
+        onError: () => setError('Could not save the tracklist. Your previous order is still in place.'),
+      },
+    );
+  };
+  const move = (index: number, offset: number) => {
+    const next = [...currentIds];
+    const target = index + offset;
+    [next[index], next[target]] = [next[target], next[index]];
+    save(next);
+  };
+
+  return <section className="panel release-tracklist-panel">
+    <SectionHeader eyebrow="ORDERED SONGS" title="Tracklist" trailing={<span className="track-count">{tracks.length} {tracks.length === 1 ? 'TRACK' : 'TRACKS'}</span>} />
+    {tracks.length ? <ol className="release-tracklist" aria-label="Release tracklist">
+      {tracks.map((track, index) => <li className="release-track-row" key={track.songId} data-testid={`release-track-${track.songId}`}>
+        <span className="track-position">{String(index + 1).padStart(2, '0')}</span>
+        <Link href={`/songs/${track.songId}`} className="release-track-title">{track.songTitle}<small>{statusLabel(track.songStatus)}</small></Link>
+        <div className="track-actions">
+          <button className="icon-button" type="button" onClick={() => move(index, -1)} disabled={pending || index === 0} aria-label={`Move ${track.songTitle} up`}><ChevronDown className="track-up-icon" size={14} /></button>
+          <button className="icon-button" type="button" onClick={() => move(index, 1)} disabled={pending || index === tracks.length - 1} aria-label={`Move ${track.songTitle} down`}><ChevronDown size={14} /></button>
+          <button className="icon-button track-remove" type="button" onClick={() => save(currentIds.filter((id) => id !== track.songId))} disabled={pending} aria-label={`Remove ${track.songTitle}`}><X size={14} /></button>
+        </div>
+      </li>)}
+    </ol> : <p className="tracklist-empty">No songs on this release yet. Choose catalog songs below to start the order.</p>}
+    <div className="tracklist-add-row">
+      <div className="select-wrap">
+        <select className="text-input" aria-label="Choose a catalog song" value={selectedSongId} onChange={(event) => setSelectedSongId(event.target.value)} disabled={pending || songs.isLoading || !availableSongs.length}>
+          <option value="">{songs.isLoading ? 'Loading catalog…' : availableSongs.length ? 'Choose a catalog song…' : 'No more songs available'}</option>
+          {availableSongs.map((song) => <option key={song.id} value={song.id}>{song.title}</option>)}
+        </select><ChevronDown size={14} />
+      </div>
+      <button className="btn btn-outline" type="button" onClick={() => selectedSongId && save([...currentIds, Number(selectedSongId)])} disabled={pending || !selectedSongId}><Plus size={14} /> Add track</button>
+    </div>
+    {songs.isError && <p className="form-error">Could not load catalog songs. Try refreshing this page.</p>}
+    {error && <p className="form-error" role="alert">{error}</p>}
+  </section>;
 }
 
 function CreativeAssetRow({ asset }: { asset: CreativeAsset }) {

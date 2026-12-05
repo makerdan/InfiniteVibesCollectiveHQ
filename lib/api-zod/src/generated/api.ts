@@ -498,6 +498,9 @@ export const GetReleaseParams = zod.object({
   "releaseId": zod.coerce.number().int()
 })
 
+
+
+
 export const GetReleaseResponse = zod.object({
   "release": zod.object({
   "id": zod.int(),
@@ -526,6 +529,12 @@ export const GetReleaseResponse = zod.object({
   "notes": zod.string().nullable(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
+})),
+  "tracks": zod.array(zod.object({
+  "position": zod.int().min(1),
+  "songId": zod.int(),
+  "songTitle": zod.string(),
+  "songStatus": zod.enum(['idea', 'writing', 'demo', 'production', 'mixing', 'mastering', 'approved', 'released'])
 }))
 })
 
@@ -561,6 +570,36 @@ export const UpdateReleaseResponse = zod.object({
   "creativeAssetCount": zod.int(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Replace the ordered songs in a release
+ */
+export const UpdateReleaseTracklistParams = zod.object({
+  "releaseId": zod.coerce.number().int()
+})
+
+
+export const updateReleaseTracklistBodySongIdsMax = 100;
+
+
+
+export const UpdateReleaseTracklistBody = zod.object({
+  "songIds": zod.array(zod.int().min(1)).max(updateReleaseTracklistBodySongIdsMax)
+})
+
+
+
+
+export const UpdateReleaseTracklistResponse = zod.object({
+  "releaseId": zod.int(),
+  "tracks": zod.array(zod.object({
+  "position": zod.int().min(1),
+  "songId": zod.int(),
+  "songTitle": zod.string(),
+  "songStatus": zod.enum(['idea', 'writing', 'demo', 'production', 'mixing', 'mastering', 'approved', 'released'])
+}))
 })
 
 

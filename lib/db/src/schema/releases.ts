@@ -7,8 +7,11 @@ import {
   serial,
   text,
   timestamp,
+  integer,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { z } from "zod/v4";
+import { songsTable } from "./songs";
 
 export const releaseTypeEnum = pgEnum("release_type", [
   "single",
@@ -45,6 +48,33 @@ export const releasesTable = pgTable(
   (table) => ({
     statusIdx: index("releases_status_idx").on(table.status),
     updatedIdx: index("releases_updated_idx").on(table.updatedAt),
+  }),
+);
+
+export const releaseTracksTable = pgTable(
+  "release_tracks",
+  {
+    id: serial("id").primaryKey(),
+    releaseId: integer("release_id")
+      .notNull()
+      .references(() => releasesTable.id, { onDelete: "cascade" }),
+    songId: integer("song_id")
+      .notNull()
+      .references(() => songsTable.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => ({
+    releasePositionIdx: uniqueIndex("release_tracks_release_position_idx").on(
+      table.releaseId,
+      table.position,
+    ),
+    releaseSongIdx: uniqueIndex("release_tracks_release_song_idx").on(
+      table.releaseId,
+      table.songId,
+    ),
   }),
 );
 

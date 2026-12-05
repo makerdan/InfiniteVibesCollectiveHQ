@@ -360,9 +360,31 @@ export interface ReleaseUpdate {
   notes?: string | null;
 }
 
+export interface ReleaseTrack {
+  /** @minimum 1 */
+  position: number;
+  songId: number;
+  songTitle: string;
+  songStatus: SongStatus;
+}
+
 export interface ReleaseDetail {
   release: Release;
   assets: CreativeAsset[];
+  tracks: ReleaseTrack[];
+}
+
+export interface ReleaseTracklistInput {
+  /**
+     * @maxItems 100
+     * @items.minimum 1
+     */
+  songIds: number[];
+}
+
+export interface ReleaseTracklistResponse {
+  releaseId: number;
+  tracks: ReleaseTrack[];
 }
 
 export interface Dashboard {
