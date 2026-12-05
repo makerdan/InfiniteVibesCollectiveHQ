@@ -437,7 +437,20 @@ function ReleaseForm({ initial, onClose, onSaved }: { initial?: Release; onClose
     if (!title.trim()) { setError('Give this release a title.'); return; }
     const data = { title: title.trim(), type, status, releaseDate: date || null, notes: notes.trim() || null };
     const done = (release: Release) => onSaved(release);
-    if (initial) update.mutate({ releaseId: initial.id, data }, { onSuccess: done, onError: () => setError('Could not update this release.') });
+    if (initial) update.mutate(
+      { releaseId: initial.id, data: { ...data, expectedUpdatedAt: initial.updatedAt } },
+      {
+        onSuccess: done,
+        onError: (saveError: unknown) => {
+          const status = saveError && typeof saveError === 'object' && 'status' in saveError
+            ? saveError.status
+            : undefined;
+          setError(status === 409
+            ? 'This release changed since you opened it. Reload the latest version before saving.'
+            : 'Could not update this release.');
+        },
+      },
+    );
     else create.mutate({ data }, { onSuccess: done, onError: () => setError('Could not create this release.') });
   };
   return <div className="modal-scrim" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}><div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="release-form-title"><div className="modal-top"><span className="modal-kicker">{initial ? 'EDIT RELEASE RECORD' : 'NEW RELEASE RECORD'}</span><button className="icon-button" onClick={onClose} aria-label="Close release form"><X size={17} /></button></div><h2 id="release-form-title">{initial ? 'Adjust the release.' : 'Name this chapter.'}</h2><p className="modal-description">A distributor-neutral record for the work as it goes out into the world.</p><form onSubmit={submit}><label className="field-label">Release title</label><input className="text-input" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={240} autoFocus placeholder="Release title" /><div className="field-grid"><div><label className="field-label">Format</label><div className="select-wrap"><select className="text-input" value={type} onChange={(e) => setType(e.target.value as ReleaseType)}>{RELEASE_TYPES.map((t) => <option key={t} value={t}>{statusLabel(t)}</option>)}</select><ChevronDown size={14} /></div></div><div><label className="field-label">Stage</label><div className="select-wrap"><select className="text-input" value={status} onChange={(e) => setStatus(e.target.value as ReleaseStatus)}>{RELEASE_STATUSES.map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}</select><ChevronDown size={14} /></div></div></div><label className="field-label">Release date <span>OPTIONAL</span></label><input className="text-input" type="date" value={date} onChange={(e) => setDate(e.target.value)} /><label className="field-label">Notes <span>OPTIONAL</span></label><textarea className="text-input textarea" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={10000} placeholder="Context worth keeping with the release…" />{error && <p className="form-error">{error}</p>}<div className="modal-actions"><button type="button" className="btn btn-quiet" onClick={onClose}>Cancel</button><button className="btn btn-copper" disabled={pending}>{pending ? <LoaderCircle className="spin" size={14} /> : <Save size={14} />}{initial ? 'Save release' : 'Create release'}</button></div></form></div></div>;

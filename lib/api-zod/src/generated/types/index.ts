@@ -47,3 +47,4 @@ export * from './songDetail';
 export * from './songInput';
 export * from './songStatus';
 export * from './songUpdate';
+export * from './updateRelease409';

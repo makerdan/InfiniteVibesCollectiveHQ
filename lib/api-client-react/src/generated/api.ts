@@ -57,7 +57,8 @@ import type {
   Song,
   SongDetail,
   SongInput,
-  SongUpdate
+  SongUpdate,
+  UpdateRelease409
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -1683,7 +1684,7 @@ return customFetch<Release>(getUpdateReleaseUrl(releaseId),
 
 export const getUpdateReleaseMutationKey = () => ['updateRelease'] as const;
 
-export const getUpdateReleaseMutationOptions = <TError = ErrorType<void>,
+export const getUpdateReleaseMutationOptions = <TError = ErrorType<void | UpdateRelease409>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRelease>>, TError,UpdateReleaseMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateRelease>>, TError,UpdateReleaseMutationVariables, TContext> => {
 
@@ -1712,13 +1713,13 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type UpdateReleaseMutationResult = NonNullable<Awaited<ReturnType<typeof updateRelease>>>
     export type UpdateReleaseMutationBody = BodyType<ReleaseUpdate>
-    export type UpdateReleaseMutationError = ErrorType<void>
+    export type UpdateReleaseMutationError = ErrorType<void | UpdateRelease409>
     export type UpdateReleaseMutationVariables = {releaseId: number;data: BodyType<ReleaseUpdate>}
 
     /**
  * @summary Update a release record
  */
-export const useUpdateRelease = <TError = ErrorType<void>,
+export const useUpdateRelease = <TError = ErrorType<void | UpdateRelease409>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRelease>>, TError,UpdateReleaseMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateRelease>>,

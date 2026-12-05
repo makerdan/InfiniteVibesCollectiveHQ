@@ -573,6 +573,7 @@ export const updateReleaseBodyNotesMax = 10000;
 
 
 export const UpdateReleaseBody = zod.object({
+  "expectedUpdatedAt": zod.coerce.date(),
   "title": zod.string().min(1).max(updateReleaseBodyTitleMax).optional(),
   "type": zod.enum(['single', 'ep', 'album', 'deluxe', 'compilation']).optional(),
   "status": zod.enum(['draft', 'preparing', 'ready', 'released']).optional(),

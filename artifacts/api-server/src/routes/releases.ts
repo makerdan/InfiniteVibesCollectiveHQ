@@ -254,7 +254,9 @@ router.put("/releases/:releaseId/tracklist", async (req, res): Promise<void> => 
     }
     await tx
       .update(releasesTable)
-      .set({ updatedAt: new Date() })
+      .set({
+        updatedAt: sql`greatest(clock_timestamp(), ${releasesTable.updatedAt} + interval '1 millisecond')`,
+      })
       .where(eq(releasesTable.id, releaseId));
     return tx
       .select({
@@ -291,17 +293,18 @@ router.patch("/releases/:releaseId", async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  if (parsed.data.title !== undefined && !parsed.data.title.trim()) {
+  const { expectedUpdatedAt, ...updates } = parsed.data;
+  if (updates.title !== undefined && !updates.title.trim()) {
     res.status(400).json({ error: "Release title cannot be blank." });
     return;
   }
-  if (Object.keys(parsed.data).length === 0) {
+  if (Object.keys(updates).length === 0) {
     res.status(400).json({ error: "Provide at least one field to update." });
     return;
   }
   if (
-    parsed.data.releaseDate != null &&
-    !validDateOnly(parsed.data.releaseDate)
+    updates.releaseDate != null &&
+    !validDateOnly(updates.releaseDate)
   ) {
     res.status(400).json({ error: "Enter the release date as YYYY-MM-DD." });
     return;
@@ -309,23 +312,40 @@ router.patch("/releases/:releaseId", async (req, res): Promise<void> => {
   const [release] = await db
     .update(releasesTable)
     .set({
-      ...(parsed.data.title !== undefined
-        ? { title: parsed.data.title.trim() }
+      ...(updates.title !== undefined
+        ? { title: updates.title.trim() }
         : {}),
-      ...(parsed.data.type !== undefined ? { type: parsed.data.type } : {}),
-      ...(parsed.data.status !== undefined
-        ? { status: parsed.data.status }
+      ...(updates.type !== undefined ? { type: updates.type } : {}),
+      ...(updates.status !== undefined
+        ? { status: updates.status }
         : {}),
-      ...(parsed.data.releaseDate !== undefined
-        ? { releaseDate: parsed.data.releaseDate }
+      ...(updates.releaseDate !== undefined
+        ? { releaseDate: updates.releaseDate }
         : {}),
-      ...(parsed.data.notes !== undefined ? { notes: parsed.data.notes } : {}),
-      updatedAt: new Date(),
+      ...(updates.notes !== undefined ? { notes: updates.notes } : {}),
+      updatedAt: sql`greatest(clock_timestamp(), ${releasesTable.updatedAt} + interval '1 millisecond')`,
     })
-    .where(eq(releasesTable.id, params.data.releaseId))
+    .where(
+      and(
+        eq(releasesTable.id, params.data.releaseId),
+        sql`date_trunc('milliseconds', ${releasesTable.updatedAt}) = ${new Date(expectedUpdatedAt)}`,
+      ),
+    )
     .returning();
   if (!release) {
-    res.status(404).json({ error: "Release not found." });
+    const [existingRelease] = await db
+      .select({ id: releasesTable.id })
+      .from(releasesTable)
+      .where(eq(releasesTable.id, params.data.releaseId))
+      .limit(1);
+    if (!existingRelease) {
+      res.status(404).json({ error: "Release not found." });
+      return;
+    }
+    res.status(409).json({
+      error:
+        "This release changed since you opened it. Reload the latest version before saving.",
+    });
     return;
   }
   const [counts] = await db

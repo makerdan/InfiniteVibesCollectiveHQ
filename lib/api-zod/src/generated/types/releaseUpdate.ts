@@ -9,6 +9,7 @@ import type { ReleaseStatus } from './releaseStatus';
 import type { ReleaseType } from './releaseType';
 
 export interface ReleaseUpdate {
+  expectedUpdatedAt: Date;
   /**
      * @minLength 1
      * @maxLength 240

@@ -361,6 +361,7 @@ export interface ReleaseInput {
 }
 
 export interface ReleaseUpdate {
+  expectedUpdatedAt: string;
   /**
      * @minLength 1
      * @maxLength 240
@@ -511,6 +512,10 @@ dateFrom?: string;
  * @pattern ^\d{4}-\d{2}-\d{2}$
  */
 dateTo?: string;
+};
+
+export type UpdateRelease409 = {
+  error: string;
 };
 
 export type FindDriveFoldersParams = {

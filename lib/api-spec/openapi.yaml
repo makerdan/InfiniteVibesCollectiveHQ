@@ -389,6 +389,15 @@ paths:
               schema: { $ref: "#/components/schemas/Release" }
         "404":
           description: Release not found
+        "409":
+          description: Release changed since it was read
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [error]
+                properties:
+                  error: { type: string }
   /releases/{releaseId}/tracklist:
     put:
       operationId: updateReleaseTracklist
@@ -777,7 +786,9 @@ components:
         notes: { type: ["string", "null"], maxLength: 10000 }
     ReleaseUpdate:
       type: object
+      required: [expectedUpdatedAt]
       properties:
+        expectedUpdatedAt: { type: string, format: date-time }
         title: { type: string, minLength: 1, maxLength: 240 }
         type: { $ref: "#/components/schemas/ReleaseType" }
         status: { $ref: "#/components/schemas/ReleaseStatus" }

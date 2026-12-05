@@ -129,6 +129,64 @@ test("tracklist replacement preserves order and rejects invalid updates safely",
 
     await assertSavedOrder([songC, songB]);
     await assertSavedOrder([]);
+
+    const detailResponse = await fetch(
+      `http://127.0.0.1:${address.port}/releases/${fixtureReleaseId}`,
+    );
+    assert.equal(detailResponse.status, 200);
+    const detail = (await detailResponse.json()) as {
+      release: { updatedAt: string };
+    };
+    const expectedUpdatedAt = detail.release.updatedAt;
+
+    const updateDetails = async (body: Record<string, unknown>) => {
+      const response = await fetch(
+        `http://127.0.0.1:${address.port}/releases/${fixtureReleaseId}`,
+        {
+          method: "PATCH",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body),
+        },
+      );
+      return {
+        status: response.status,
+        body: (await response.json()) as { error?: string; title?: string },
+      };
+    };
+
+    const latestTitle = `Metadata update wins ${stamp}`;
+    const latestNotes = "The newer release details must be retained.";
+    const firstUpdate = await updateDetails({
+      expectedUpdatedAt,
+      title: latestTitle,
+      notes: latestNotes,
+    });
+    assert.equal(firstUpdate.status, 200);
+    assert.equal(firstUpdate.body.title, latestTitle);
+
+    const staleUpdate = await updateDetails({
+      expectedUpdatedAt,
+      title: `Stale overwrite ${stamp}`,
+      notes: "These stale details must not be saved.",
+      status: "released",
+    });
+    assert.equal(staleUpdate.status, 409);
+    assert.match(staleUpdate.body.error ?? "", /changed since you opened it/i);
+
+    const [persistedRelease] = await db
+      .select({
+        title: releasesTable.title,
+        notes: releasesTable.notes,
+        status: releasesTable.status,
+      })
+      .from(releasesTable)
+      .where(eq(releasesTable.id, fixtureReleaseId))
+      .limit(1);
+    assert.deepEqual(persistedRelease, {
+      title: latestTitle,
+      notes: latestNotes,
+      status: "draft",
+    });
   } finally {
     await new Promise<void>((resolve, reject) => {
       server.close((error) => (error ? reject(error) : resolve()));
