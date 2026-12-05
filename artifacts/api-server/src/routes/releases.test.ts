@@ -1,0 +1,114 @@
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import test from "node:test";
+import express from "express";
+import { asc, eq, inArray } from "drizzle-orm";
+import {
+  db,
+  pool,
+  releasesTable,
+  releaseTracksTable,
+  songsTable,
+} from "@workspace/db";
+import releasesRouter from "./releases";
+
+test("tracklist replacement preserves order and rejects invalid updates safely", async () => {
+  const app = express();
+  app.use(express.json());
+  app.use(releasesRouter);
+  const server = app.listen(0, "127.0.0.1");
+  let releaseId: number | undefined;
+  let songIds: number[] = [];
+
+  try {
+    await once(server, "listening");
+    const address = server.address();
+    assert.ok(address && typeof address !== "string");
+
+    const stamp = Date.now();
+    const [release] = await db
+      .insert(releasesTable)
+      .values({ title: `Tracklist regression ${stamp}` })
+      .returning({ id: releasesTable.id });
+    assert.ok(release);
+    const fixtureReleaseId = release.id;
+    releaseId = fixtureReleaseId;
+    const songs = await db
+      .insert(songsTable)
+      .values([
+        { title: `Tracklist test song A ${stamp}` },
+        { title: `Tracklist test song B ${stamp}` },
+        { title: `Tracklist test song C ${stamp}` },
+        { title: `Tracklist missing song ${stamp}` },
+      ])
+      .returning({ id: songsTable.id });
+    songIds = songs.map((song) => song.id);
+    const [songA, songB, songC, removedSong] = songIds;
+    assert.ok(songA && songB && songC && removedSong);
+
+    const save = async (songIds: number[]) => {
+      const response = await fetch(
+        `http://127.0.0.1:${address.port}/releases/${fixtureReleaseId}/tracklist`,
+        {
+          method: "PUT",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ songIds }),
+        },
+      );
+      return {
+        status: response.status,
+        body: (await response.json()) as {
+          tracks?: { position: number; songId: number }[];
+        },
+      };
+    };
+
+    const persistedSongIds = async () =>
+      (
+        await db
+          .select({
+            position: releaseTracksTable.position,
+            songId: releaseTracksTable.songId,
+          })
+          .from(releaseTracksTable)
+          .where(eq(releaseTracksTable.releaseId, fixtureReleaseId))
+          .orderBy(asc(releaseTracksTable.position))
+      ).map(({ songId }) => songId);
+
+    const assertSavedOrder = async (songIds: number[]) => {
+      const result = await save(songIds);
+      assert.equal(result.status, 200);
+      assert.deepEqual(
+        result.body.tracks?.map(({ position, songId }) => [position, songId]),
+        songIds.map((songId, index) => [index + 1, songId]),
+      );
+      assert.deepEqual(await persistedSongIds(), songIds);
+    };
+
+    await assertSavedOrder([songA, songB, songC]);
+    await assertSavedOrder([songC, songA, songB]);
+
+    const duplicateResult = await save([songA, songA]);
+    assert.equal(duplicateResult.status, 400);
+    assert.deepEqual(await persistedSongIds(), [songC, songA, songB]);
+
+    await db.delete(songsTable).where(eq(songsTable.id, removedSong));
+    const missingResult = await save([songB, removedSong, songC]);
+    assert.equal(missingResult.status, 404);
+    assert.deepEqual(await persistedSongIds(), [songC, songA, songB]);
+
+    await assertSavedOrder([songC, songB]);
+    await assertSavedOrder([]);
+  } finally {
+    await new Promise<void>((resolve, reject) => {
+      server.close((error) => (error ? reject(error) : resolve()));
+    });
+    if (releaseId !== undefined) {
+      await db.delete(releasesTable).where(eq(releasesTable.id, releaseId));
+    }
+    if (songIds.length) {
+      await db.delete(songsTable).where(inArray(songsTable.id, songIds));
+    }
+    await pool.end();
+  }
+});
