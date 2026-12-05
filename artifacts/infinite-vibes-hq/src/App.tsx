@@ -435,7 +435,7 @@ const RELEASE_STATUSES: ReleaseStatus[] = ['draft', 'preparing', 'ready', 'relea
 const CREATIVE_TYPES: CreativeAssetType[] = ['song_artwork', 'album_artwork', 'cover_art_candidate', 'press_photo', 'music_video', 'lyric_video', 'visualizer', 'live_video', 'promo_video', 'other'];
 const CREATIVE_STATUSES: CreativeAssetStatus[] = ['working', 'approved', 'archived'];
 
-function readReleaseFilters(query: string): { search: string; type: ReleaseType | ''; status: ReleaseStatus | ''; dateFrom: string; dateTo: string } {
+function readReleaseFilters(query: string): { search: string; type: ReleaseType | ''; status: ReleaseStatus | ''; dateFrom: string; dateTo: string; sort: NonNullable<ListReleasesParams['sort']> } {
   const params = new URLSearchParams(query);
   const dateValue = (key: string) => {
     const value = params.get(key) ?? '';
@@ -445,22 +445,28 @@ function readReleaseFilters(query: string): { search: string; type: ReleaseType 
   };
   const rawType = params.get('type') ?? '';
   const rawStatus = params.get('status') ?? '';
+  const rawSort = params.get('sort') ?? '';
+  const allowedSorts: NonNullable<ListReleasesParams['sort']>[] = ['recent', 'title', 'date_asc', 'date_desc'];
   return {
     search: params.get('search') ?? '',
     type: RELEASE_TYPES.includes(rawType as ReleaseType) ? rawType as ReleaseType : '',
     status: RELEASE_STATUSES.includes(rawStatus as ReleaseStatus) ? rawStatus as ReleaseStatus : '',
     dateFrom: dateValue('dateFrom'),
     dateTo: dateValue('dateTo'),
+    sort: allowedSorts.includes(rawSort as NonNullable<ListReleasesParams['sort']>)
+      ? rawSort as NonNullable<ListReleasesParams['sort']>
+      : 'recent',
   };
 }
 
-function releaseFiltersQuery(filters: { search: string; type: ReleaseType | ''; status: ReleaseStatus | ''; dateFrom: string; dateTo: string }) {
+function releaseFiltersQuery(filters: { search: string; type: ReleaseType | ''; status: ReleaseStatus | ''; dateFrom: string; dateTo: string; sort: NonNullable<ListReleasesParams['sort']> }) {
   const params = new URLSearchParams();
   if (filters.search.trim()) params.set('search', filters.search.trim());
   if (filters.type) params.set('type', filters.type);
   if (filters.status) params.set('status', filters.status);
   if (filters.dateFrom) params.set('dateFrom', filters.dateFrom);
   if (filters.dateTo) params.set('dateTo', filters.dateTo);
+  if (filters.sort !== 'recent') params.set('sort', filters.sort);
   return params.toString();
 }
 
@@ -505,19 +511,21 @@ function ReleasesPage() {
   const [status, setStatus] = useState<ReleaseStatus | ''>(() => readReleaseFilters(window.location.search).status);
   const [dateFrom, setDateFrom] = useState(() => readReleaseFilters(window.location.search).dateFrom);
   const [dateTo, setDateTo] = useState(() => readReleaseFilters(window.location.search).dateTo);
+  const [sort, setSort] = useState<NonNullable<ListReleasesParams['sort']>>(() => readReleaseFilters(window.location.search).sort);
   const releaseQuery = useMemo<ListReleasesParams>(() => ({
     search: search.trim() || undefined,
     type: type || undefined,
     status: status || undefined,
     dateFrom: dateFrom || undefined,
     dateTo: dateTo || undefined,
-  }), [search, type, status, dateFrom, dateTo]);
+    sort,
+  }), [search, type, status, dateFrom, dateTo, sort]);
   const hasFilters = Boolean(releaseQuery.search || type || status || dateFrom || dateTo);
   const invalidDateRange = Boolean(dateFrom && dateTo && dateFrom > dateTo);
   const releases = useListReleases(releaseQuery, { query: { enabled: !invalidDateRange, queryKey: getListReleasesQueryKey(releaseQuery) } });
   const [formOpen, setFormOpen] = useState(false);
   const clearFilters = () => { setSearch(''); setType(''); setStatus(''); setDateFrom(''); setDateTo(''); };
-  const filterQuery = releaseFiltersQuery({ search, type, status, dateFrom, dateTo });
+  const filterQuery = releaseFiltersQuery({ search, type, status, dateFrom, dateTo, sort });
   useEffect(() => {
     const nextUrl = `${window.location.pathname}${filterQuery ? `?${filterQuery}` : ''}${window.location.hash}`;
     if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== nextUrl) {
@@ -532,6 +540,7 @@ function ReleasesPage() {
       <div className="catalog-search release-search"><Search size={15} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Find a release by title…" aria-label="Search releases by title" data-testid="input-search-releases" />{search && <button onClick={() => setSearch('')} aria-label="Clear release title search"><X size={14} /></button>}</div>
       <div className="select-wrap filter-select"><select value={type} onChange={(e) => setType(e.target.value as ReleaseType | '')} aria-label="Filter releases by format" data-testid="select-filter-release-format"><option value="">Every format</option>{RELEASE_TYPES.map((releaseType) => <option key={releaseType} value={releaseType}>{statusLabel(releaseType)}</option>)}</select><ChevronDown size={14} /></div>
       <div className="select-wrap filter-select"><select value={status} onChange={(e) => setStatus(e.target.value as ReleaseStatus | '')} aria-label="Filter releases by stage" data-testid="select-filter-release-stage"><option value="">Every stage</option>{RELEASE_STATUSES.map((releaseStatus) => <option key={releaseStatus} value={releaseStatus}>{statusLabel(releaseStatus)}</option>)}</select><ChevronDown size={14} /></div>
+      <div className="select-wrap filter-select"><select value={sort} onChange={(e) => setSort(e.target.value as NonNullable<ListReleasesParams['sort']>)} aria-label="Sort releases" data-testid="select-sort-releases"><option value="recent">Recently updated</option><option value="title">Title A–Z</option><option value="date_asc">Date: earliest first</option><option value="date_desc">Date: latest first</option></select><ChevronDown size={14} /></div>
       <label className="release-date-filter"><span>RELEASE DATE FROM</span><input className="text-input" type="date" value={dateFrom} max={dateTo || undefined} onChange={(e) => setDateFrom(e.target.value)} aria-label="Release date from" data-testid="input-release-date-from" /></label>
       <label className="release-date-filter"><span>RELEASE DATE TO</span><input className="text-input" type="date" value={dateTo} min={dateFrom || undefined} onChange={(e) => setDateTo(e.target.value)} aria-label="Release date to" data-testid="input-release-date-to" /></label>
       {hasFilters && <button className="btn btn-outline release-clear-filters" onClick={clearFilters} data-testid="button-clear-release-filters">Clear filters</button>}

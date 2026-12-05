@@ -60,7 +60,7 @@ router.get("/releases", async (req, res): Promise<void> => {
     return;
   }
 
-  const { search, type, status, dateFrom, dateTo } = parsed.data;
+  const { search, type, status, dateFrom, dateTo, sort } = parsed.data;
   if (
     (dateFrom != null && !validDateOnly(dateFrom)) ||
     (dateTo != null && !validDateOnly(dateTo))
@@ -82,6 +82,23 @@ router.get("/releases", async (req, res): Promise<void> => {
   if (dateFrom) filters.push(gte(releasesTable.releaseDate, dateFrom));
   if (dateTo) filters.push(lte(releasesTable.releaseDate, dateTo));
 
+  const orderBy =
+    sort === "title"
+      ? [sql`lower(${releasesTable.title}) asc`, sql`${releasesTable.id} asc`]
+      : sort === "date_asc"
+        ? [
+            sql`${releasesTable.releaseDate} asc nulls last`,
+            sql`lower(${releasesTable.title}) asc`,
+            sql`${releasesTable.id} asc`,
+          ]
+        : sort === "date_desc"
+          ? [
+              sql`${releasesTable.releaseDate} desc nulls last`,
+              sql`lower(${releasesTable.title}) asc`,
+              sql`${releasesTable.id} asc`,
+            ]
+          : [desc(releasesTable.updatedAt), sql`${releasesTable.id} asc`];
+
   const rows = await db
     .select({
       release: releasesTable,
@@ -99,7 +116,7 @@ router.get("/releases", async (req, res): Promise<void> => {
     )
     .where(filters.length ? and(...filters) : undefined)
     .groupBy(releasesTable.id)
-    .orderBy(desc(releasesTable.updatedAt));
+    .orderBy(...orderBy);
   res.json(
     ListReleasesResponse.parse(
       rows.map(({ release, creativeAssetCount, songCount }) =>

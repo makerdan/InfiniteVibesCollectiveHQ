@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { ListReleasesSort } from './listReleasesSort';
 import type { ReleaseStatus } from './releaseStatus';
 import type { ReleaseType } from './releaseType';
 
@@ -31,4 +32,8 @@ dateFrom?: string;
  * @pattern ^\d{4}-\d{2}-\d{2}$
  */
 dateTo?: string;
+/**
+ * Sort by title or release date; releases without dates appear last for date sorts
+ */
+sort?: ListReleasesSort;
 };

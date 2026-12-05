@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
-import test from "node:test";
+import test, { after } from "node:test";
 import express from "express";
 import { asc, eq, inArray } from "drizzle-orm";
 import {
@@ -197,6 +197,107 @@ test("tracklist replacement preserves order and rejects invalid updates safely",
     if (songIds.length) {
       await db.delete(songsTable).where(inArray(songsTable.id, songIds));
     }
-    await pool.end();
   }
+});
+
+test("release sorting combines with filters and places undated records last", async () => {
+  const app = express();
+  app.use(express.json());
+  app.use(releasesRouter);
+  const server = app.listen(0, "127.0.0.1");
+  const releaseIds: number[] = [];
+
+  try {
+    await once(server, "listening");
+    const address = server.address();
+    assert.ok(address && typeof address !== "string");
+
+    const stamp = Date.now();
+    const inserted = await db
+      .insert(releasesTable)
+      .values([
+        {
+          title: `Sorting regression Alpha ${stamp}`,
+          releaseDate: "2026-07-01",
+        },
+        {
+          title: `Sorting regression Beta ${stamp}`,
+          releaseDate: "2026-01-01",
+        },
+        { title: `Sorting regression Undated ${stamp}` },
+      ])
+      .returning({ id: releasesTable.id });
+    releaseIds.push(...inserted.map(({ id }) => id));
+    const storedFixtures = await db
+      .select({ id: releasesTable.id, title: releasesTable.title })
+      .from(releasesTable)
+      .where(inArray(releasesTable.id, releaseIds));
+    assert.equal(storedFixtures.length, 3, JSON.stringify(storedFixtures));
+
+    const list = async (params: Record<string, string>) => {
+      const query = new URLSearchParams(params);
+      const response = await fetch(
+        `http://127.0.0.1:${address.port}/releases?${query}`,
+      );
+      return {
+        status: response.status,
+        body: (await response.json()) as {
+          title?: string;
+          releaseDate?: string | null;
+        }[],
+      };
+    };
+    const fixtureOrder = (releases: { title?: string }[]) =>
+      releases
+        .map(({ title }) => title)
+        .filter(
+          (title): title is string =>
+            title !== undefined && title.endsWith(String(stamp)),
+        )
+        .map((title) => title.split(" ")[2]);
+
+    const titleSorted = await list({ sort: "title" });
+    assert.equal(titleSorted.status, 200);
+    assert.deepEqual(fixtureOrder(titleSorted.body), [
+      "Alpha",
+      "Beta",
+      "Undated",
+    ]);
+
+    const earliestFirst = await list({ sort: "date_asc" });
+    assert.deepEqual(fixtureOrder(earliestFirst.body), [
+      "Beta",
+      "Alpha",
+      "Undated",
+    ]);
+
+    const latestFirst = await list({ sort: "date_desc" });
+    assert.deepEqual(fixtureOrder(latestFirst.body), [
+      "Alpha",
+      "Beta",
+      "Undated",
+    ]);
+
+    const filtered = await list({
+      sort: "date_asc",
+      dateFrom: "2026-06-01",
+    });
+    assert.deepEqual(fixtureOrder(filtered.body), ["Alpha"]);
+
+    const invalidSort = await list({ sort: "unknown" });
+    assert.equal(invalidSort.status, 400);
+  } finally {
+    await new Promise<void>((resolve, reject) => {
+      server.close((error) => (error ? reject(error) : resolve()));
+    });
+    if (releaseIds.length) {
+      await db
+        .delete(releasesTable)
+        .where(inArray(releasesTable.id, releaseIds));
+    }
+  }
+});
+
+after(async () => {
+  await pool.end();
 });

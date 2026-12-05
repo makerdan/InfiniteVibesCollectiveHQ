@@ -471,7 +471,8 @@ export const ListReleasesQueryParams = zod.object({
   "type": zod.enum(['single', 'ep', 'album', 'deluxe', 'compilation']).optional().describe('Filter by release format'),
   "status": zod.enum(['draft', 'preparing', 'ready', 'released']).optional().describe('Filter by release preparation stage'),
   "dateFrom": zod.coerce.string().regex(listReleasesQueryDateFromRegExp).optional().describe('Include releases on or after this date'),
-  "dateTo": zod.coerce.string().regex(listReleasesQueryDateToRegExp).optional().describe('Include releases on or before this date')
+  "dateTo": zod.coerce.string().regex(listReleasesQueryDateToRegExp).optional().describe('Include releases on or before this date'),
+  "sort": zod.enum(['recent', 'title', 'date_asc', 'date_desc']).optional().describe('Sort by title or release date; releases without dates appear last for date sorts')
 })
 
 export const ListReleasesResponseItem = zod.object({

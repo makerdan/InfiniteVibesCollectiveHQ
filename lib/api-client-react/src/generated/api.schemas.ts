@@ -522,11 +522,25 @@ dateFrom?: string;
  * @pattern ^\d{4}-\d{2}-\d{2}$
  */
 dateTo?: string;
+/**
+ * Sort by title or release date; releases without dates appear last for date sorts
+ */
+sort?: ListReleasesSort;
 };
+
+export type ListReleasesSort = typeof ListReleasesSort[keyof typeof ListReleasesSort];
 
 export type UpdateRelease409 = {
   error: string;
 };
+
+
+export const ListReleasesSort = {
+  recent: 'recent',
+  title: 'title',
+  date_asc: 'date_asc',
+  date_desc: 'date_desc',
+} as const;
 
 export type FindDriveFoldersParams = {
 name: string;
