@@ -698,3 +698,236 @@ button:disabled { cursor: not-allowed; opacity: .58; }
   .metadata-panel { padding: 16px; }
   .field-grid-three .check-field { grid-column: span 2; }
 }
+
+/* Larger reading scale for the studio. Fixed-pixel type is doubled below;
+   the root scale also enlarges rem-based utility and Clerk typography. */
+html { font-size: 200%; }
+
+.eyebrow, .section-eyebrow, .side-label, .modal-kicker, .catalog-meta,
+.step-number, .group-kicker, .intro-kicker { font-size: 20px; }
+.btn { min-height: 50px; padding-inline: 20px; font-size: 24px; white-space: normal; }
+.text-link { font-size: 22px; }
+.auth-brand { font-size: 18px; }
+.landing-edition { font-size: 18px; }
+.hero-copy h1 { font-size: clamp(116px, 14.8vw, 212px); line-height: .92; }
+.landing { overflow-x: clip; overflow-y: visible; }
+.landing-hero { grid-template-columns: minmax(0, 2.2fr) minmax(300px, .8fr); gap: 4vw; }
+.hero-copy { max-width: 760px; }
+.landing-lede { max-width: 620px; font-size: 28px; line-height: 1.55; }
+.landing .btn-copper { min-height: 58px; }
+.private-note { font-size: 18px; }
+.disc-label span { font-size: 44px; }
+.disc-label small { font-size: 12px; }
+.art-note { font-size: 16px; }
+.art-note-one span { font-size: 26px; }
+.art-index, .landing-bottom { font-size: 16px; }
+.access-card { width: min(100%, 620px); }
+.access-card h1 { font-size: clamp(64px, 12vw, 88px); }
+.auth-loading { font-size: 26px; }
+.brand-lockup b { font-size: 34px; }
+.brand-lockup small { font-size: 16px; }
+.side-label { font-size: 16px; }
+.nav-link { min-height: 52px; height: auto; font-size: 24px; }
+.archive-prompt p { font-size: 38px; }
+.archive-prompt > span { font-size: 14px; }
+.avatar, .account-avatar { font-size: 22px; }
+.profile-copy b { font-size: 20px; max-width: 100%; }
+.profile-copy small { font-size: 18px; }
+.breadcrumb { font-size: 20px; }
+.system-state { font-size: 16px; }
+.today-stamp { font-size: 18px; }
+.page-heading .eyebrow { font-size: 18px; }
+.page-heading h1 { font-size: 72px; line-height: 1; }
+.heading-mark { font-size: 18px; }
+.shell-footer { min-height: 52px; font-size: 16px; }
+.empty-panel h3 { font-size: 40px; }
+.empty-panel p { max-width: 620px; font-size: 22px; }
+.intro-kicker { font-size: 16px; }
+.dashboard-intro h2 { font-size: 80px; line-height: 1; }
+.dashboard-intro p { font-size: 22px; line-height: 1.45; }
+.intro-art-caption { font-size: 14px; }
+.metric-top { font-size: 16px; }
+.metric strong { font-size: 60px; }
+.metric small { font-size: 20px; }
+.section-eyebrow { font-size: 16px; }
+.section-header h2 { font-size: 42px; }
+.workflow-panel h3 { font-size: 50px; line-height: 1.05; }
+.workflow-panel p { font-size: 20px; }
+.tiny-note p { font-size: 18px; }
+.tiny-note span:last-child { font-size: 14px; }
+.asset-main b { font-size: 22px; }
+.asset-main small { font-size: 16px; }
+.linked-tag, .unlinked-tag { font-size: 14px; }
+.catalog-search input, .folder-search-input input { font-size: 22px; }
+.filter-select select { min-height: 48px; font-size: 20px; }
+.catalog-meta { font-size: 16px; }
+.song-table thead th { font-size: 16px; }
+.song-table td { font-size: 20px; }
+.row-number { font-size: 18px; }
+.song-title-link b { font-size: 24px; }
+.song-title-link small { font-size: 16px; }
+.status-pill { font-size: 16px; }
+.asset-count, .date-cell { font-size: 18px; }
+.modal-kicker { font-size: 16px; }
+.modal-card h2 { font-size: 58px; line-height: 1.05; }
+.modal-description { font-size: 20px; }
+.field-label { font-size: 16px; }
+.field-label span { font-size: 14px; }
+.text-input { height: 52px; font-size: 22px; }
+.textarea { min-height: 130px; }
+.form-error { font-size: 20px; }
+.back-link { font-size: 20px; }
+.detail-number { font-size: 16px; }
+.detail-main h2 { font-size: 80px; line-height: 1.02; }
+.detail-status-row { font-size: 16px; }
+.detail-badge span { font-size: 34px; }
+.detail-badge small { font-size: 12px; }
+.notes-panel h3 { font-size: 54px; line-height: 1.05; }
+.song-notes, .muted-copy { font-size: 22px; }
+.notes-footer { font-size: 14px; }
+.drive-intro h2, .settings-intro h2 { font-size: 70px; line-height: 1.05; }
+.drive-intro p, .settings-intro p { font-size: 20px; }
+.drive-stamp span { font-size: 12px; }
+.inline-notice { font-size: 20px; }
+.step-number { font-size: 16px; }
+.step-heading h2 { font-size: 42px; }
+.step-heading p { font-size: 18px; }
+.inline-loading { font-size: 18px; }
+.folder-empty { font-size: 20px; }
+.result-label { font-size: 14px; }
+.folder-result-copy b { font-size: 22px; }
+.folder-result-copy small { font-size: 16px; }
+.selected-folder-summary .section-eyebrow { font-size: 14px; }
+.selected-folder-summary strong { font-size: 20px; }
+.selected-folder-summary small { font-size: 16px; }
+.read-only-seal { font-size: 14px; }
+.group-kicker { font-size: 14px; }
+.group-copy h3 { font-size: 36px; }
+.group-counts { font-size: 16px; }
+.group-actions .btn { min-height: 46px; font-size: 18px; }
+.group-file { min-height: 44px; font-size: 18px; }
+.segmented button { font-size: 16px; }
+.asset-assign label { font-size: 14px; }
+.asset-assign .select-wrap select { min-height: 42px; font-size: 18px; }
+.account-card > div b { font-size: 20px; }
+.account-card > div span { font-size: 18px; }
+.account-verified, .integration-state, .service-state { font-size: 14px; }
+.settings-row, .settings-row b, .settings-signout { font-size: 18px; }
+.integration-row > div b { font-size: 20px; }
+.integration-row > div small, .integration-footnote p { font-size: 16px; }
+.settings-foot { font-size: 14px; }
+.check-field { min-height: 48px; font-size: 22px; }
+.meta-item span { font-size: 16px; }
+.meta-item b { font-size: 22px; }
+.lyric-version-top h3 { font-size: 46px; }
+.lyric-meta { font-size: 16px; }
+.lyric-content, .lyrics-editor { font-size: 24px; }
+.release-intro h2, .creative-intro h2 { font-size: 74px; line-height: 1.04; }
+.release-intro p, .creative-intro p { font-size: 22px; }
+.creative-stamp { font-size: 14px; }
+.release-card-index, .release-type, .release-card-bottom > span { font-size: 16px; }
+.release-card h3 { font-size: 52px; line-height: 1.08; }
+.release-detail-hero h2 { font-size: 78px; line-height: 1.04; }
+.release-detail-hero .detail-number { font-size: 16px; }
+.track-count { font-size: 16px; }
+.track-position { font-size: 20px; }
+.release-track-title { font-size: 24px; }
+.release-track-title small { font-size: 16px; }
+.tracklist-empty, .release-notes p { font-size: 22px; }
+.tracklist-add-row select { min-height: 48px; font-size: 20px; }
+.release-notes h3 { font-size: 54px; line-height: 1.05; }
+.creative-card-art small { font-size: 14px; }
+.creative-title-line h3 { font-size: 42px; line-height: 1.08; }
+.creative-relations { font-size: 16px; }
+.creative-note { font-size: 18px; }
+.creative-card-footer .text-link { font-size: 18px; }
+.status-select select { min-height: 40px; font-size: 18px; }
+.drive-origin-note { font-size: 18px; }
+.cover-review-back { font-size: 22px; }
+.cover-review-kicker { font-size: 18px; }
+.cover-review-title-row h2 { font-size: clamp(56px, 8vw, 76px); }
+.cover-review-intro, .cover-review-state p { font-size: 22px; }
+.cover-review-count strong { font-size: 50px; }
+.cover-review-count span, .cover-review-index, .cover-review-status { font-size: 16px; }
+.cover-review-record-title h3 { font-size: 26px; }
+.cover-review-association, .cover-review-unlinked, .cover-review-drive { font-size: 20px; }
+.cover-review-button { min-height: 46px; font-size: 18px; }
+.cover-review-archive, .cover-review-pending { font-size: 18px; }
+.cover-review-state h3 { font-size: 42px; }
+
+.sidebar { overflow-y: auto; }
+.topbar { min-height: 70px; height: auto; }
+.modal-card { max-height: 90dvh; overflow-y: auto; }
+.field-grid-three { row-gap: 8px; }
+.cl-socialButtonsBlock { width: 100%; }
+.cl-main, .cl-form, .cl-socialButtonsBlock { width: 100% !important; max-width: none; }
+.cl-socialButtonsBlockButton, .cl-formButtonPrimary { width: 100%; max-width: none; min-height: 68px; white-space: normal; }
+.cl-socialButtonsBlockButtonText { font-size: 22px !important; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
+.cl-formFieldLabel, .cl-footerActionText, .cl-footerActionLink, .cl-dividerText { font-size: 24px !important; }
+.cl-footerActionLink { white-space: nowrap; }
+.cl-formFieldInput { box-sizing: border-box; width: 100%; min-height: 60px; font-size: 24px !important; }
+.cl-formFieldInput::placeholder { font-size: 20px; }
+.cl-headerTitle { font-size: 42px !important; line-height: 1.1; }
+.cl-headerSubtitle { font-size: 26px !important; line-height: 1.35; }
+
+@media (max-width: 1050px) {
+  .brand-lockup b { font-size: 30px; }
+  .dashboard-intro h2 { font-size: 72px; }
+}
+
+@media (max-width: 760px) {
+  .landing-edition { font-size: 14px; }
+  .landing-hero { margin-top: 48px; }
+  .landing-hero { gap: 0; }
+  .hero-copy h1 { font-size: clamp(96px, 22vw, 128px); line-height: .95; }
+  .landing-lede { font-size: 24px; }
+  .landing-bottom { font-size: 14px; }
+  .auth-brand { font-size: 16px; }
+  .topbar { min-height: 66px; padding: 8px 19px; }
+  .system-state { font-size: 14px; }
+  .page-heading h1 { font-size: 62px; }
+  .heading-mark, .shell-footer { font-size: 14px; }
+  .dashboard-intro { min-height: 250px; }
+  .dashboard-intro h2 { font-size: 70px; }
+  .dashboard-intro p { font-size: 20px; }
+  .metric { min-height: 112px; }
+  .metric strong { font-size: 54px; }
+  .section-header .text-link { font-size: 18px; }
+  .catalog-meta { font-size: 14px; }
+  .detail-main h2 { font-size: 68px; max-width: calc(100vw - 150px); }
+  .drive-intro h2, .settings-intro h2 { font-size: 60px; }
+  .drive-intro p { font-size: 18px; }
+  .drive-stamp span { font-size: 10px; }
+  .step-heading h2 { font-size: 38px; }
+  .read-only-seal { font-size: 12px; }
+  .group-copy h3 { font-size: 34px; }
+  .settings-intro h2 { font-size: 58px; }
+  .settings-foot { font-size: 12px; }
+  .modal-card h2 { font-size: 52px; }
+  .release-intro h2, .creative-intro h2 { font-size: 64px; }
+  .release-detail-hero h2 { font-size: 62px; }
+  .creative-card-art small { font-size: 12px; }
+  .field-grid, .field-grid-three { grid-template-columns: 1fr; }
+  .field-grid-three .check-field { grid-column: auto; }
+  .modal-card { padding: 22px 18px; }
+  .modal-actions { flex-wrap: wrap; }
+  .modal-actions .btn { min-width: 120px; }
+  .cover-review-title-row { gap: 12px; }
+  .cover-review-count { min-width: 100px; }
+  .landing-hero { margin-top: 42px; }
+  .landing .hero-art { width: min(100%, 360px); }
+}
+
+@media (max-width: 520px) {
+  .field-grid, .field-grid-three, .metadata-grid { grid-template-columns: 1fr; }
+  .cover-review-title-row { flex-direction: column; align-items: stretch; }
+  .cover-review-count { align-self: flex-end; }
+  .cover-review-record-title h3 { font-size: 24px; }
+  .cover-review-button { font-size: 16px; }
+}
+
+@media (max-width: 390px) {
+  .dashboard-intro h2 { font-size: 62px; }
+  .page-heading h1 { font-size: 58px; }
+  .group-actions .btn { padding-inline: 8px; font-size: 16px; }
+}
