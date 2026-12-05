@@ -18,3 +18,6 @@
 //   export type Post = typeof postsTable.$inferSelect;
 
 export * from "./songs";
+export * from "./lyrics";
+export * from "./releases";
+export * from "./creativeAssets";

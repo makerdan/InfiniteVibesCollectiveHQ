@@ -68,7 +68,14 @@ export const ListSongsResponseItem = zod.object({
   "id": zod.int(),
   "title": zod.string(),
   "status": zod.enum(['idea', 'writing', 'demo', 'production', 'mixing', 'mastering', 'approved', 'released']),
-  "notes": zod.string().nullish(),
+  "notes": zod.string().nullable(),
+  "alternateTitle": zod.string().nullable(),
+  "genre": zod.string().nullable(),
+  "mood": zod.string().nullable(),
+  "language": zod.string().nullable(),
+  "bpm": zod.int().nullable(),
+  "musicalKey": zod.string().nullable(),
+  "explicitFlag": zod.boolean(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date(),
   "assetCount": zod.int()
@@ -83,19 +90,45 @@ export const createSongBodyTitleMax = 240;
 
 export const createSongBodyNotesMax = 10000;
 
+export const createSongBodyAlternateTitleMax = 240;
+
+export const createSongBodyGenreMax = 100;
+
+export const createSongBodyMoodMax = 100;
+
+export const createSongBodyLanguageMax = 80;
+
+export const createSongBodyBpmMax = 400;
+
+export const createSongBodyMusicalKeyMax = 20;
+
 
 
 export const CreateSongBody = zod.object({
   "title": zod.string().min(1).max(createSongBodyTitleMax),
   "status": zod.enum(['idea', 'writing', 'demo', 'production', 'mixing', 'mastering', 'approved', 'released']).optional(),
-  "notes": zod.string().max(createSongBodyNotesMax).optional()
+  "notes": zod.string().max(createSongBodyNotesMax).optional(),
+  "alternateTitle": zod.string().max(createSongBodyAlternateTitleMax).optional(),
+  "genre": zod.string().max(createSongBodyGenreMax).optional(),
+  "mood": zod.string().max(createSongBodyMoodMax).optional(),
+  "language": zod.string().max(createSongBodyLanguageMax).optional(),
+  "bpm": zod.int().min(1).max(createSongBodyBpmMax).optional(),
+  "musicalKey": zod.string().max(createSongBodyMusicalKeyMax).optional(),
+  "explicitFlag": zod.boolean().optional()
 })
 
 export const CreateSongResponse = zod.object({
   "id": zod.int(),
   "title": zod.string(),
   "status": zod.enum(['idea', 'writing', 'demo', 'production', 'mixing', 'mastering', 'approved', 'released']),
-  "notes": zod.string().nullish(),
+  "notes": zod.string().nullable(),
+  "alternateTitle": zod.string().nullable(),
+  "genre": zod.string().nullable(),
+  "mood": zod.string().nullable(),
+  "language": zod.string().nullable(),
+  "bpm": zod.int().nullable(),
+  "musicalKey": zod.string().nullable(),
+  "explicitFlag": zod.boolean(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date(),
   "assetCount": zod.int()
@@ -114,7 +147,14 @@ export const GetSongResponse = zod.object({
   "id": zod.int(),
   "title": zod.string(),
   "status": zod.enum(['idea', 'writing', 'demo', 'production', 'mixing', 'mastering', 'approved', 'released']),
-  "notes": zod.string().nullish(),
+  "notes": zod.string().nullable(),
+  "alternateTitle": zod.string().nullable(),
+  "genre": zod.string().nullable(),
+  "mood": zod.string().nullable(),
+  "language": zod.string().nullable(),
+  "bpm": zod.int().nullable(),
+  "musicalKey": zod.string().nullable(),
+  "explicitFlag": zod.boolean(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date(),
   "assetCount": zod.int()
@@ -145,22 +185,382 @@ export const updateSongBodyTitleMax = 240;
 
 export const updateSongBodyNotesMax = 10000;
 
+export const updateSongBodyAlternateTitleMax = 240;
+
+export const updateSongBodyGenreMax = 100;
+
+export const updateSongBodyMoodMax = 100;
+
+export const updateSongBodyLanguageMax = 80;
+
+export const updateSongBodyBpmMax = 400;
+
+export const updateSongBodyMusicalKeyMax = 20;
+
 
 
 export const UpdateSongBody = zod.object({
   "title": zod.string().min(1).max(updateSongBodyTitleMax).optional(),
   "status": zod.enum(['idea', 'writing', 'demo', 'production', 'mixing', 'mastering', 'approved', 'released']).optional(),
-  "notes": zod.string().max(updateSongBodyNotesMax).nullish()
+  "notes": zod.string().max(updateSongBodyNotesMax).nullish(),
+  "alternateTitle": zod.string().max(updateSongBodyAlternateTitleMax).nullish(),
+  "genre": zod.string().max(updateSongBodyGenreMax).nullish(),
+  "mood": zod.string().max(updateSongBodyMoodMax).nullish(),
+  "language": zod.string().max(updateSongBodyLanguageMax).nullish(),
+  "bpm": zod.int().min(1).max(updateSongBodyBpmMax).nullish(),
+  "musicalKey": zod.string().max(updateSongBodyMusicalKeyMax).nullish(),
+  "explicitFlag": zod.boolean().optional()
 })
 
 export const UpdateSongResponse = zod.object({
   "id": zod.int(),
   "title": zod.string(),
   "status": zod.enum(['idea', 'writing', 'demo', 'production', 'mixing', 'mastering', 'approved', 'released']),
-  "notes": zod.string().nullish(),
+  "notes": zod.string().nullable(),
+  "alternateTitle": zod.string().nullable(),
+  "genre": zod.string().nullable(),
+  "mood": zod.string().nullable(),
+  "language": zod.string().nullable(),
+  "bpm": zod.int().nullable(),
+  "musicalKey": zod.string().nullable(),
+  "explicitFlag": zod.boolean(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date(),
   "assetCount": zod.int()
+})
+
+
+/**
+ * @summary List saved lyric versions for a song
+ */
+export const ListSongLyricsParams = zod.object({
+  "songId": zod.coerce.number().int()
+})
+
+export const ListSongLyricsResponseItem = zod.object({
+  "id": zod.int(),
+  "songId": zod.int(),
+  "versionNumber": zod.int(),
+  "label": zod.string(),
+  "language": zod.string().nullish(),
+  "content": zod.string(),
+  "explicitFlag": zod.boolean(),
+  "isCurrent": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListSongLyricsResponse = zod.array(ListSongLyricsResponseItem)
+
+
+/**
+ * @summary Save a new lyric version
+ */
+export const CreateSongLyricParams = zod.object({
+  "songId": zod.coerce.number().int()
+})
+
+export const createSongLyricBodyLabelMax = 120;
+
+export const createSongLyricBodyLanguageMax = 80;
+
+export const createSongLyricBodyContentMax = 100000;
+
+
+
+export const CreateSongLyricBody = zod.object({
+  "label": zod.string().min(1).max(createSongLyricBodyLabelMax),
+  "language": zod.string().max(createSongLyricBodyLanguageMax).nullish(),
+  "content": zod.string().max(createSongLyricBodyContentMax),
+  "explicitFlag": zod.boolean().optional(),
+  "isCurrent": zod.boolean().optional()
+})
+
+export const CreateSongLyricResponse = zod.object({
+  "id": zod.int(),
+  "songId": zod.int(),
+  "versionNumber": zod.int(),
+  "label": zod.string(),
+  "language": zod.string().nullish(),
+  "content": zod.string(),
+  "explicitFlag": zod.boolean(),
+  "isCurrent": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Update a lyric version
+ */
+export const UpdateSongLyricParams = zod.object({
+  "songId": zod.coerce.number().int(),
+  "lyricId": zod.coerce.number().int()
+})
+
+export const updateSongLyricBodyLabelMax = 120;
+
+export const updateSongLyricBodyLanguageMax = 80;
+
+export const updateSongLyricBodyContentMax = 100000;
+
+
+
+export const UpdateSongLyricBody = zod.object({
+  "label": zod.string().min(1).max(updateSongLyricBodyLabelMax).optional(),
+  "language": zod.string().max(updateSongLyricBodyLanguageMax).nullish(),
+  "content": zod.string().max(updateSongLyricBodyContentMax).optional(),
+  "explicitFlag": zod.boolean().optional(),
+  "isCurrent": zod.boolean().optional()
+})
+
+export const UpdateSongLyricResponse = zod.object({
+  "id": zod.int(),
+  "songId": zod.int(),
+  "versionNumber": zod.int(),
+  "label": zod.string(),
+  "language": zod.string().nullish(),
+  "content": zod.string(),
+  "explicitFlag": zod.boolean(),
+  "isCurrent": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Search artwork and video records
+ */
+export const listCreativeAssetsQueryLimitDefault = 100;
+export const listCreativeAssetsQueryLimitMax = 500;
+
+
+
+export const ListCreativeAssetsQueryParams = zod.object({
+  "search": zod.coerce.string().optional(),
+  "type": zod.enum(['song_artwork', 'album_artwork', 'press_photo', 'music_video', 'lyric_video', 'visualizer', 'live_video', 'promo_video', 'other']).optional(),
+  "status": zod.enum(['working', 'approved', 'archived']).optional(),
+  "songId": zod.coerce.number().int().optional(),
+  "releaseId": zod.coerce.number().int().optional(),
+  "limit": zod.coerce.number().int().min(1).max(listCreativeAssetsQueryLimitMax).default(listCreativeAssetsQueryLimitDefault)
+})
+
+export const ListCreativeAssetsResponseItem = zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "type": zod.enum(['song_artwork', 'album_artwork', 'press_photo', 'music_video', 'lyric_video', 'visualizer', 'live_video', 'promo_video', 'other']),
+  "status": zod.enum(['working', 'approved', 'archived']),
+  "driveUrl": zod.url(),
+  "driveFileId": zod.string(),
+  "mimeType": zod.string(),
+  "sizeBytes": zod.int().nullable(),
+  "songId": zod.int().nullable(),
+  "songTitle": zod.string().nullable(),
+  "releaseId": zod.int().nullable(),
+  "releaseTitle": zod.string().nullable(),
+  "notes": zod.string().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListCreativeAssetsResponse = zod.array(ListCreativeAssetsResponseItem)
+
+
+/**
+ * @summary Link a Drive artwork or video file to the archive
+ */
+export const createCreativeAssetBodyTitleMax = 240;
+
+export const createCreativeAssetBodyDriveUrlMax = 2048;
+
+export const createCreativeAssetBodyNotesMax = 10000;
+
+
+
+export const CreateCreativeAssetBody = zod.object({
+  "title": zod.string().min(1).max(createCreativeAssetBodyTitleMax),
+  "type": zod.enum(['song_artwork', 'album_artwork', 'press_photo', 'music_video', 'lyric_video', 'visualizer', 'live_video', 'promo_video', 'other']),
+  "driveUrl": zod.url().max(createCreativeAssetBodyDriveUrlMax),
+  "songId": zod.int().nullish(),
+  "releaseId": zod.int().nullish(),
+  "notes": zod.string().max(createCreativeAssetBodyNotesMax).nullish()
+})
+
+export const CreateCreativeAssetResponse = zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "type": zod.enum(['song_artwork', 'album_artwork', 'press_photo', 'music_video', 'lyric_video', 'visualizer', 'live_video', 'promo_video', 'other']),
+  "status": zod.enum(['working', 'approved', 'archived']),
+  "driveUrl": zod.url(),
+  "driveFileId": zod.string(),
+  "mimeType": zod.string(),
+  "sizeBytes": zod.int().nullable(),
+  "songId": zod.int().nullable(),
+  "songTitle": zod.string().nullable(),
+  "releaseId": zod.int().nullable(),
+  "releaseTitle": zod.string().nullable(),
+  "notes": zod.string().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Update an artwork or video record
+ */
+export const UpdateCreativeAssetParams = zod.object({
+  "assetId": zod.coerce.number().int()
+})
+
+export const updateCreativeAssetBodyTitleMax = 240;
+
+export const updateCreativeAssetBodyNotesMax = 10000;
+
+
+
+export const UpdateCreativeAssetBody = zod.object({
+  "title": zod.string().min(1).max(updateCreativeAssetBodyTitleMax).optional(),
+  "type": zod.enum(['song_artwork', 'album_artwork', 'press_photo', 'music_video', 'lyric_video', 'visualizer', 'live_video', 'promo_video', 'other']).optional(),
+  "status": zod.enum(['working', 'approved', 'archived']).optional(),
+  "songId": zod.int().nullish(),
+  "releaseId": zod.int().nullish(),
+  "notes": zod.string().max(updateCreativeAssetBodyNotesMax).nullish()
+})
+
+export const UpdateCreativeAssetResponse = zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "type": zod.enum(['song_artwork', 'album_artwork', 'press_photo', 'music_video', 'lyric_video', 'visualizer', 'live_video', 'promo_video', 'other']),
+  "status": zod.enum(['working', 'approved', 'archived']),
+  "driveUrl": zod.url(),
+  "driveFileId": zod.string(),
+  "mimeType": zod.string(),
+  "sizeBytes": zod.int().nullable(),
+  "songId": zod.int().nullable(),
+  "songTitle": zod.string().nullable(),
+  "releaseId": zod.int().nullable(),
+  "releaseTitle": zod.string().nullable(),
+  "notes": zod.string().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary List release and album records
+ */
+export const ListReleasesResponseItem = zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "type": zod.enum(['single', 'ep', 'album', 'deluxe', 'compilation']),
+  "status": zod.enum(['draft', 'preparing', 'ready', 'released']),
+  "releaseDate": zod.string().nullable(),
+  "notes": zod.string().nullable(),
+  "creativeAssetCount": zod.int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListReleasesResponse = zod.array(ListReleasesResponseItem)
+
+
+/**
+ * @summary Create a release record
+ */
+export const createReleaseBodyTitleMax = 240;
+
+export const createReleaseBodyNotesMax = 10000;
+
+
+
+export const CreateReleaseBody = zod.object({
+  "title": zod.string().min(1).max(createReleaseBodyTitleMax),
+  "type": zod.enum(['single', 'ep', 'album', 'deluxe', 'compilation']),
+  "status": zod.enum(['draft', 'preparing', 'ready', 'released']).optional(),
+  "releaseDate": zod.string().nullish(),
+  "notes": zod.string().max(createReleaseBodyNotesMax).nullish()
+})
+
+export const CreateReleaseResponse = zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "type": zod.enum(['single', 'ep', 'album', 'deluxe', 'compilation']),
+  "status": zod.enum(['draft', 'preparing', 'ready', 'released']),
+  "releaseDate": zod.string().nullable(),
+  "notes": zod.string().nullable(),
+  "creativeAssetCount": zod.int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Get a release and its linked creative assets
+ */
+export const GetReleaseParams = zod.object({
+  "releaseId": zod.coerce.number().int()
+})
+
+export const GetReleaseResponse = zod.object({
+  "release": zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "type": zod.enum(['single', 'ep', 'album', 'deluxe', 'compilation']),
+  "status": zod.enum(['draft', 'preparing', 'ready', 'released']),
+  "releaseDate": zod.string().nullable(),
+  "notes": zod.string().nullable(),
+  "creativeAssetCount": zod.int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),
+  "assets": zod.array(zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "type": zod.enum(['song_artwork', 'album_artwork', 'press_photo', 'music_video', 'lyric_video', 'visualizer', 'live_video', 'promo_video', 'other']),
+  "status": zod.enum(['working', 'approved', 'archived']),
+  "driveUrl": zod.url(),
+  "driveFileId": zod.string(),
+  "mimeType": zod.string(),
+  "sizeBytes": zod.int().nullable(),
+  "songId": zod.int().nullable(),
+  "songTitle": zod.string().nullable(),
+  "releaseId": zod.int().nullable(),
+  "releaseTitle": zod.string().nullable(),
+  "notes": zod.string().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Update a release record
+ */
+export const UpdateReleaseParams = zod.object({
+  "releaseId": zod.coerce.number().int()
+})
+
+export const updateReleaseBodyTitleMax = 240;
+
+export const updateReleaseBodyNotesMax = 10000;
+
+
+
+export const UpdateReleaseBody = zod.object({
+  "title": zod.string().min(1).max(updateReleaseBodyTitleMax).optional(),
+  "type": zod.enum(['single', 'ep', 'album', 'deluxe', 'compilation']).optional(),
+  "status": zod.enum(['draft', 'preparing', 'ready', 'released']).optional(),
+  "releaseDate": zod.string().nullish(),
+  "notes": zod.string().max(updateReleaseBodyNotesMax).nullish()
+})
+
+export const UpdateReleaseResponse = zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "type": zod.enum(['single', 'ep', 'album', 'deluxe', 'compilation']),
+  "status": zod.enum(['draft', 'preparing', 'ready', 'released']),
+  "releaseDate": zod.string().nullable(),
+  "notes": zod.string().nullable(),
+  "creativeAssetCount": zod.int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
 })
 
 
@@ -278,7 +678,14 @@ export const ImportDriveGroupResponse = zod.object({
   "id": zod.int(),
   "title": zod.string(),
   "status": zod.enum(['idea', 'writing', 'demo', 'production', 'mixing', 'mastering', 'approved', 'released']),
-  "notes": zod.string().nullish(),
+  "notes": zod.string().nullable(),
+  "alternateTitle": zod.string().nullable(),
+  "genre": zod.string().nullable(),
+  "mood": zod.string().nullable(),
+  "language": zod.string().nullable(),
+  "bpm": zod.int().nullable(),
+  "musicalKey": zod.string().nullable(),
+  "explicitFlag": zod.boolean(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date(),
   "assetCount": zod.int()

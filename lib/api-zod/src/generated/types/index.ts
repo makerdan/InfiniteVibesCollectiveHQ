@@ -7,6 +7,11 @@
  */
 
 export * from './adminStatus';
+export * from './creativeAsset';
+export * from './creativeAssetInput';
+export * from './creativeAssetStatus';
+export * from './creativeAssetType';
+export * from './creativeAssetUpdate';
 export * from './dashboard';
 export * from './driveAsset';
 export * from './driveAssetAssignment';
@@ -18,9 +23,19 @@ export * from './driveIndexInput';
 export * from './driveIndexResult';
 export * from './findDriveFoldersParams';
 export * from './healthStatus';
+export * from './listCreativeAssetsParams';
 export * from './listDriveAssetsKind';
 export * from './listDriveAssetsParams';
 export * from './listSongsParams';
+export * from './lyricVersion';
+export * from './lyricVersionInput';
+export * from './lyricVersionUpdate';
+export * from './release';
+export * from './releaseDetail';
+export * from './releaseInput';
+export * from './releaseStatus';
+export * from './releaseType';
+export * from './releaseUpdate';
 export * from './song';
 export * from './songDetail';
 export * from './songInput';

@@ -16,4 +16,20 @@ export interface SongInput {
   status?: SongStatus;
   /** @maxLength 10000 */
   notes?: string;
+  /** @maxLength 240 */
+  alternateTitle?: string;
+  /** @maxLength 100 */
+  genre?: string;
+  /** @maxLength 100 */
+  mood?: string;
+  /** @maxLength 80 */
+  language?: string;
+  /**
+     * @minimum 1
+     * @maximum 400
+     */
+  bpm?: number;
+  /** @maxLength 20 */
+  musicalKey?: string;
+  explicitFlag?: boolean;
 }

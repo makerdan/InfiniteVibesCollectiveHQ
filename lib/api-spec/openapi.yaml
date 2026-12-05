@@ -16,6 +16,10 @@ tags:
     description: Song catalog
   - name: drive
     description: Read-only Google Drive indexing
+  - name: creative-assets
+    description: Drive-linked artwork and video records
+  - name: releases
+    description: Distributor-neutral release catalog
 paths:
   /auth/status:
     get:
@@ -148,6 +152,215 @@ paths:
                 $ref: "#/components/schemas/Song"
         "404":
           description: Song not found
+  /songs/{songId}/lyrics:
+    get:
+      operationId: listSongLyrics
+      tags: [songs]
+      summary: List saved lyric versions for a song
+      parameters:
+        - in: path
+          name: songId
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Lyric versions, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/LyricVersion" }
+        "404":
+          description: Song not found
+    post:
+      operationId: createSongLyric
+      tags: [songs]
+      summary: Save a new lyric version
+      parameters:
+        - in: path
+          name: songId
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LyricVersionInput" }
+      responses:
+        "201":
+          description: Created lyric version
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LyricVersion" }
+        "404":
+          description: Song not found
+  /songs/{songId}/lyrics/{lyricId}:
+    patch:
+      operationId: updateSongLyric
+      tags: [songs]
+      summary: Update a lyric version
+      parameters:
+        - in: path
+          name: songId
+          required: true
+          schema: { type: integer }
+        - in: path
+          name: lyricId
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LyricVersionUpdate" }
+      responses:
+        "200":
+          description: Updated lyric version
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LyricVersion" }
+        "404":
+          description: Song or lyric version not found
+  /creative-assets:
+    get:
+      operationId: listCreativeAssets
+      tags: [creative-assets]
+      summary: Search artwork and video records
+      parameters:
+        - in: query
+          name: search
+          schema: { type: string }
+        - in: query
+          name: type
+          schema: { $ref: "#/components/schemas/CreativeAssetType" }
+        - in: query
+          name: status
+          schema: { $ref: "#/components/schemas/CreativeAssetStatus" }
+        - in: query
+          name: songId
+          schema: { type: integer }
+        - in: query
+          name: releaseId
+          schema: { type: integer }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 500, default: 100 }
+      responses:
+        "200":
+          description: Matching creative asset records
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/CreativeAsset" }
+    post:
+      operationId: createCreativeAsset
+      tags: [creative-assets]
+      summary: Link a Drive artwork or video file to the archive
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreativeAssetInput" }
+      responses:
+        "201":
+          description: Created creative asset record
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CreativeAsset" }
+        "409":
+          description: This Drive file already has a creative asset record
+  /creative-assets/{assetId}:
+    patch:
+      operationId: updateCreativeAsset
+      tags: [creative-assets]
+      summary: Update an artwork or video record
+      parameters:
+        - in: path
+          name: assetId
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreativeAssetUpdate" }
+      responses:
+        "200":
+          description: Updated creative asset record
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CreativeAsset" }
+        "404":
+          description: Creative asset not found
+  /releases:
+    get:
+      operationId: listReleases
+      tags: [releases]
+      summary: List release and album records
+      responses:
+        "200":
+          description: Release catalog
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Release" }
+    post:
+      operationId: createRelease
+      tags: [releases]
+      summary: Create a release record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReleaseInput" }
+      responses:
+        "201":
+          description: Created release
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Release" }
+  /releases/{releaseId}:
+    get:
+      operationId: getRelease
+      tags: [releases]
+      summary: Get a release and its linked creative assets
+      parameters:
+        - in: path
+          name: releaseId
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Release detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReleaseDetail" }
+        "404":
+          description: Release not found
+    patch:
+      operationId: updateRelease
+      tags: [releases]
+      summary: Update a release record
+      parameters:
+        - in: path
+          name: releaseId
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReleaseUpdate" }
+      responses:
+        "200":
+          description: Updated release
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Release" }
+        "404":
+          description: Release not found
   /drive/folders:
     get:
       operationId: findDriveFolders
@@ -320,12 +533,20 @@ components:
         - released
     Song:
       type: object
-      required: [id, title, status, createdAt, updatedAt, assetCount]
+      required:
+        [id, title, status, notes, alternateTitle, genre, mood, language, bpm, musicalKey, explicitFlag, createdAt, updatedAt, assetCount]
       properties:
         id: { type: integer }
         title: { type: string }
         status: { $ref: "#/components/schemas/SongStatus" }
         notes: { type: ["string", "null"] }
+        alternateTitle: { type: ["string", "null"] }
+        genre: { type: ["string", "null"] }
+        mood: { type: ["string", "null"] }
+        language: { type: ["string", "null"] }
+        bpm: { type: ["integer", "null"] }
+        musicalKey: { type: ["string", "null"] }
+        explicitFlag: { type: boolean }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
         assetCount: { type: integer }
@@ -336,12 +557,26 @@ components:
         title: { type: string, minLength: 1, maxLength: 240 }
         status: { $ref: "#/components/schemas/SongStatus" }
         notes: { type: string, maxLength: 10000 }
+        alternateTitle: { type: string, maxLength: 240 }
+        genre: { type: string, maxLength: 100 }
+        mood: { type: string, maxLength: 100 }
+        language: { type: string, maxLength: 80 }
+        bpm: { type: integer, minimum: 1, maximum: 400 }
+        musicalKey: { type: string, maxLength: 20 }
+        explicitFlag: { type: boolean }
     SongUpdate:
       type: object
       properties:
         title: { type: string, minLength: 1, maxLength: 240 }
         status: { $ref: "#/components/schemas/SongStatus" }
         notes: { type: ["string", "null"], maxLength: 10000 }
+        alternateTitle: { type: ["string", "null"], maxLength: 240 }
+        genre: { type: ["string", "null"], maxLength: 100 }
+        mood: { type: ["string", "null"], maxLength: 100 }
+        language: { type: ["string", "null"], maxLength: 80 }
+        bpm: { type: ["integer", "null"], minimum: 1, maximum: 400 }
+        musicalKey: { type: ["string", "null"], maxLength: 20 }
+        explicitFlag: { type: boolean }
     SongDetail:
       type: object
       required: [song, assets]
@@ -350,6 +585,127 @@ components:
         assets:
           type: array
           items: { $ref: "#/components/schemas/DriveAsset" }
+    LyricVersion:
+      type: object
+      required: [id, songId, versionNumber, label, content, explicitFlag, isCurrent, createdAt, updatedAt]
+      properties:
+        id: { type: integer }
+        songId: { type: integer }
+        versionNumber: { type: integer }
+        label: { type: string }
+        language: { type: ["string", "null"] }
+        content: { type: string }
+        explicitFlag: { type: boolean }
+        isCurrent: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    LyricVersionInput:
+      type: object
+      required: [label, content]
+      properties:
+        label: { type: string, minLength: 1, maxLength: 120 }
+        language: { type: ["string", "null"], maxLength: 80 }
+        content: { type: string, maxLength: 100000 }
+        explicitFlag: { type: boolean }
+        isCurrent: { type: boolean }
+    LyricVersionUpdate:
+      type: object
+      properties:
+        label: { type: string, minLength: 1, maxLength: 120 }
+        language: { type: ["string", "null"], maxLength: 80 }
+        content: { type: string, maxLength: 100000 }
+        explicitFlag: { type: boolean }
+        isCurrent: { type: boolean }
+    CreativeAssetType:
+      type: string
+      enum:
+        [song_artwork, album_artwork, press_photo, music_video, lyric_video, visualizer, live_video, promo_video, other]
+    CreativeAssetStatus:
+      type: string
+      enum: [working, approved, archived]
+    CreativeAsset:
+      type: object
+      required:
+        [id, title, type, status, driveUrl, driveFileId, mimeType, sizeBytes, songId, songTitle, releaseId, releaseTitle, notes, createdAt, updatedAt]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        type: { $ref: "#/components/schemas/CreativeAssetType" }
+        status: { $ref: "#/components/schemas/CreativeAssetStatus" }
+        driveUrl: { type: string, format: uri }
+        driveFileId: { type: string }
+        mimeType: { type: string }
+        sizeBytes: { type: ["integer", "null"] }
+        songId: { type: ["integer", "null"] }
+        songTitle: { type: ["string", "null"] }
+        releaseId: { type: ["integer", "null"] }
+        releaseTitle: { type: ["string", "null"] }
+        notes: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    CreativeAssetInput:
+      type: object
+      required: [title, type, driveUrl]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 240 }
+        type: { $ref: "#/components/schemas/CreativeAssetType" }
+        driveUrl: { type: string, format: uri, maxLength: 2048 }
+        songId: { type: ["integer", "null"] }
+        releaseId: { type: ["integer", "null"] }
+        notes: { type: ["string", "null"], maxLength: 10000 }
+    CreativeAssetUpdate:
+      type: object
+      properties:
+        title: { type: string, minLength: 1, maxLength: 240 }
+        type: { $ref: "#/components/schemas/CreativeAssetType" }
+        status: { $ref: "#/components/schemas/CreativeAssetStatus" }
+        songId: { type: ["integer", "null"] }
+        releaseId: { type: ["integer", "null"] }
+        notes: { type: ["string", "null"], maxLength: 10000 }
+    ReleaseType:
+      type: string
+      enum: [single, ep, album, deluxe, compilation]
+    ReleaseStatus:
+      type: string
+      enum: [draft, preparing, ready, released]
+    Release:
+      type: object
+      required: [id, title, type, status, releaseDate, notes, creativeAssetCount, createdAt, updatedAt]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        type: { $ref: "#/components/schemas/ReleaseType" }
+        status: { $ref: "#/components/schemas/ReleaseStatus" }
+        releaseDate: { type: ["string", "null"] }
+        notes: { type: ["string", "null"] }
+        creativeAssetCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    ReleaseInput:
+      type: object
+      required: [title, type]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 240 }
+        type: { $ref: "#/components/schemas/ReleaseType" }
+        status: { $ref: "#/components/schemas/ReleaseStatus" }
+        releaseDate: { type: ["string", "null"] }
+        notes: { type: ["string", "null"], maxLength: 10000 }
+    ReleaseUpdate:
+      type: object
+      properties:
+        title: { type: string, minLength: 1, maxLength: 240 }
+        type: { $ref: "#/components/schemas/ReleaseType" }
+        status: { $ref: "#/components/schemas/ReleaseStatus" }
+        releaseDate: { type: ["string", "null"] }
+        notes: { type: ["string", "null"], maxLength: 10000 }
+    ReleaseDetail:
+      type: object
+      required: [release, assets]
+      properties:
+        release: { $ref: "#/components/schemas/Release" }
+        assets:
+          type: array
+          items: { $ref: "#/components/schemas/CreativeAsset" }
     Dashboard:
       type: object
       required: [totalSongs, inProgressSongs, releasedSongs, indexedFiles, unassignedFiles, totalDriveBytes, recentAssets]

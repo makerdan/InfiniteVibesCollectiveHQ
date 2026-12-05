@@ -23,7 +23,7 @@ A private music headquarters for organizing one artist's songs and connecting th
 ## Where things live
 
 - `artifacts/infinite-vibes-hq` — React/Vite web app
-- `artifacts/api-server/src/routes` — API routes for authentication status, songs, and Drive indexing
+- `artifacts/api-server/src/routes` — API routes for authentication, songs, lyrics, releases, creative assets, and Drive indexing
 - `lib/db/src/schema` — PostgreSQL schema source
 - `lib/api-spec/openapi.yaml` — API contract source; run codegen after changes
 - `.local/conversation-workspace/files/artist-hq-plan.md` — staged product plan
@@ -32,13 +32,14 @@ A private music headquarters for organizing one artist's songs and connecting th
 
 - The server grants catalog access only to the verified Clerk account matching `HQ_ADMIN_EMAIL`; the address is environment configuration, never source code.
 - Google Drive remains the source of originals. The app reads metadata and links catalog records; it never moves, renames, deletes, or copies Drive files.
-- Stage 1 indexes only `Infinite Vibes Collective / Tracks (All) / Tracks (All) - WAV Files`; the server validates that exact path before reading its contents.
+- Stage 1's Drive index can read only `Infinite Vibes Collective / Tracks (All) / Tracks (All) - WAV Files`; its workflow is built, but no scan has been started.
+- Stage 2 creative asset links are added one file at a time. The server verifies file metadata and that the file is inside the Infinite Vibes Collective Drive folder; it never downloads or changes the original.
 - Keep release and distributor data neutral until the artist chooses a distributor; royalty reporting is the last planned stage.
 - Clerk MFA is configured in Replit's Clerk dashboard, not in application code; enable it before relying on the app for unreleased music.
 
 ## Product
 
-The first stage provides a private dashboard, song catalog with create/edit, song detail records, and a reviewable read-only Google Drive index for the final-music WAV folder. Later stages expand the archive to lyrics, versions, covers, video, releases, and distribution preparation.
+Stage 1 provides a private dashboard, editable song catalog, song detail records, and a read-only Google Drive index workflow restricted to the final-music WAV folder; no Drive scan has been run. Stage 2 adds structured song metadata, versioned lyrics, distributor-neutral release records, and a creative-asset library that stores Drive links and file metadata for artwork and video.
 
 ## User preferences
 

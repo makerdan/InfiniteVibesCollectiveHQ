@@ -1,5 +1,4 @@
 import { Router, type IRouter } from "express";
-import { ReplitConnectors } from "@replit/connectors-sdk";
 import { and, desc, eq, ilike, isNull, sql } from "drizzle-orm";
 import {
   AssignDriveAssetBody,
@@ -23,61 +22,22 @@ import {
   songsTable,
 } from "@workspace/db";
 import { toDriveAsset } from "./shared";
+import {
+  DRIVE_FOLDER_MIME,
+  DriveRequestError,
+  FINAL_MUSIC_FOLDER_NAME,
+  ROOT_FOLDER_NAME,
+  TRACKS_FOLDER_NAME,
+  driveGet,
+  driveQuery,
+  findApprovedFinalMusicFolders,
+  type DriveFilesResponse,
+  type GoogleDriveFile,
+} from "../lib/googleDrive";
 
 const router: IRouter = Router();
-const DRIVE_FOLDER_MIME = "application/vnd.google-apps.folder";
-const ROOT_FOLDER_NAME = "Infinite Vibes Collective";
-const TRACKS_FOLDER_NAME = "Tracks (All)";
-const FINAL_MUSIC_FOLDER_NAME = "Tracks (All) - WAV Files";
 const MAX_INDEXED_FILES = 25_000;
 const MAX_VISITED_FOLDERS = 1_500;
-
-type GoogleDriveFile = {
-  id: string;
-  name: string;
-  mimeType: string;
-  size?: string;
-  parents?: string[];
-  webViewLink?: string;
-  modifiedTime?: string;
-};
-
-type DriveFilesResponse = {
-  files?: GoogleDriveFile[];
-  nextPageToken?: string;
-};
-
-class DriveRequestError extends Error {
-  constructor(
-    message: string,
-    readonly status = 502,
-  ) {
-    super(message);
-  }
-}
-
-async function driveGet<T>(path: string): Promise<T> {
-  const response = await new ReplitConnectors().proxy(
-    "google-drive",
-    path,
-    { method: "GET" },
-  );
-  const text = await response.text();
-  let body: unknown;
-  try {
-    body = text ? JSON.parse(text) : {};
-  } catch {
-    body = { error: { message: "Google Drive returned an invalid response." } };
-  }
-  if (!response.ok) {
-    const error = body as { error?: { message?: string } };
-    throw new DriveRequestError(
-      error.error?.message ?? `Google Drive request failed (${response.status}).`,
-      response.status === 401 || response.status === 403 ? 424 : 502,
-    );
-  }
-  return body as T;
-}
 
 function classifyKind(mimeType: string): string {
   if (mimeType.startsWith("audio/")) return "audio";
@@ -116,56 +76,6 @@ function groupKey(title: string): string {
       .replace(/^-|-$/g, "")
       .slice(0, 180) || "untitled-recording"
   );
-}
-
-function driveQuery(value: string): string {
-  return value.replaceAll("\\", "\\\\").replaceAll("'", "\\'");
-}
-
-async function getDriveRootId(): Promise<string> {
-  const root = await driveGet<Pick<GoogleDriveFile, "id">>(
-    "/drive/v3/files/root?fields=id",
-  );
-  return root.id;
-}
-
-async function listFoldersByName(
-  parentId: string,
-  name: string,
-): Promise<GoogleDriveFile[]> {
-  const params = new URLSearchParams({
-    q: `'${driveQuery(parentId)}' in parents and name = '${driveQuery(name)}' and mimeType = '${DRIVE_FOLDER_MIME}' and trashed = false`,
-    pageSize: "100",
-    fields: "files(id,name,mimeType,webViewLink,modifiedTime,parents)",
-    supportsAllDrives: "true",
-    includeItemsFromAllDrives: "true",
-  });
-  const result = await driveGet<DriveFilesResponse>(
-    `/drive/v3/files?${params.toString()}`,
-  );
-  return result.files ?? [];
-}
-
-async function findApprovedFinalMusicFolders(): Promise<GoogleDriveFile[]> {
-  const driveRootId = await getDriveRootId();
-  const archiveFolders = await listFoldersByName(
-    driveRootId,
-    ROOT_FOLDER_NAME,
-  );
-  const tracksFolders = (
-    await Promise.all(
-      archiveFolders.map((archive) =>
-        listFoldersByName(archive.id, TRACKS_FOLDER_NAME),
-      ),
-    )
-  ).flat();
-  return (
-    await Promise.all(
-      tracksFolders.map((tracks) =>
-        listFoldersByName(tracks.id, FINAL_MUSIC_FOLDER_NAME),
-      ),
-    )
-  ).flat();
 }
 
 async function listChildren(parentId: string): Promise<GoogleDriveFile[]> {

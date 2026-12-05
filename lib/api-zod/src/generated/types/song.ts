@@ -12,7 +12,20 @@ export interface Song {
   title: string;
   status: SongStatus;
   /** @nullable */
-  notes?: string | null;
+  notes: string | null;
+  /** @nullable */
+  alternateTitle: string | null;
+  /** @nullable */
+  genre: string | null;
+  /** @nullable */
+  mood: string | null;
+  /** @nullable */
+  language: string | null;
+  /** @nullable */
+  bpm: number | null;
+  /** @nullable */
+  musicalKey: string | null;
+  explicitFlag: boolean;
   createdAt: Date;
   updatedAt: Date;
   assetCount: number;

@@ -28,8 +28,15 @@ function songDto(
   return {
     id: song.id,
     title: song.title,
+    alternateTitle: song.alternateTitle,
     status: song.status,
     notes: song.notes,
+    genre: song.genre,
+    mood: song.mood,
+    language: song.language,
+    bpm: song.bpm,
+    musicalKey: song.musicalKey,
+    explicitFlag: song.explicitFlag,
     createdAt: song.createdAt.toISOString(),
     updatedAt: song.updatedAt.toISOString(),
     assetCount,
@@ -84,7 +91,14 @@ router.get("/songs", async (req, res): Promise<void> => {
   if (status) filters.push(eq(songsTable.status, status));
   if (search?.trim()) {
     const query = `%${search.trim()}%`;
-    filters.push(or(ilike(songsTable.title, query), ilike(songsTable.notes, query))!);
+    filters.push(
+      or(
+        ilike(songsTable.title, query),
+        ilike(songsTable.alternateTitle, query),
+        ilike(songsTable.notes, query),
+        ilike(songsTable.genre, query),
+      )!,
+    );
   }
   const rows = await db
     .select({
@@ -108,12 +122,23 @@ router.post("/songs", async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
+  if (parsed.data.title !== undefined && !parsed.data.title.trim()) {
+    res.status(400).json({ error: "Song title cannot be blank." });
+    return;
+  }
   const [song] = await db
     .insert(songsTable)
     .values({
       title: parsed.data.title.trim(),
+      alternateTitle: parsed.data.alternateTitle?.trim() || null,
       status: parsed.data.status ?? "idea",
       notes: parsed.data.notes ?? null,
+      genre: parsed.data.genre?.trim() || null,
+      mood: parsed.data.mood?.trim() || null,
+      language: parsed.data.language?.trim() || null,
+      bpm: parsed.data.bpm ?? null,
+      musicalKey: parsed.data.musicalKey?.trim() || null,
+      explicitFlag: parsed.data.explicitFlag ?? false,
     })
     .returning();
   const response = songDto(song, 0);
@@ -163,6 +188,10 @@ router.patch("/songs/:songId", async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
+  if (parsed.data.title !== undefined && !parsed.data.title.trim()) {
+    res.status(400).json({ error: "Song title cannot be blank." });
+    return;
+  }
   if (Object.keys(parsed.data).length === 0) {
     res.status(400).json({ error: "Provide at least one field to update." });
     return;
@@ -177,6 +206,25 @@ router.patch("/songs/:songId", async (req, res): Promise<void> => {
         ? { status: parsed.data.status }
         : {}),
       ...(parsed.data.notes !== undefined ? { notes: parsed.data.notes } : {}),
+      ...(parsed.data.alternateTitle !== undefined
+        ? { alternateTitle: parsed.data.alternateTitle?.trim() || null }
+        : {}),
+      ...(parsed.data.genre !== undefined
+        ? { genre: parsed.data.genre?.trim() || null }
+        : {}),
+      ...(parsed.data.mood !== undefined
+        ? { mood: parsed.data.mood?.trim() || null }
+        : {}),
+      ...(parsed.data.language !== undefined
+        ? { language: parsed.data.language?.trim() || null }
+        : {}),
+      ...(parsed.data.bpm !== undefined ? { bpm: parsed.data.bpm } : {}),
+      ...(parsed.data.musicalKey !== undefined
+        ? { musicalKey: parsed.data.musicalKey?.trim() || null }
+        : {}),
+      ...(parsed.data.explicitFlag !== undefined
+        ? { explicitFlag: parsed.data.explicitFlag }
+        : {}),
     })
     .where(eq(songsTable.id, params.data.songId))
     .returning();

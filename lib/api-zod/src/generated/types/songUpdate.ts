@@ -19,4 +19,36 @@ export interface SongUpdate {
      * @nullable
      */
   notes?: string | null;
+  /**
+     * @maxLength 240
+     * @nullable
+     */
+  alternateTitle?: string | null;
+  /**
+     * @maxLength 100
+     * @nullable
+     */
+  genre?: string | null;
+  /**
+     * @maxLength 100
+     * @nullable
+     */
+  mood?: string | null;
+  /**
+     * @maxLength 80
+     * @nullable
+     */
+  language?: string | null;
+  /**
+     * @minimum 1
+     * @maximum 400
+     * @nullable
+     */
+  bpm?: number | null;
+  /**
+     * @maxLength 20
+     * @nullable
+     */
+  musicalKey?: string | null;
+  explicitFlag?: boolean;
 }

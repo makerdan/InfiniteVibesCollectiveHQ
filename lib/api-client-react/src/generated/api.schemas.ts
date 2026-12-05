@@ -32,7 +32,20 @@ export interface Song {
   title: string;
   status: SongStatus;
   /** @nullable */
-  notes?: string | null;
+  notes: string | null;
+  /** @nullable */
+  alternateTitle: string | null;
+  /** @nullable */
+  genre: string | null;
+  /** @nullable */
+  mood: string | null;
+  /** @nullable */
+  language: string | null;
+  /** @nullable */
+  bpm: number | null;
+  /** @nullable */
+  musicalKey: string | null;
+  explicitFlag: boolean;
   createdAt: string;
   updatedAt: string;
   assetCount: number;
@@ -47,6 +60,22 @@ export interface SongInput {
   status?: SongStatus;
   /** @maxLength 10000 */
   notes?: string;
+  /** @maxLength 240 */
+  alternateTitle?: string;
+  /** @maxLength 100 */
+  genre?: string;
+  /** @maxLength 100 */
+  mood?: string;
+  /** @maxLength 80 */
+  language?: string;
+  /**
+     * @minimum 1
+     * @maximum 400
+     */
+  bpm?: number;
+  /** @maxLength 20 */
+  musicalKey?: string;
+  explicitFlag?: boolean;
 }
 
 export interface SongUpdate {
@@ -61,6 +90,38 @@ export interface SongUpdate {
      * @nullable
      */
   notes?: string | null;
+  /**
+     * @maxLength 240
+     * @nullable
+     */
+  alternateTitle?: string | null;
+  /**
+     * @maxLength 100
+     * @nullable
+     */
+  genre?: string | null;
+  /**
+     * @maxLength 100
+     * @nullable
+     */
+  mood?: string | null;
+  /**
+     * @maxLength 80
+     * @nullable
+     */
+  language?: string | null;
+  /**
+     * @minimum 1
+     * @maximum 400
+     * @nullable
+     */
+  bpm?: number | null;
+  /**
+     * @maxLength 20
+     * @nullable
+     */
+  musicalKey?: string | null;
+  explicitFlag?: boolean;
 }
 
 export type DriveAssetKind = typeof DriveAssetKind[keyof typeof DriveAssetKind];
@@ -93,6 +154,215 @@ export interface DriveAsset {
 export interface SongDetail {
   song: Song;
   assets: DriveAsset[];
+}
+
+export interface LyricVersion {
+  id: number;
+  songId: number;
+  versionNumber: number;
+  label: string;
+  /** @nullable */
+  language?: string | null;
+  content: string;
+  explicitFlag: boolean;
+  isCurrent: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface LyricVersionInput {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  label: string;
+  /**
+     * @maxLength 80
+     * @nullable
+     */
+  language?: string | null;
+  /** @maxLength 100000 */
+  content: string;
+  explicitFlag?: boolean;
+  isCurrent?: boolean;
+}
+
+export interface LyricVersionUpdate {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  label?: string;
+  /**
+     * @maxLength 80
+     * @nullable
+     */
+  language?: string | null;
+  /** @maxLength 100000 */
+  content?: string;
+  explicitFlag?: boolean;
+  isCurrent?: boolean;
+}
+
+export type CreativeAssetType = typeof CreativeAssetType[keyof typeof CreativeAssetType];
+
+
+export const CreativeAssetType = {
+  song_artwork: 'song_artwork',
+  album_artwork: 'album_artwork',
+  press_photo: 'press_photo',
+  music_video: 'music_video',
+  lyric_video: 'lyric_video',
+  visualizer: 'visualizer',
+  live_video: 'live_video',
+  promo_video: 'promo_video',
+  other: 'other',
+} as const;
+
+export type CreativeAssetStatus = typeof CreativeAssetStatus[keyof typeof CreativeAssetStatus];
+
+
+export const CreativeAssetStatus = {
+  working: 'working',
+  approved: 'approved',
+  archived: 'archived',
+} as const;
+
+export interface CreativeAsset {
+  id: number;
+  title: string;
+  type: CreativeAssetType;
+  status: CreativeAssetStatus;
+  driveUrl: string;
+  driveFileId: string;
+  mimeType: string;
+  /** @nullable */
+  sizeBytes: number | null;
+  /** @nullable */
+  songId: number | null;
+  /** @nullable */
+  songTitle: string | null;
+  /** @nullable */
+  releaseId: number | null;
+  /** @nullable */
+  releaseTitle: string | null;
+  /** @nullable */
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreativeAssetInput {
+  /**
+     * @minLength 1
+     * @maxLength 240
+     */
+  title: string;
+  type: CreativeAssetType;
+  /** @maxLength 2048 */
+  driveUrl: string;
+  /** @nullable */
+  songId?: number | null;
+  /** @nullable */
+  releaseId?: number | null;
+  /**
+     * @maxLength 10000
+     * @nullable
+     */
+  notes?: string | null;
+}
+
+export interface CreativeAssetUpdate {
+  /**
+     * @minLength 1
+     * @maxLength 240
+     */
+  title?: string;
+  type?: CreativeAssetType;
+  status?: CreativeAssetStatus;
+  /** @nullable */
+  songId?: number | null;
+  /** @nullable */
+  releaseId?: number | null;
+  /**
+     * @maxLength 10000
+     * @nullable
+     */
+  notes?: string | null;
+}
+
+export type ReleaseType = typeof ReleaseType[keyof typeof ReleaseType];
+
+
+export const ReleaseType = {
+  single: 'single',
+  ep: 'ep',
+  album: 'album',
+  deluxe: 'deluxe',
+  compilation: 'compilation',
+} as const;
+
+export type ReleaseStatus = typeof ReleaseStatus[keyof typeof ReleaseStatus];
+
+
+export const ReleaseStatus = {
+  draft: 'draft',
+  preparing: 'preparing',
+  ready: 'ready',
+  released: 'released',
+} as const;
+
+export interface Release {
+  id: number;
+  title: string;
+  type: ReleaseType;
+  status: ReleaseStatus;
+  /** @nullable */
+  releaseDate: string | null;
+  /** @nullable */
+  notes: string | null;
+  creativeAssetCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ReleaseInput {
+  /**
+     * @minLength 1
+     * @maxLength 240
+     */
+  title: string;
+  type: ReleaseType;
+  status?: ReleaseStatus;
+  /** @nullable */
+  releaseDate?: string | null;
+  /**
+     * @maxLength 10000
+     * @nullable
+     */
+  notes?: string | null;
+}
+
+export interface ReleaseUpdate {
+  /**
+     * @minLength 1
+     * @maxLength 240
+     */
+  title?: string;
+  type?: ReleaseType;
+  status?: ReleaseStatus;
+  /** @nullable */
+  releaseDate?: string | null;
+  /**
+     * @maxLength 10000
+     * @nullable
+     */
+  notes?: string | null;
+}
+
+export interface ReleaseDetail {
+  release: Release;
+  assets: CreativeAsset[];
 }
 
 export interface Dashboard {
@@ -157,6 +427,19 @@ status?: SongStatus;
 /**
  * @minimum 1
  * @maximum 200
+ */
+limit?: number;
+};
+
+export type ListCreativeAssetsParams = {
+search?: string;
+type?: CreativeAssetType;
+status?: CreativeAssetStatus;
+songId?: number;
+releaseId?: number;
+/**
+ * @minimum 1
+ * @maximum 500
  */
 limit?: number;
 };

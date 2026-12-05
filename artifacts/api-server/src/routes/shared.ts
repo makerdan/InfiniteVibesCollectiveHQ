@@ -1,4 +1,4 @@
-import type { DriveAsset } from "@workspace/db";
+import type { CreativeAsset, DriveAsset } from "@workspace/db";
 
 export function toDriveAsset(
   asset: DriveAsset,
@@ -17,5 +17,29 @@ export function toDriveAsset(
     suggestedTitle: asset.suggestedTitle,
     assignedSongId: asset.songId,
     assignedSongTitle,
+  };
+}
+
+export function toCreativeAsset(
+  asset: CreativeAsset,
+  songTitle: string | null = null,
+  releaseTitle: string | null = null,
+) {
+  return {
+    id: asset.id,
+    title: asset.title,
+    type: asset.type,
+    status: asset.status,
+    driveUrl: asset.driveUrl,
+    driveFileId: asset.driveFileId,
+    mimeType: asset.mimeType,
+    sizeBytes: asset.sizeBytes === null ? null : Number(asset.sizeBytes),
+    songId: asset.songId,
+    songTitle,
+    releaseId: asset.releaseId,
+    releaseTitle,
+    notes: asset.notes,
+    createdAt: asset.createdAt.toISOString(),
+    updatedAt: asset.updatedAt.toISOString(),
   };
 }

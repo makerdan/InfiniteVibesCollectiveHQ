@@ -26,6 +26,9 @@ import type {
 
 import type {
   AdminStatus,
+  CreativeAsset,
+  CreativeAssetInput,
+  CreativeAssetUpdate,
   Dashboard,
   DriveAsset,
   DriveAssetAssignment,
@@ -36,8 +39,16 @@ import type {
   DriveIndexResult,
   FindDriveFoldersParams,
   HealthStatus,
+  ListCreativeAssetsParams,
   ListDriveAssetsParams,
   ListSongsParams,
+  LyricVersion,
+  LyricVersionInput,
+  LyricVersionUpdate,
+  Release,
+  ReleaseDetail,
+  ReleaseInput,
+  ReleaseUpdate,
   Song,
   SongDetail,
   SongInput,
@@ -759,6 +770,951 @@ export const useUpdateSong = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getUpdateSongMutationOptions(options), queryClient);
+    }
+
+export const getListSongLyricsUrl = (songId: number,) => {
+
+
+
+
+  return `/api/songs/${songId}/lyrics`
+}
+
+/**
+ * @summary List saved lyric versions for a song
+ */
+export const listSongLyrics = async (songId: number, options?: Parameters<typeof customFetch>[1]): Promise<LyricVersion[]> => {
+
+  return customFetch<LyricVersion[]>(getListSongLyricsUrl(songId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListSongLyricsQueryKey = (songId: number,) => {
+    return [
+    `/api/songs/${songId}/lyrics`
+    ] as const;
+    }
+
+
+export const getListSongLyricsQueryOptions = <TData = Awaited<ReturnType<typeof listSongLyrics>>, TError = ErrorType<void>>(songId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSongLyrics>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListSongLyricsQueryKey(songId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listSongLyrics>>> = ({ signal }) => listSongLyrics(songId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: songId !== null && songId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listSongLyrics>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListSongLyricsQueryResult = NonNullable<Awaited<ReturnType<typeof listSongLyrics>>>
+export type ListSongLyricsQueryError = ErrorType<void>
+
+
+export function useListSongLyrics<TData = Awaited<ReturnType<typeof listSongLyrics>>, TError = ErrorType<void>>(
+ songId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSongLyrics>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listSongLyrics>>,
+          TError,
+          Awaited<ReturnType<typeof listSongLyrics>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListSongLyrics<TData = Awaited<ReturnType<typeof listSongLyrics>>, TError = ErrorType<void>>(
+ songId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSongLyrics>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listSongLyrics>>,
+          TError,
+          Awaited<ReturnType<typeof listSongLyrics>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListSongLyrics<TData = Awaited<ReturnType<typeof listSongLyrics>>, TError = ErrorType<void>>(
+ songId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSongLyrics>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List saved lyric versions for a song
+ */
+
+export function useListSongLyrics<TData = Awaited<ReturnType<typeof listSongLyrics>>, TError = ErrorType<void>>(
+ songId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSongLyrics>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListSongLyricsQueryOptions(songId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateSongLyricUrl = (songId: number,) => {
+
+
+
+
+  return `/api/songs/${songId}/lyrics`
+}
+
+/**
+ * @summary Save a new lyric version
+ */
+export const createSongLyric = async (songId: number,
+    lyricVersionInput: LyricVersionInput, options?: Parameters<typeof customFetch>[1]): Promise<LyricVersion> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<LyricVersion>(getCreateSongLyricUrl(songId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(lyricVersionInput)
+  }
+);}
+
+
+
+
+
+export const getCreateSongLyricMutationKey = () => ['createSongLyric'] as const;
+
+export const getCreateSongLyricMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSongLyric>>, TError,CreateSongLyricMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createSongLyric>>, TError,CreateSongLyricMutationVariables, TContext> => {
+
+const mutationKey = getCreateSongLyricMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createSongLyric>>, CreateSongLyricMutationVariables> = (props) => {
+          const {songId,data} = props ?? {};
+
+          return  createSongLyric(songId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateSongLyricMutationResult = NonNullable<Awaited<ReturnType<typeof createSongLyric>>>
+    export type CreateSongLyricMutationBody = BodyType<LyricVersionInput>
+    export type CreateSongLyricMutationError = ErrorType<void>
+    export type CreateSongLyricMutationVariables = {songId: number;data: BodyType<LyricVersionInput>}
+
+    /**
+ * @summary Save a new lyric version
+ */
+export const useCreateSongLyric = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSongLyric>>, TError,CreateSongLyricMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createSongLyric>>,
+        TError,
+        CreateSongLyricMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateSongLyricMutationOptions(options), queryClient);
+    }
+
+export const getUpdateSongLyricUrl = (songId: number,
+    lyricId: number,) => {
+
+
+
+
+  return `/api/songs/${songId}/lyrics/${lyricId}`
+}
+
+/**
+ * @summary Update a lyric version
+ */
+export const updateSongLyric = async (songId: number,
+    lyricId: number,
+    lyricVersionUpdate: LyricVersionUpdate, options?: Parameters<typeof customFetch>[1]): Promise<LyricVersion> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<LyricVersion>(getUpdateSongLyricUrl(songId,lyricId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(lyricVersionUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateSongLyricMutationKey = () => ['updateSongLyric'] as const;
+
+export const getUpdateSongLyricMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSongLyric>>, TError,UpdateSongLyricMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateSongLyric>>, TError,UpdateSongLyricMutationVariables, TContext> => {
+
+const mutationKey = getUpdateSongLyricMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateSongLyric>>, UpdateSongLyricMutationVariables> = (props) => {
+          const {songId,lyricId,data} = props ?? {};
+
+          return  updateSongLyric(songId,lyricId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateSongLyricMutationResult = NonNullable<Awaited<ReturnType<typeof updateSongLyric>>>
+    export type UpdateSongLyricMutationBody = BodyType<LyricVersionUpdate>
+    export type UpdateSongLyricMutationError = ErrorType<void>
+    export type UpdateSongLyricMutationVariables = {songId: number;lyricId: number;data: BodyType<LyricVersionUpdate>}
+
+    /**
+ * @summary Update a lyric version
+ */
+export const useUpdateSongLyric = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSongLyric>>, TError,UpdateSongLyricMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateSongLyric>>,
+        TError,
+        UpdateSongLyricMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateSongLyricMutationOptions(options), queryClient);
+    }
+
+export const getListCreativeAssetsUrl = (params?: ListCreativeAssetsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/creative-assets?${stringifiedParams}` : `/api/creative-assets`
+}
+
+/**
+ * @summary Search artwork and video records
+ */
+export const listCreativeAssets = async (params?: ListCreativeAssetsParams, options?: Parameters<typeof customFetch>[1]): Promise<CreativeAsset[]> => {
+
+  return customFetch<CreativeAsset[]>(getListCreativeAssetsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListCreativeAssetsQueryKey = (params?: ListCreativeAssetsParams,) => {
+    return [
+    `/api/creative-assets`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListCreativeAssetsQueryOptions = <TData = Awaited<ReturnType<typeof listCreativeAssets>>, TError = ErrorType<unknown>>(params?: ListCreativeAssetsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCreativeAssets>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListCreativeAssetsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCreativeAssets>>> = ({ signal }) => listCreativeAssets(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCreativeAssets>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListCreativeAssetsQueryResult = NonNullable<Awaited<ReturnType<typeof listCreativeAssets>>>
+export type ListCreativeAssetsQueryError = ErrorType<unknown>
+
+
+export function useListCreativeAssets<TData = Awaited<ReturnType<typeof listCreativeAssets>>, TError = ErrorType<unknown>>(
+ params: undefined |  ListCreativeAssetsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCreativeAssets>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCreativeAssets>>,
+          TError,
+          Awaited<ReturnType<typeof listCreativeAssets>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListCreativeAssets<TData = Awaited<ReturnType<typeof listCreativeAssets>>, TError = ErrorType<unknown>>(
+ params?: ListCreativeAssetsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCreativeAssets>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCreativeAssets>>,
+          TError,
+          Awaited<ReturnType<typeof listCreativeAssets>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListCreativeAssets<TData = Awaited<ReturnType<typeof listCreativeAssets>>, TError = ErrorType<unknown>>(
+ params?: ListCreativeAssetsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCreativeAssets>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search artwork and video records
+ */
+
+export function useListCreativeAssets<TData = Awaited<ReturnType<typeof listCreativeAssets>>, TError = ErrorType<unknown>>(
+ params?: ListCreativeAssetsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCreativeAssets>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListCreativeAssetsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateCreativeAssetUrl = () => {
+
+
+
+
+  return `/api/creative-assets`
+}
+
+/**
+ * @summary Link a Drive artwork or video file to the archive
+ */
+export const createCreativeAsset = async (creativeAssetInput: CreativeAssetInput, options?: Parameters<typeof customFetch>[1]): Promise<CreativeAsset> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CreativeAsset>(getCreateCreativeAssetUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(creativeAssetInput)
+  }
+);}
+
+
+
+
+
+export const getCreateCreativeAssetMutationKey = () => ['createCreativeAsset'] as const;
+
+export const getCreateCreativeAssetMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCreativeAsset>>, TError,CreateCreativeAssetMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createCreativeAsset>>, TError,CreateCreativeAssetMutationVariables, TContext> => {
+
+const mutationKey = getCreateCreativeAssetMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createCreativeAsset>>, CreateCreativeAssetMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createCreativeAsset(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateCreativeAssetMutationResult = NonNullable<Awaited<ReturnType<typeof createCreativeAsset>>>
+    export type CreateCreativeAssetMutationBody = BodyType<CreativeAssetInput>
+    export type CreateCreativeAssetMutationError = ErrorType<void>
+    export type CreateCreativeAssetMutationVariables = {data: BodyType<CreativeAssetInput>}
+
+    /**
+ * @summary Link a Drive artwork or video file to the archive
+ */
+export const useCreateCreativeAsset = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCreativeAsset>>, TError,CreateCreativeAssetMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createCreativeAsset>>,
+        TError,
+        CreateCreativeAssetMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateCreativeAssetMutationOptions(options), queryClient);
+    }
+
+export const getUpdateCreativeAssetUrl = (assetId: number,) => {
+
+
+
+
+  return `/api/creative-assets/${assetId}`
+}
+
+/**
+ * @summary Update an artwork or video record
+ */
+export const updateCreativeAsset = async (assetId: number,
+    creativeAssetUpdate: CreativeAssetUpdate, options?: Parameters<typeof customFetch>[1]): Promise<CreativeAsset> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CreativeAsset>(getUpdateCreativeAssetUrl(assetId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(creativeAssetUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateCreativeAssetMutationKey = () => ['updateCreativeAsset'] as const;
+
+export const getUpdateCreativeAssetMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCreativeAsset>>, TError,UpdateCreativeAssetMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateCreativeAsset>>, TError,UpdateCreativeAssetMutationVariables, TContext> => {
+
+const mutationKey = getUpdateCreativeAssetMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateCreativeAsset>>, UpdateCreativeAssetMutationVariables> = (props) => {
+          const {assetId,data} = props ?? {};
+
+          return  updateCreativeAsset(assetId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateCreativeAssetMutationResult = NonNullable<Awaited<ReturnType<typeof updateCreativeAsset>>>
+    export type UpdateCreativeAssetMutationBody = BodyType<CreativeAssetUpdate>
+    export type UpdateCreativeAssetMutationError = ErrorType<void>
+    export type UpdateCreativeAssetMutationVariables = {assetId: number;data: BodyType<CreativeAssetUpdate>}
+
+    /**
+ * @summary Update an artwork or video record
+ */
+export const useUpdateCreativeAsset = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCreativeAsset>>, TError,UpdateCreativeAssetMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateCreativeAsset>>,
+        TError,
+        UpdateCreativeAssetMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateCreativeAssetMutationOptions(options), queryClient);
+    }
+
+export const getListReleasesUrl = () => {
+
+
+
+
+  return `/api/releases`
+}
+
+/**
+ * @summary List release and album records
+ */
+export const listReleases = async ( options?: Parameters<typeof customFetch>[1]): Promise<Release[]> => {
+
+  return customFetch<Release[]>(getListReleasesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListReleasesQueryKey = () => {
+    return [
+    `/api/releases`
+    ] as const;
+    }
+
+
+export const getListReleasesQueryOptions = <TData = Awaited<ReturnType<typeof listReleases>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReleases>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListReleasesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listReleases>>> = ({ signal }) => listReleases({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listReleases>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListReleasesQueryResult = NonNullable<Awaited<ReturnType<typeof listReleases>>>
+export type ListReleasesQueryError = ErrorType<unknown>
+
+
+export function useListReleases<TData = Awaited<ReturnType<typeof listReleases>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReleases>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listReleases>>,
+          TError,
+          Awaited<ReturnType<typeof listReleases>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListReleases<TData = Awaited<ReturnType<typeof listReleases>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReleases>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listReleases>>,
+          TError,
+          Awaited<ReturnType<typeof listReleases>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListReleases<TData = Awaited<ReturnType<typeof listReleases>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReleases>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List release and album records
+ */
+
+export function useListReleases<TData = Awaited<ReturnType<typeof listReleases>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReleases>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListReleasesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateReleaseUrl = () => {
+
+
+
+
+  return `/api/releases`
+}
+
+/**
+ * @summary Create a release record
+ */
+export const createRelease = async (releaseInput: ReleaseInput, options?: Parameters<typeof customFetch>[1]): Promise<Release> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<Release>(getCreateReleaseUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(releaseInput)
+  }
+);}
+
+
+
+
+
+export const getCreateReleaseMutationKey = () => ['createRelease'] as const;
+
+export const getCreateReleaseMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRelease>>, TError,CreateReleaseMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createRelease>>, TError,CreateReleaseMutationVariables, TContext> => {
+
+const mutationKey = getCreateReleaseMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createRelease>>, CreateReleaseMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createRelease(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateReleaseMutationResult = NonNullable<Awaited<ReturnType<typeof createRelease>>>
+    export type CreateReleaseMutationBody = BodyType<ReleaseInput>
+    export type CreateReleaseMutationError = ErrorType<unknown>
+    export type CreateReleaseMutationVariables = {data: BodyType<ReleaseInput>}
+
+    /**
+ * @summary Create a release record
+ */
+export const useCreateRelease = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRelease>>, TError,CreateReleaseMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createRelease>>,
+        TError,
+        CreateReleaseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateReleaseMutationOptions(options), queryClient);
+    }
+
+export const getGetReleaseUrl = (releaseId: number,) => {
+
+
+
+
+  return `/api/releases/${releaseId}`
+}
+
+/**
+ * @summary Get a release and its linked creative assets
+ */
+export const getRelease = async (releaseId: number, options?: Parameters<typeof customFetch>[1]): Promise<ReleaseDetail> => {
+
+  return customFetch<ReleaseDetail>(getGetReleaseUrl(releaseId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetReleaseQueryKey = (releaseId: number,) => {
+    return [
+    `/api/releases/${releaseId}`
+    ] as const;
+    }
+
+
+export const getGetReleaseQueryOptions = <TData = Awaited<ReturnType<typeof getRelease>>, TError = ErrorType<void>>(releaseId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRelease>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetReleaseQueryKey(releaseId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRelease>>> = ({ signal }) => getRelease(releaseId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: releaseId !== null && releaseId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRelease>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetReleaseQueryResult = NonNullable<Awaited<ReturnType<typeof getRelease>>>
+export type GetReleaseQueryError = ErrorType<void>
+
+
+export function useGetRelease<TData = Awaited<ReturnType<typeof getRelease>>, TError = ErrorType<void>>(
+ releaseId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRelease>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRelease>>,
+          TError,
+          Awaited<ReturnType<typeof getRelease>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetRelease<TData = Awaited<ReturnType<typeof getRelease>>, TError = ErrorType<void>>(
+ releaseId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRelease>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRelease>>,
+          TError,
+          Awaited<ReturnType<typeof getRelease>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetRelease<TData = Awaited<ReturnType<typeof getRelease>>, TError = ErrorType<void>>(
+ releaseId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRelease>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get a release and its linked creative assets
+ */
+
+export function useGetRelease<TData = Awaited<ReturnType<typeof getRelease>>, TError = ErrorType<void>>(
+ releaseId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRelease>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetReleaseQueryOptions(releaseId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateReleaseUrl = (releaseId: number,) => {
+
+
+
+
+  return `/api/releases/${releaseId}`
+}
+
+/**
+ * @summary Update a release record
+ */
+export const updateRelease = async (releaseId: number,
+    releaseUpdate: ReleaseUpdate, options?: Parameters<typeof customFetch>[1]): Promise<Release> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<Release>(getUpdateReleaseUrl(releaseId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(releaseUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateReleaseMutationKey = () => ['updateRelease'] as const;
+
+export const getUpdateReleaseMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRelease>>, TError,UpdateReleaseMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateRelease>>, TError,UpdateReleaseMutationVariables, TContext> => {
+
+const mutationKey = getUpdateReleaseMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateRelease>>, UpdateReleaseMutationVariables> = (props) => {
+          const {releaseId,data} = props ?? {};
+
+          return  updateRelease(releaseId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateReleaseMutationResult = NonNullable<Awaited<ReturnType<typeof updateRelease>>>
+    export type UpdateReleaseMutationBody = BodyType<ReleaseUpdate>
+    export type UpdateReleaseMutationError = ErrorType<void>
+    export type UpdateReleaseMutationVariables = {releaseId: number;data: BodyType<ReleaseUpdate>}
+
+    /**
+ * @summary Update a release record
+ */
+export const useUpdateRelease = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRelease>>, TError,UpdateReleaseMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateRelease>>,
+        TError,
+        UpdateReleaseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateReleaseMutationOptions(options), queryClient);
     }
 
 export const getFindDriveFoldersUrl = (params: FindDriveFoldersParams,) => {

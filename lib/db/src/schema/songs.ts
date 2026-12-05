@@ -1,6 +1,7 @@
 import { createInsertSchema } from "drizzle-zod";
 import {
   bigint,
+  boolean,
   pgEnum,
   pgTable,
   serial,
@@ -25,8 +26,15 @@ export const songStatusEnum = pgEnum("song_status", [
 export const songsTable = pgTable("songs", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),
+  alternateTitle: text("alternate_title"),
   status: songStatusEnum("status").notNull().default("idea"),
   notes: text("notes"),
+  genre: text("genre"),
+  mood: text("mood"),
+  language: text("language"),
+  bpm: integer("bpm"),
+  musicalKey: text("musical_key"),
+  explicitFlag: boolean("explicit_flag").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
