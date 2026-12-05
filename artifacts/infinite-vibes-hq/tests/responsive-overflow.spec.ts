@@ -4,6 +4,11 @@ const viewports = [
   { width: 320, height: 860 },
   { width: 402, height: 860 },
 ];
+const mobileShellViewports = [
+  { width: 320, height: 640 },
+  { width: 402, height: 860 },
+];
+const hqShellTestUrl = `http://127.0.0.1:${process.env.HQ_TEST_PORT ?? 21384}/hq/dashboard`;
 
 async function expectNoHorizontalPageOverflow(page: import('@playwright/test').Page) {
   const dimensions = await page.evaluate(() => ({
@@ -74,7 +79,7 @@ for (const viewport of viewports) {
     test.use({ viewport });
 
     test('public landing labels, entry button, and footer fit', async ({ page }) => {
-      await page.goto('/');
+      await page.goto('/hq/');
       await expect(page.getByRole('heading', { name: /make room for the music/i })).toBeVisible();
       await expect(page.getByTestId('link-sign-in')).toBeVisible();
       await expect(page.locator('.landing-bottom')).toBeVisible();
@@ -84,7 +89,7 @@ for (const viewport of viewports) {
     });
 
     test('sign-in labels, input, buttons, and footer action fit', async ({ page }) => {
-      await page.goto('/sign-in');
+      await page.goto('/hq/sign-in');
       const card = page.locator('.cl-cardBox');
       await expect(card).toBeVisible({ timeout: 30_000 });
       await expect(card.locator('input, textarea, select').first()).toBeVisible({ timeout: 30_000 });
@@ -94,7 +99,7 @@ for (const viewport of viewports) {
     });
 
     test('sign-up labels, input, buttons, and footer action fit', async ({ page }) => {
-      await page.goto('/sign-up');
+      await page.goto('/hq/sign-up');
       const card = page.locator('.cl-cardBox');
       await expect(card).toBeVisible({ timeout: 30_000 });
       await expect(card.locator('input, textarea, select').first()).toBeVisible({ timeout: 30_000 });
@@ -104,7 +109,7 @@ for (const viewport of viewports) {
     });
 
     test('studio form labels, inputs, buttons, and footer actions fit', async ({ page }) => {
-      await page.goto('/');
+      await page.goto('/hq/');
       await page.evaluate(() => {
         const fixture = document.createElement('section');
         fixture.className = 'modal-scrim';
@@ -127,6 +132,100 @@ for (const viewport of viewports) {
       await expect(page.getByRole('group', { name: 'Create release form' })).toBeVisible();
       await expectNoHorizontalPageOverflow(page);
       await expectTextAndControlsFit(page, '[aria-label="Responsive form check"]');
+    });
+  });
+}
+
+for (const viewport of mobileShellViewports) {
+  test.describe(`HQ mobile navigation at ${viewport.width}×${viewport.height}`, () => {
+    test.use({ viewport });
+
+    test.beforeEach(async ({ page }) => {
+      await page.goto(hqShellTestUrl);
+      await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
+      await expectNoHorizontalPageOverflow(page);
+    });
+
+    test('announces drawer state, traps keyboard focus, and closes with Escape', async ({ page }) => {
+      const menu = page.getByTestId('button-mobile-menu');
+      await expect(menu).toHaveAttribute('aria-expanded', 'false');
+      await menu.click();
+
+      const drawer = page.getByRole('dialog', { name: 'Studio navigation' });
+      await expect(drawer).toBeVisible();
+      await expect(drawer).toHaveAttribute('aria-modal', 'true');
+      await expect(menu).toHaveAttribute('aria-expanded', 'true');
+      await expect(page.getByTestId('button-mobile-scrim')).toBeVisible();
+      await expect(page.getByTestId('button-close-mobile-menu')).toBeFocused();
+
+      await page.keyboard.press('Shift+Tab');
+      await expect(page.getByTestId('button-sign-out')).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(page.getByTestId('button-close-mobile-menu')).toBeFocused();
+      await page.keyboard.press('Escape');
+
+      await expect(drawer).toBeHidden();
+      await expect(page.getByTestId('button-mobile-scrim')).toHaveCount(0);
+      await expect(menu).toHaveAttribute('aria-expanded', 'false');
+      await expect(menu).toBeFocused();
+      await expectNoHorizontalPageOverflow(page);
+    });
+
+    test('closes from the scrim and restores the page', async ({ page }) => {
+      const menu = page.getByTestId('button-mobile-menu');
+      await menu.click();
+      await expect(page.getByRole('dialog', { name: 'Studio navigation' })).toBeVisible();
+
+      const viewportWidth = page.viewportSize()!.width;
+      await page.getByTestId('button-mobile-scrim').click({
+        position: { x: viewportWidth - 8, y: 24 },
+      });
+
+      await expect(page.getByRole('dialog', { name: 'Studio navigation' })).toBeHidden();
+      await expect(page.getByTestId('button-mobile-scrim')).toHaveCount(0);
+      await expect(menu).toHaveAttribute('aria-expanded', 'false');
+      await expect(menu).toBeFocused();
+      await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
+      await expectNoHorizontalPageOverflow(page);
+    });
+
+    test('closes after choosing a destination and keeps sidebar controls reachable', async ({ page }) => {
+      const menu = page.getByTestId('button-mobile-menu');
+      await menu.click();
+
+      const drawer = page.getByRole('dialog', { name: 'Studio navigation' });
+      const settingsLink = page.getByTestId('link-nav-settings');
+      await expect(settingsLink).toBeVisible();
+      await settingsLink.click();
+
+      await expect(page).toHaveURL(/\/hq\/settings$/);
+      await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+      await expect(drawer).toBeHidden();
+      await expect(page.getByTestId('button-mobile-scrim')).toHaveCount(0);
+      await expect(page.getByTestId('button-mobile-menu')).toHaveAttribute('aria-expanded', 'false');
+      await expect(page.getByTestId('button-mobile-menu')).toBeFocused();
+      await expectNoHorizontalPageOverflow(page);
+
+      await page.getByTestId('button-mobile-menu').click();
+      const signOut = page.getByTestId('button-sign-out');
+      await signOut.scrollIntoViewIfNeeded();
+      await expect(signOut).toBeVisible();
+      const controlBounds = await page.locator('.sidebar .nav-link, .sidebar .profile-row').evaluateAll((controls) =>
+        controls.map((control) => {
+          const rect = control.getBoundingClientRect();
+          return { left: rect.left, right: rect.right, height: rect.height };
+        }),
+      );
+      for (const bounds of controlBounds) {
+        expect(bounds.left).toBeGreaterThanOrEqual(-1);
+        expect(bounds.right).toBeLessThanOrEqual(viewport.width + 1);
+        expect(bounds.height).toBeGreaterThanOrEqual(44);
+      }
+      const signOutBounds = await signOut.boundingBox();
+      expect(signOutBounds).not.toBeNull();
+      expect(signOutBounds!.y).toBeGreaterThanOrEqual(0);
+      expect(signOutBounds!.y + signOutBounds!.height).toBeLessThanOrEqual(viewport.height);
+      await expectNoHorizontalPageOverflow(page);
     });
   });
 }

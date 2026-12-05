@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider, useQueries, useQueryClient } from '@tanstack/react-query';
 import { ClerkProvider, Show, SignIn, SignUp, useClerk, useUser } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
@@ -181,30 +181,133 @@ function Shell({ children, title, kicker }: { children: ReactNode; title: string
   const [location] = useLocation();
   const { user } = useUser();
   const { signOut } = useClerk();
+  return <ShellFrame
+    children={children}
+    title={title}
+    kicker={kicker}
+    location={location}
+    user={user}
+    onSignOut={() => { void signOut({ redirectUrl: basePath || '/' }); }}
+  />;
+}
+
+type ShellUser = {
+  firstName?: string | null;
+  lastName?: string | null;
+  fullName?: string | null;
+  primaryEmailAddress?: { emailAddress?: string | null } | null;
+};
+
+function ShellFrame({
+  children,
+  title,
+  kicker,
+  location,
+  user,
+  onSignOut,
+}: {
+  children: ReactNode;
+  title: string;
+  kicker: string;
+  location: string;
+  user: ShellUser | null | undefined;
+  onSignOut: () => void;
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const sidebarRef = useRef<HTMLElement>(null);
   const initials = `${user?.firstName?.[0] ?? 'I'}${user?.lastName?.[0] ?? 'V'}`;
+  const closeMobileMenu = () => {
+    setMobileOpen(false);
+    requestAnimationFrame(() => {
+      document.querySelector<HTMLButtonElement>('[data-testid="button-mobile-menu"]')?.focus();
+    });
+  };
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const focusable = () => Array.from(
+      sidebarRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])') ?? [],
+    ).filter((element) => element.getClientRects().length > 0);
+    const first = focusable()[0];
+    first?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeMobileMenu();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+
+      const items = focusable();
+      if (items.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const firstItem = items[0];
+      const lastItem = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === firstItem) {
+        event.preventDefault();
+        lastItem.focus();
+      } else if (!event.shiftKey && document.activeElement === lastItem) {
+        event.preventDefault();
+        firstItem.focus();
+      }
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [mobileOpen]);
+
+  useEffect(() => {
+    if (mobileOpen) closeMobileMenu();
+  }, [location]);
+
   return (
     <div className="app-shell">
-      <aside className={`sidebar ${mobileOpen ? 'sidebar-open' : ''}`}>
+      <aside
+        ref={sidebarRef}
+        id="mobile-sidebar"
+        className={`sidebar ${mobileOpen ? 'sidebar-open' : ''}`}
+        role={mobileOpen ? 'dialog' : undefined}
+        aria-modal={mobileOpen ? true : undefined}
+        aria-label="Studio navigation"
+      >
+        <button className="mobile-drawer-close" onClick={closeMobileMenu} aria-label="Close navigation menu" data-testid="button-close-mobile-menu"><X size={19} /></button>
         <Link href="/dashboard" className="brand-lockup" data-testid="link-brand-home"><BrandMark /><span><b>Infinite Vibes</b><small>COLLECTIVE HQ</small></span></Link>
         <div className="side-label">THE WORKROOM</div>
         <nav className="main-nav" aria-label="Main navigation">
           {navItems.map(({ href, label, icon: Icon }) => {
             const active = location === href || (href === '/songs' && location.startsWith('/songs/'));
-            return <Link key={href} href={href} className={`nav-link ${active ? 'nav-active' : ''}`} onClick={() => setMobileOpen(false)} data-testid={`link-nav-${label.toLowerCase().replace(' ', '-')}`}><Icon size={17} strokeWidth={1.8} /><span>{label}</span>{active && <span className="nav-active-dot" />}</Link>;
+            return <Link key={href} href={href} className={`nav-link ${active ? 'nav-active' : ''}`} aria-current={active ? 'page' : undefined} onClick={closeMobileMenu} data-testid={`link-nav-${label.toLowerCase().replace(' ', '-')}`}><Icon size={17} strokeWidth={1.8} /><span>{label}</span>{active && <span className="nav-active-dot" />}</Link>;
           })}
         </nav>
         <div className="sidebar-lower">
           <div className="archive-prompt"><div className="prompt-mark"><AudioLines size={17} /></div><p>Keep the signal.<br /><em>Lose the clutter.</em></p><span>ONE ARCHIVE, ALL THE WAY THROUGH.</span></div>
-          <button className="profile-row" onClick={() => signOut({ redirectUrl: basePath || '/' })} data-testid="button-sign-out">
+          <button className="profile-row" onClick={onSignOut} data-testid="button-sign-out">
             <span className="avatar">{initials}</span><span className="profile-copy"><b>{user?.fullName || user?.primaryEmailAddress?.emailAddress || 'Studio admin'}</b><small>Studio administrator</small></span><LogOut size={15} />
           </button>
         </div>
       </aside>
-      {mobileOpen && <button className="mobile-scrim" aria-label="Close menu" onClick={() => setMobileOpen(false)} />}
-      <div className="work-area">
+      {mobileOpen && <button className="mobile-scrim" aria-label="Close navigation menu" onClick={closeMobileMenu} data-testid="button-mobile-scrim" />}
+      <div className="work-area" inert={mobileOpen ? true : undefined}>
         <header className="topbar">
-          <button className="mobile-menu" aria-label="Open navigation" onClick={() => setMobileOpen((v) => !v)}><span /><span /></button>
+          <button
+            className="mobile-menu"
+            aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'}
+            aria-controls="mobile-sidebar"
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen((value) => !value)}
+            data-testid="button-mobile-menu"
+          >
+            <span /><span />
+          </button>
           <div className="breadcrumb"><span>HQ</span><span className="crumb-slash">/</span><b>{title}</b></div>
           <div className="topbar-right"><span className="system-state"><i /> PRIVATE ARCHIVE</span><span className="topbar-divider" /><span className="today-stamp">{new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span></div>
         </header>
@@ -215,6 +318,27 @@ function Shell({ children, title, kicker }: { children: ReactNode; title: string
         <footer className="shell-footer"><span>INFINITE VIBES COLLECTIVE</span><span>STUDIO ARCHIVE <b>·</b> 01</span></footer>
       </div>
     </div>
+  );
+}
+
+function TestHQShell() {
+  const [location] = useLocation();
+  const activePage = navItems.find((item) => item.href === location);
+  const title = activePage?.label ?? 'Overview';
+  return (
+    <ShellFrame
+      title={title}
+      kicker="Responsive navigation test"
+      location={location}
+      user={{ firstName: 'Studio', lastName: 'Admin', fullName: 'Studio Admin' }}
+      onSignOut={() => {}}
+    >
+      <section className="panel mobile-test-content">
+        <h2>Test page content</h2>
+        <p>Use the studio navigation to move between pages.</p>
+        <Link className="btn btn-copper" href="/settings">Open settings</Link>
+      </section>
+    </ShellFrame>
   );
 }
 
@@ -916,6 +1040,20 @@ function ClerkRoutes() {
 }
 
 function App() {
+  if (import.meta.env.MODE === 'test') {
+    return <WouterRouter base={basePath}>
+      <Switch>
+        <Route path="/dashboard" component={TestHQShell} />
+        <Route path="/songs" component={TestHQShell} />
+        <Route path="/releases" component={TestHQShell} />
+        <Route path="/creative-assets" component={TestHQShell} />
+        <Route path="/drive" component={TestHQShell} />
+        <Route path="/settings" component={TestHQShell} />
+        <Route path="/__test/hq-shell" component={TestHQShell} />
+        <Route component={TestHQShell} />
+      </Switch>
+    </WouterRouter>;
+  }
   return <WouterRouter base={basePath}><ClerkRoutes /></WouterRouter>;
 }
 
