@@ -1,0 +1,430 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: hq
+    description: Infinite Vibes Collective headquarters
+  - name: songs
+    description: Song catalog
+  - name: drive
+    description: Read-only Google Drive indexing
+paths:
+  /auth/status:
+    get:
+      operationId: getAdminStatus
+      tags: [hq]
+      summary: Check whether the signed-in account is the HQ admin
+      responses:
+        "200":
+          description: Admin access result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStatus"
+        "401":
+          description: Not signed in
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /hq/dashboard:
+    get:
+      operationId: getDashboard
+      tags: [hq]
+      summary: Get headquarters summary
+      responses:
+        "200":
+          description: Dashboard counts and recent activity
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dashboard"
+  /songs:
+    get:
+      operationId: listSongs
+      tags: [songs]
+      summary: Search the song catalog
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: status
+          schema:
+            $ref: "#/components/schemas/SongStatus"
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 100
+      responses:
+        "200":
+          description: Matching songs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Song"
+    post:
+      operationId: createSong
+      tags: [songs]
+      summary: Create a catalog song
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SongInput"
+      responses:
+        "201":
+          description: Created song
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Song"
+  /songs/{songId}:
+    get:
+      operationId: getSong
+      tags: [songs]
+      summary: Get a song and linked Drive assets
+      parameters:
+        - in: path
+          name: songId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Song detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SongDetail"
+        "404":
+          description: Song not found
+    patch:
+      operationId: updateSong
+      tags: [songs]
+      summary: Update a catalog song
+      parameters:
+        - in: path
+          name: songId
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SongUpdate"
+      responses:
+        "200":
+          description: Updated song
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Song"
+        "404":
+          description: Song not found
+  /drive/folders:
+    get:
+      operationId: findDriveFolders
+      tags: [drive]
+      summary: Find the named Drive folder
+      parameters:
+        - in: query
+          name: name
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Matching Drive folders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DriveFolder"
+  /drive/index:
+    post:
+      operationId: indexDriveFolder
+      tags: [drive]
+      summary: Index a selected Drive folder without changing its files
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DriveIndexInput"
+      responses:
+        "200":
+          description: Index counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DriveIndexResult"
+  /drive/assets:
+    get:
+      operationId: listDriveAssets
+      tags: [drive]
+      summary: List indexed Drive assets
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: kind
+          schema:
+            type: string
+            enum: [audio, video, image, document, other]
+        - in: query
+          name: unassigned
+          schema:
+            type: boolean
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+            default: 100
+      responses:
+        "200":
+          description: Indexed Drive assets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DriveAsset"
+  /drive/groups:
+    get:
+      operationId: listDriveGroups
+      tags: [drive]
+      summary: List suggested song groupings from indexed files
+      responses:
+        "200":
+          description: Suggested song groups
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DriveGroup"
+  /drive/groups/{groupKey}/import:
+    post:
+      operationId: importDriveGroup
+      tags: [drive]
+      summary: Import a reviewed file group as a song
+      parameters:
+        - in: path
+          name: groupKey
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DriveGroupImportInput"
+      responses:
+        "200":
+          description: Existing song with the reviewed files linked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SongDetail"
+        "201":
+          description: Created song with linked Drive files
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SongDetail"
+        "404":
+          description: Suggested group not found
+  /drive/assets/{assetId}/song:
+    patch:
+      operationId: assignDriveAsset
+      tags: [drive]
+      summary: Assign an indexed Drive file to a song
+      parameters:
+        - in: path
+          name: assetId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DriveAssetAssignment"
+      responses:
+        "200":
+          description: Updated Drive asset
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DriveAsset"
+        "404":
+          description: Asset or song not found
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    AdminStatus:
+      type: object
+      required: [isAdmin]
+      properties:
+        isAdmin: { type: boolean }
+    SongStatus:
+      type: string
+      enum:
+        - idea
+        - writing
+        - demo
+        - production
+        - mixing
+        - mastering
+        - approved
+        - released
+    Song:
+      type: object
+      required: [id, title, status, createdAt, updatedAt, assetCount]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        status: { $ref: "#/components/schemas/SongStatus" }
+        notes: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        assetCount: { type: integer }
+    SongInput:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 240 }
+        status: { $ref: "#/components/schemas/SongStatus" }
+        notes: { type: string, maxLength: 10000 }
+    SongUpdate:
+      type: object
+      properties:
+        title: { type: string, minLength: 1, maxLength: 240 }
+        status: { $ref: "#/components/schemas/SongStatus" }
+        notes: { type: ["string", "null"], maxLength: 10000 }
+    SongDetail:
+      type: object
+      required: [song, assets]
+      properties:
+        song: { $ref: "#/components/schemas/Song" }
+        assets:
+          type: array
+          items: { $ref: "#/components/schemas/DriveAsset" }
+    Dashboard:
+      type: object
+      required: [totalSongs, inProgressSongs, releasedSongs, indexedFiles, unassignedFiles, totalDriveBytes, recentAssets]
+      properties:
+        totalSongs: { type: integer }
+        inProgressSongs: { type: integer }
+        releasedSongs: { type: integer }
+        indexedFiles: { type: integer }
+        unassignedFiles: { type: integer }
+        totalDriveBytes: { type: integer }
+        recentAssets:
+          type: array
+          items: { $ref: "#/components/schemas/DriveAsset" }
+    DriveFolder:
+      type: object
+      required: [id, name, webViewLink]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        webViewLink: { type: string }
+        modifiedTime: { type: ["string", "null"], format: date-time }
+    DriveIndexInput:
+      type: object
+      required: [folderId]
+      properties:
+        folderId: { type: string, minLength: 1 }
+    DriveIndexResult:
+      type: object
+      required: [indexedFiles, foldersVisited, audioFiles, videoFiles, imageFiles, documentFiles, totalBytes]
+      properties:
+        indexedFiles: { type: integer }
+        foldersVisited: { type: integer }
+        audioFiles: { type: integer }
+        videoFiles: { type: integer }
+        imageFiles: { type: integer }
+        documentFiles: { type: integer }
+        totalBytes: { type: integer }
+    DriveAsset:
+      type: object
+      required: [id, name, mimeType, kind, sizeBytes, webViewLink, modifiedTime, suggestedTitle, assignedSongId, assignedSongTitle]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        mimeType: { type: string }
+        kind:
+          type: string
+          enum: [audio, video, image, document, other]
+        sizeBytes: { type: integer }
+        webViewLink: { type: string }
+        modifiedTime: { type: ["string", "null"], format: date-time }
+        suggestedTitle: { type: string }
+        assignedSongId: { type: ["integer", "null"] }
+        assignedSongTitle: { type: ["string", "null"] }
+    DriveGroup:
+      type: object
+      required: [key, title, fileCount, audioCount, videoCount, imageCount, otherCount, files]
+      properties:
+        key: { type: string }
+        title: { type: string }
+        fileCount: { type: integer }
+        audioCount: { type: integer }
+        videoCount: { type: integer }
+        imageCount: { type: integer }
+        otherCount: { type: integer }
+        files:
+          type: array
+          items: { $ref: "#/components/schemas/DriveAsset" }
+    DriveGroupImportInput:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 240 }
+    DriveAssetAssignment:
+      type: object
+      required: [songId]
+      properties:
+        songId: { type: integer }
+

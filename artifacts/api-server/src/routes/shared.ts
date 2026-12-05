@@ -1,0 +1,21 @@
+import type { DriveAsset } from "@workspace/db";
+
+export function toDriveAsset(
+  asset: DriveAsset,
+  assignedSongTitle: string | null = null,
+) {
+  return {
+    id: asset.driveFileId,
+    name: asset.name,
+    mimeType: asset.mimeType,
+    kind: asset.kind,
+    sizeBytes: Number(asset.sizeBytes),
+    webViewLink:
+      asset.webViewLink ||
+      `https://drive.google.com/open?id=${encodeURIComponent(asset.driveFileId)}`,
+    modifiedTime: asset.modifiedTime?.toISOString() ?? null,
+    suggestedTitle: asset.suggestedTitle,
+    assignedSongId: asset.songId,
+    assignedSongTitle,
+  };
+}

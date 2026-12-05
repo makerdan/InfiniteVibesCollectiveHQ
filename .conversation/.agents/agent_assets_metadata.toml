@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "t56KeTQseavxf7lugz4EX"
+uri = "file://artist-hq-plan.md"
+type = "text"
+title = "Infinite Vibes Collective HQ Plan (v6)"
+description = "Plan fitted to your answers: single admin, Google Drive import from the real archive, distributor-neutral, royalties last."
+logical_id = "58265029-89cb-4c3a-89f4-202754043983"
+content_hash = "sha256:91283b6660dbb8bd9c955579b2e3e3aaa14364b15128c34944a40c0e1c724cd6"
+size = 28152
+mtime_ms = 1796437819667
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/conversation:006067d3-d756-4e4e-a423-d1fc8ac70914/58265029-89cb-4c3a-89f4-202754043983/9b0783d9-342b-41b4-abb2-f022d4fa4d48"
+storage_version_token = "1796437822600209"
+content_type = "text/markdown"

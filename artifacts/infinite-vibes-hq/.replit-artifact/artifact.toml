@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Infinite Vibes Collective HQ"
+description = "A private music catalog and release headquarters for Infinite Vibes Collective. Organize songs, versions, lyrics, Drive assets, and release readiness from one workspace."
+version = "1.0.0"
+id = "artifacts/infinite-vibes-hq"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21383
+
+[services.development]
+run = "pnpm --filter @workspace/infinite-vibes-hq run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/infinite-vibes-hq", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/infinite-vibes-hq/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21383"
+BASE_PATH = "/"
