@@ -48,6 +48,7 @@ The public Infinite Vibes Collective website and private music headquarters live
 - The cover-art scan indexed 199 images as unlinked review candidates and skipped one MP4. Creative assets now has a review queue for the working candidates; artwork classification, links, and archiving happen only after an explicit admin action. Music videos must be linked individually; the server verifies each file is inside the Infinite Vibes Collective Drive folder and never downloads or changes originals.
 - Keep release and distributor data neutral until the artist chooses a distributor; royalty reporting is the last planned stage.
 - The dated distributor comparison and its current unknowns are in `docs/distributor-comparison.md`; no distributor is selected or connected.
+- Follow `docs/website-domain-move.md` when moving InfiniteVibesCollective.com from Squarespace to Replit.
 - Clerk MFA is configured in Replit's Clerk dashboard, not in application code; enable it before relying on the app for unreleased music.
 
 ## Product

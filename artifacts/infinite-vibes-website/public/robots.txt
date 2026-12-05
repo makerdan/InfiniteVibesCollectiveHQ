@@ -1,2 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /hq
+Disallow: /api
+
+Sitemap: https://www.infinitevibescollective.com/sitemap.xml

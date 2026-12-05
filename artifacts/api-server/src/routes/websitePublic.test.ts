@@ -104,6 +104,31 @@ test("public website routes hide drafts and expose only configured release field
     );
     assert.equal(JSON.stringify(list).includes(`Draft-private-note-${stamp}`), false);
 
+    const sitemapResponse = await fetch(
+      `${baseUrl}/public/website/sitemap.xml`,
+    );
+    assert.equal(sitemapResponse.status, 200);
+    assert.match(
+      sitemapResponse.headers.get("content-type") ?? "",
+      /application\/xml/,
+    );
+    assert.match(
+      sitemapResponse.headers.get("cache-control") ?? "",
+      /public.*max-age=60/,
+    );
+    const sitemap = await sitemapResponse.text();
+    assert.match(
+      sitemap,
+      new RegExp(
+        `https://www\\.infinitevibescollective\\.com/collectivemusic/public-release-${stamp}`,
+      ),
+    );
+    assert.equal(
+      sitemap.includes(`private-draft-${stamp}`),
+      false,
+      "draft releases must not appear in the public sitemap",
+    );
+
     const draftResponse = await fetch(
       `${baseUrl}/public/website/releases/private-draft-${stamp}`,
     );

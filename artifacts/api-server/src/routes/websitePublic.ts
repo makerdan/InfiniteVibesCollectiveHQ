@@ -14,6 +14,7 @@ import {
   songsTable,
   websiteContentTable,
 } from "@workspace/db";
+import { buildPublicWebsiteSitemap } from "./websiteSitemap";
 
 const router: IRouter = Router();
 const PUBLIC_CACHE_CONTROL = "public, max-age=60, stale-while-revalidate=300";
@@ -64,6 +65,31 @@ router.get("/public/website/releases", async (_req, res): Promise<void> => {
       releases.map((release) => publicReleaseCard(release)),
     ),
   );
+});
+
+router.get("/public/website/sitemap.xml", async (_req, res): Promise<void> => {
+  res.set({
+    "Cache-Control": PUBLIC_CACHE_CONTROL,
+    "Content-Type": "application/xml; charset=utf-8",
+  });
+  const releases = await db
+    .select({ websiteSlug: releasesTable.websiteSlug })
+    .from(releasesTable)
+    .where(
+      and(
+        eq(releasesTable.websitePublished, true),
+        isNotNull(releasesTable.websiteSlug),
+      ),
+    )
+    .orderBy(
+      asc(releasesTable.websiteOrder),
+      asc(releasesTable.title),
+      asc(releasesTable.id),
+    );
+  const slugs = releases
+    .map((release) => release.websiteSlug)
+    .filter((slug): slug is string => slug !== null)
+  res.send(buildPublicWebsiteSitemap(slugs));
 });
 
 router.get(

@@ -10,7 +10,7 @@ export default function Contact() {
   const copy = data?.contactText?.trim() || FALLBACK;
   const paragraphs = copy.split(/\n\s*\n/);
   return (
-    <Layout theme="light" title="Contact | Connect with Infinite Vibes — Infinite Vibes Collective" description="Reach out to Infinite Vibes Collective via email for inquiries. We appreciate your patience and look forward to engaging with you.">
+    <Layout theme="light" title="Contact Infinite Vibes Collective" description="Contact Infinite Vibes Collective by email for music, collaboration, and other inquiries. We appreciate your patience while our members respond." shareImage="/images/c046384e3bc3.png">
       <Fe rows={23}>
         <Block area="2/2/5/14"><h1>Contact Us</h1></Block>
         <Block area="5/2/8/12">

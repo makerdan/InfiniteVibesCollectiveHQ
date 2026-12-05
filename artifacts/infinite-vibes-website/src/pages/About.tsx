@@ -17,7 +17,7 @@ export default function About() {
   const { data, isLoading } = useGetPublicWebsiteContent();
   const copy = data?.aboutText?.trim() || FALLBACK;
   return (
-    <Layout theme="light" title="About | Discover Dynamic Music Collaborations — Infinite Vibes Collective" description="Explore Infinite Vibes Collective, a versatile U.S.-based music group blending genres, innovative AI tech, and collaborative artistry to redefine modern music creation.">
+    <Layout theme="light" title="About Infinite Vibes Collective" description="Learn about the U.S.-based musicians, songwriters, producers, and audio technicians who make music together as Infinite Vibes Collective." shareImage="/images/0855a313758b.png">
       <Fe rows={30}>
         <Block area="2/2/5/14"><h1>Who we are</h1></Block>
         <Block area="5/2/21/11">

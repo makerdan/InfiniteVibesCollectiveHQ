@@ -13,7 +13,7 @@ export default function Music() {
     { label: "TikTok", url: "https://www.tiktok.com/@infinitevibescollective" },
   ];
   return (
-    <Layout theme="light" title="Infinite Vibes Collective | Music - Discover, Listen, Engage Now — Infinite Vibes Collective" description="Listen to the music from the Infinite Vibes Collective and explore its diverse range of genres and collaborative soundscapes. Discover tracks, lyrics, and links to immerse yourself in our musical universe.">
+    <Layout theme="light" title="Collective Music | Infinite Vibes" description="Listen to published Infinite Vibes Collective releases, explore tracklists and lyrics, and follow links to hear the music on streaming services." shareImage="/images/8f0aa5173ade.jpg">
       <Fe rows={13}>
         <Block area="1/7/8/21" className="mid music-head">
           <h1> The Music of the </h1><h1> Infinite Vibes </h1><h1> Collective </h1>

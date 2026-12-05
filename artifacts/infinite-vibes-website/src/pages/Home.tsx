@@ -10,7 +10,7 @@ export default function Home() {
   const { data, isLoading } = useGetPublicWebsiteContent();
   const copy = data?.homeText?.trim() || FALLBACK;
   return (
-    <Layout theme="bright" title="Infinite Vibes Collective | Discover Music Made Collectively" description="Join Infinite Vibes Collective, a diverse U.S.-based music group blending genres and talent to inspire music lovers and creators alike.">
+    <Layout theme="bright" title="Infinite Vibes Collective | Music Without Limits" description="Meet Infinite Vibes Collective, a U.S.-based music group creating across genres through collaboration, original songs, and shared creativity." shareImage="/images/ab1bea5f564b.png">
       <Fe rows={38}>
         <Block area="7/2/13/13" className="center"><h1>Welcome to the Infinite Vibes Collective</h1></Block>
         <Block area="13/2/20/12">

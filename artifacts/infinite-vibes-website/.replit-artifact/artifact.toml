@@ -16,12 +16,14 @@ run = "pnpm --filter @workspace/infinite-vibes-website run dev"
 
 [services.production]
 build = [ "pnpm", "--filter", "@workspace/infinite-vibes-website", "run", "build" ]
-serve = "static"
-publicDir = "artifacts/infinite-vibes-website/dist/public"
 
-[[services.production.rewrites]]
-from = "/*"
-to = "/index.html"
+[services.production.run]
+args = [ "node", "artifacts/infinite-vibes-website/server.mjs" ]
+
+[services.production.run.env]
+PORT = "23697"
+API_ORIGIN = "http://127.0.0.1:8080"
+NODE_ENV = "production"
 
 [services.env]
 PORT = "23697"

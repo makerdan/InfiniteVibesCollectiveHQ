@@ -1,7 +1,9 @@
 import path from 'path';
+import { readFile } from 'node:fs/promises';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
+import { handleWebsiteRequest } from './server.mjs';
 
 import runtimeErrorOverlay from '@replit/vite-plugin-runtime-error-modal';
 
@@ -32,6 +34,27 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    {
+      name: 'website-seo-routing',
+      configureServer(server) {
+        server.middlewares.use((req, res, next) => {
+          const pathname = new URL(req.url ?? '/', 'http://localhost').pathname;
+          const isSitemap = pathname === '/sitemap.xml';
+          const isPageRequest = req.headers.accept?.includes('text/html');
+          if (!isSitemap && !isPageRequest) return next();
+
+          void handleWebsiteRequest(req, res, next, {
+            publicDir: path.resolve(import.meta.dirname, 'public'),
+            apiOrigin: process.env.API_ORIGIN ?? 'http://127.0.0.1:8080',
+            getIndexHtml: async (url) =>
+              server.transformIndexHtml(
+                url,
+                await readFile(path.resolve(import.meta.dirname, 'index.html'), 'utf8'),
+              ),
+          }).catch(next);
+        });
+      },
+    },
     runtimeErrorOverlay(),
     ...(process.env.NODE_ENV !== 'production' &&
     process.env.REPL_ID !== undefined

@@ -3,6 +3,8 @@ import { Link, useLocation } from "wouter";
 import { SocialIcons } from "./Social";
 
 const asset = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, "")}`;
+const PUBLIC_SITE_URL = "https://www.infinitevibescollective.com";
+const DEFAULT_SHARE_IMAGE = "/images/8f0aa5173ade.jpg";
 
 const NAV = [
   { href: "/", label: "Home" },
@@ -11,16 +13,71 @@ const NAV = [
   { href: "/contact", label: "Contact" },
 ];
 
-export function Layout({ theme, title, description, children }: { theme: "bright" | "light"; title: string; description: string; children: ReactNode }) {
+function setMeta(selector: string, attribute: string, value: string) {
+  let element = document.head.querySelector<HTMLMetaElement>(selector);
+  if (!element) {
+    element = document.createElement("meta");
+    const [key, expected] = selector.match(/\[(name|property)="([^"]+)"\]/)?.slice(1) ?? [];
+    if (key && expected) element.setAttribute(key, expected);
+    document.head.appendChild(element);
+  }
+  element.setAttribute(attribute, value);
+}
+
+function absoluteUrl(value: string): string {
+  try {
+    const url = new URL(value, PUBLIC_SITE_URL);
+    return url.protocol === "http:" || url.protocol === "https:"
+      ? url.toString()
+      : new URL(DEFAULT_SHARE_IMAGE, PUBLIC_SITE_URL).toString();
+  } catch {
+    return new URL(DEFAULT_SHARE_IMAGE, PUBLIC_SITE_URL).toString();
+  }
+}
+
+export function Layout({
+  theme,
+  title,
+  description,
+  shareImage = DEFAULT_SHARE_IMAGE,
+  indexable = true,
+  children,
+}: {
+  theme: "bright" | "light";
+  title: string;
+  description: string;
+  shareImage?: string;
+  indexable?: boolean;
+  children: ReactNode;
+}) {
   const [loc] = useLocation();
   const [open, setOpen] = useState(false);
   useEffect(() => {
     document.title = title;
-    let m = document.querySelector('meta[name="description"]');
-    if (!m) { m = document.createElement("meta"); m.setAttribute("name", "description"); document.head.appendChild(m); }
-    m.setAttribute("content", description);
+    const canonicalUrl = new URL(loc || "/", PUBLIC_SITE_URL).toString();
+    const imageUrl = absoluteUrl(shareImage);
+    setMeta('meta[name="description"]', "content", description);
+    setMeta('meta[name="robots"]', "content", indexable ? "index, follow" : "noindex, nofollow");
+    setMeta('meta[property="og:title"]', "content", title);
+    setMeta('meta[property="og:description"]', "content", description);
+    setMeta('meta[property="og:image"]', "content", imageUrl);
+    setMeta('meta[property="og:url"]', "content", canonicalUrl);
+    setMeta('meta[property="og:type"]', "content", "website");
+    setMeta('meta[property="og:image:alt"]', "content", `${title} — Infinite Vibes Collective`);
+    setMeta('meta[name="twitter:card"]', "content", "summary_large_image");
+    setMeta('meta[name="twitter:title"]', "content", title);
+    setMeta('meta[name="twitter:description"]', "content", description);
+    setMeta('meta[name="twitter:image"]', "content", imageUrl);
+    setMeta('meta[name="twitter:image:alt"]', "content", `${title} — Infinite Vibes Collective`);
+    let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.rel = "canonical";
+      document.head.appendChild(canonical);
+    }
+    canonical.href = canonicalUrl;
     window.scrollTo(0, 0);
-  }, [title, description]);
+  }, [description, indexable, loc, shareImage, title]);
   useEffect(() => setOpen(false), [loc]);
   useEffect(() => { document.body.style.overflow = open ? "hidden" : ""; }, [open]);
   return (

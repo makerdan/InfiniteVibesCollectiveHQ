@@ -22,7 +22,7 @@ export default function Release() {
     </Layout>;
   }
   if (isNotFound) {
-    return <Layout theme="light" title="Release not found | Infinite Vibes Collective" description="This published release could not be found.">
+    return <Layout theme="light" title="Release not found | Infinite Vibes Collective" description="This published release could not be found." indexable={false}>
       <div className="detail-state"><h1>Release not found</h1><p>This release may no longer be published.</p><Link href="/collectivemusic" className="detail-back">Back to Collective Music</Link></div>
     </Layout>;
   }
@@ -32,7 +32,7 @@ export default function Release() {
     </Layout>;
   }
   if (!release) {
-    return <Layout theme="light" title="Release not found | Infinite Vibes Collective" description="This published release could not be found.">
+    return <Layout theme="light" title="Release not found | Infinite Vibes Collective" description="This published release could not be found." indexable={false}>
       <div className="detail-state"><h1>Release not found</h1><p>This release may no longer be published.</p><Link href="/collectivemusic" className="detail-back">Back to Collective Music</Link></div>
     </Layout>;
   }
@@ -40,7 +40,7 @@ export default function Release() {
   const listeningLinks = release.listeningLinks.filter((link) => /^https?:\/\//i.test(link.url));
   const tracks = release.tracks.slice().sort((a, b) => a.position - b.position);
   return (
-    <Layout theme="light" title={`${release.title} | Infinite Vibes Collective`} description={release.description || `Listen to ${release.title} by Infinite Vibes Collective.`}>
+    <Layout theme="light" title={`${release.title} | Infinite Vibes Collective`} description={release.description || `Listen to ${release.title} by Infinite Vibes Collective.`} shareImage={release.imageUrl ? websiteImageUrl(release.imageUrl) : "/images/8f0aa5173ade.jpg"}>
       <Fe rows={16}>
         <Block area="2/2/14/12" className="detail-artwork">
           {release.imageUrl ? <img className="img-fill" src={websiteImageUrl(release.imageUrl)} alt={`${release.title} artwork`} /> : <div className="artwork-empty detail-artwork-empty"><span>Infinite Vibes Collective</span><strong>{release.title}</strong></div>}
