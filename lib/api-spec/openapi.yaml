@@ -726,7 +726,7 @@ components:
       enum: [draft, preparing, ready, released]
     Release:
       type: object
-      required: [id, title, type, status, releaseDate, notes, creativeAssetCount, createdAt, updatedAt]
+      required: [id, title, type, status, releaseDate, notes, creativeAssetCount, songCount, createdAt, updatedAt]
       properties:
         id: { type: integer }
         title: { type: string }
@@ -735,6 +735,7 @@ components:
         releaseDate: { type: ["string", "null"] }
         notes: { type: ["string", "null"] }
         creativeAssetCount: { type: integer }
+        songCount: { type: integer }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
     ReleaseInput:

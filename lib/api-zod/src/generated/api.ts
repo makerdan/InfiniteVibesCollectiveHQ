@@ -455,6 +455,7 @@ export const ListReleasesResponseItem = zod.object({
   "releaseDate": zod.string().nullable(),
   "notes": zod.string().nullable(),
   "creativeAssetCount": zod.int(),
+  "songCount": zod.int(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
@@ -486,6 +487,7 @@ export const CreateReleaseResponse = zod.object({
   "releaseDate": zod.string().nullable(),
   "notes": zod.string().nullable(),
   "creativeAssetCount": zod.int(),
+  "songCount": zod.int(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
@@ -510,6 +512,7 @@ export const GetReleaseResponse = zod.object({
   "releaseDate": zod.string().nullable(),
   "notes": zod.string().nullable(),
   "creativeAssetCount": zod.int(),
+  "songCount": zod.int(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 }),
@@ -568,6 +571,7 @@ export const UpdateReleaseResponse = zod.object({
   "releaseDate": zod.string().nullable(),
   "notes": zod.string().nullable(),
   "creativeAssetCount": zod.int(),
+  "songCount": zod.int(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })

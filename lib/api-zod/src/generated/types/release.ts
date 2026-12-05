@@ -18,6 +18,7 @@ export interface Release {
   /** @nullable */
   notes: string | null;
   creativeAssetCount: number;
+  songCount: number;
   createdAt: Date;
   updatedAt: Date;
 }

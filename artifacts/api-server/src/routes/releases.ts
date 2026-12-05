@@ -27,6 +27,7 @@ const router: IRouter = Router();
 function releaseDto(
   release: typeof releasesTable.$inferSelect,
   creativeAssetCount: number,
+  songCount: number,
 ) {
   return {
     id: release.id,
@@ -36,6 +37,7 @@ function releaseDto(
     releaseDate: release.releaseDate,
     notes: release.notes,
     creativeAssetCount,
+    songCount,
     createdAt: release.createdAt.toISOString(),
     updatedAt: release.updatedAt.toISOString(),
   };
@@ -55,6 +57,11 @@ router.get("/releases", async (_req, res): Promise<void> => {
     .select({
       release: releasesTable,
       creativeAssetCount: sql<number>`count(${creativeAssetsTable.id})`,
+      songCount: sql<number>`(
+        select count(*)::int
+        from ${releaseTracksTable}
+        where ${releaseTracksTable.releaseId} = ${releasesTable.id}
+      )`,
     })
     .from(releasesTable)
     .leftJoin(
@@ -65,8 +72,8 @@ router.get("/releases", async (_req, res): Promise<void> => {
     .orderBy(desc(releasesTable.updatedAt));
   res.json(
     ListReleasesResponse.parse(
-      rows.map(({ release, creativeAssetCount }) =>
-        releaseDto(release, Number(creativeAssetCount)),
+      rows.map(({ release, creativeAssetCount, songCount }) =>
+        releaseDto(release, Number(creativeAssetCount), Number(songCount)),
       ),
     ),
   );
@@ -101,7 +108,7 @@ router.post("/releases", async (req, res): Promise<void> => {
     .returning();
   res
     .status(201)
-    .json(CreateReleaseResponse.parse(releaseDto(release, 0)));
+    .json(CreateReleaseResponse.parse(releaseDto(release, 0, 0)));
 });
 
 router.get("/releases/:releaseId", async (req, res): Promise<void> => {
@@ -146,7 +153,7 @@ router.get("/releases/:releaseId", async (req, res): Promise<void> => {
     .orderBy(releaseTracksTable.position);
   res.json(
     GetReleaseResponse.parse({
-      release: releaseDto(release, assets.length),
+      release: releaseDto(release, assets.length, tracks.length),
       assets: assets.map(({ asset, songTitle, releaseTitle }) =>
         toCreativeAsset(asset, songTitle, releaseTitle),
       ),
@@ -281,9 +288,17 @@ router.patch("/releases/:releaseId", async (req, res): Promise<void> => {
     .select({ count: sql<number>`count(*)` })
     .from(creativeAssetsTable)
     .where(eq(creativeAssetsTable.releaseId, release.id));
+  const [trackCounts] = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(releaseTracksTable)
+    .where(eq(releaseTracksTable.releaseId, release.id));
   res.json(
     UpdateReleaseResponse.parse(
-      releaseDto(release, Number(counts?.count ?? 0)),
+      releaseDto(
+        release,
+        Number(counts?.count ?? 0),
+        Number(trackCounts?.count ?? 0),
+      ),
     ),
   );
 });
