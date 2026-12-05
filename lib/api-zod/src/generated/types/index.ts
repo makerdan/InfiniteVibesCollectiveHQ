@@ -7,6 +7,8 @@
  */
 
 export * from './adminStatus';
+export * from './coverArtIndexInput';
+export * from './coverArtIndexResult';
 export * from './creativeAsset';
 export * from './creativeAssetInput';
 export * from './creativeAssetStatus';

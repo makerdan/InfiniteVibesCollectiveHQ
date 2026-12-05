@@ -11,11 +11,14 @@ import {
   ImportDriveGroupResponse,
   IndexDriveFolderBody,
   IndexDriveFolderResponse,
+  IndexCoverArtFolderBody,
+  IndexCoverArtFolderResponse,
   ListDriveAssetsQueryParams,
   ListDriveAssetsResponse,
   ListDriveGroupsResponse,
 } from "@workspace/api-zod";
 import {
+  creativeAssetsTable,
   db,
   driveAssetsTable,
   driveIndexRunsTable,
@@ -23,7 +26,9 @@ import {
 } from "@workspace/db";
 import { toDriveAsset } from "./shared";
 import { buildDriveGroupingSuggestions } from "../lib/driveGrouping";
+import { prepareCoverArtCandidates } from "../lib/coverArtIndex";
 import {
+  COVER_ART_FOLDER_NAME,
   DRIVE_FOLDER_MIME,
   DriveRequestError,
   FINAL_MUSIC_FOLDER_NAME,
@@ -31,6 +36,7 @@ import {
   TRACKS_FOLDER_NAME,
   driveGet,
   driveQuery,
+  getApprovedCoverArtFolder,
   findApprovedFinalMusicFolders,
   type DriveFilesResponse,
   type GoogleDriveFile,
@@ -147,6 +153,71 @@ router.get("/drive/folders", async (req, res): Promise<void> => {
         error instanceof Error
           ? error.message
           : "Google Drive could not be reached.",
+    });
+  }
+});
+
+router.post("/drive/cover-art/index", async (req, res): Promise<void> => {
+  const parsed = IndexCoverArtFolderBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  try {
+    const folder = await getApprovedCoverArtFolder();
+    const { files, foldersVisited } = await walkFolder(folder.id, folder.name);
+    const prepared = prepareCoverArtCandidates(
+      files.map(({ file }) => file),
+    );
+    let indexedFiles = 0;
+    for (
+      let offset = 0;
+      offset < prepared.candidates.length;
+      offset += 200
+    ) {
+      const batch = prepared.candidates.slice(offset, offset + 200);
+      if (batch.length === 0) continue;
+      const inserted = await db
+        .insert(creativeAssetsTable)
+        .values(batch)
+        .onConflictDoNothing({ target: creativeAssetsTable.driveFileId })
+        .returning({ id: creativeAssetsTable.id });
+      indexedFiles += inserted.length;
+    }
+
+    await db.insert(driveIndexRunsTable).values({
+      folderId: folder.id,
+      folderName: COVER_ART_FOLDER_NAME,
+      indexedFiles: prepared.candidates.length,
+      foldersVisited,
+      totalBytes: prepared.totalBytes,
+    });
+    const result = IndexCoverArtFolderResponse.parse({
+      indexedFiles,
+      alreadyPresent: prepared.candidates.length - indexedFiles,
+      skippedNonImageFiles: prepared.skippedNonImageFiles,
+      foldersVisited,
+      totalBytes: prepared.totalBytes,
+    });
+    req.log.info(
+      {
+        folderId: folder.id,
+        indexedFiles: result.indexedFiles,
+        alreadyPresent: result.alreadyPresent,
+        skippedNonImageFiles: result.skippedNonImageFiles,
+      },
+      "Cover-art folder indexed",
+    );
+    res.json(result);
+  } catch (error) {
+    const status = error instanceof DriveRequestError ? error.status : 502;
+    req.log.error({ err: error }, "Cover-art folder indexing failed");
+    res.status(status).json({
+      error:
+        error instanceof Error
+          ? error.message
+          : "Google Drive cover-art indexing failed.",
     });
   }
 });

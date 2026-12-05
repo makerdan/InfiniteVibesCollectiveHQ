@@ -26,6 +26,8 @@ import type {
 
 import type {
   AdminStatus,
+  CoverArtIndexInput,
+  CoverArtIndexResult,
   CreativeAsset,
   CreativeAssetInput,
   CreativeAssetUpdate,
@@ -2002,6 +2004,94 @@ export const useIndexDriveFolder = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getIndexDriveFolderMutationOptions(options), queryClient);
+    }
+
+export const getIndexCoverArtFolderUrl = () => {
+
+
+
+
+  return `/api/drive/cover-art/index`
+}
+
+/**
+ * @summary Index image metadata from the approved cover-art folder
+ */
+export const indexCoverArtFolder = async (coverArtIndexInput: CoverArtIndexInput, options?: Parameters<typeof customFetch>[1]): Promise<CoverArtIndexResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CoverArtIndexResult>(getIndexCoverArtFolderUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(coverArtIndexInput)
+  }
+);}
+
+
+
+
+
+export const getIndexCoverArtFolderMutationKey = () => ['indexCoverArtFolder'] as const;
+
+export const getIndexCoverArtFolderMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof indexCoverArtFolder>>, TError,IndexCoverArtFolderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof indexCoverArtFolder>>, TError,IndexCoverArtFolderMutationVariables, TContext> => {
+
+const mutationKey = getIndexCoverArtFolderMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof indexCoverArtFolder>>, IndexCoverArtFolderMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  indexCoverArtFolder(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type IndexCoverArtFolderMutationResult = NonNullable<Awaited<ReturnType<typeof indexCoverArtFolder>>>
+    export type IndexCoverArtFolderMutationBody = BodyType<CoverArtIndexInput>
+    export type IndexCoverArtFolderMutationError = ErrorType<unknown>
+    export type IndexCoverArtFolderMutationVariables = {data: BodyType<CoverArtIndexInput>}
+
+    /**
+ * @summary Index image metadata from the approved cover-art folder
+ */
+export const useIndexCoverArtFolder = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof indexCoverArtFolder>>, TError,IndexCoverArtFolderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof indexCoverArtFolder>>,
+        TError,
+        IndexCoverArtFolderMutationVariables,
+        TContext
+      > => {
+      return useMutation(getIndexCoverArtFolderMutationOptions(options), queryClient);
     }
 
 export const getListDriveAssetsUrl = (params?: ListDriveAssetsParams,) => {

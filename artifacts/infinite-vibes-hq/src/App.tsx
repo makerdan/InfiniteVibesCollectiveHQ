@@ -18,6 +18,7 @@ import {
   useImportDriveGroup, useIndexDriveFolder, useListDriveAssets, useListDriveGroups,
   useListSongs, useUpdateSong, useCreateSongLyric, useUpdateSongLyric, useListSongLyrics, useCreateRelease, useGetRelease, useListReleases, useUpdateRelease, useUpdateReleaseTracklist,
   useCreateCreativeAsset, useUpdateCreativeAsset, useListCreativeAssets,
+  useIndexCoverArtFolder,
 } from '@workspace/api-client-react';
 import type { CreativeAsset, CreativeAssetStatus, CreativeAssetType, DriveAsset, DriveFolder, DriveGroup, LyricVersion, Release, ReleaseStatus, ReleaseTrack, ReleaseType, Song, SongStatus } from '@workspace/api-client-react';
 import NotFound from '@/pages/not-found';
@@ -416,7 +417,7 @@ function LyricsSection({ songId }: { songId: number }) {
 
 const RELEASE_TYPES: ReleaseType[] = ['single', 'ep', 'album', 'deluxe', 'compilation'];
 const RELEASE_STATUSES: ReleaseStatus[] = ['draft', 'preparing', 'ready', 'released'];
-const CREATIVE_TYPES: CreativeAssetType[] = ['song_artwork', 'album_artwork', 'press_photo', 'music_video', 'lyric_video', 'visualizer', 'live_video', 'promo_video', 'other'];
+const CREATIVE_TYPES: CreativeAssetType[] = ['song_artwork', 'album_artwork', 'cover_art_candidate', 'press_photo', 'music_video', 'lyric_video', 'visualizer', 'live_video', 'promo_video', 'other'];
 const CREATIVE_STATUSES: CreativeAssetStatus[] = ['working', 'approved', 'archived'];
 
 function ReleaseForm({ initial, onClose, onSaved }: { initial?: Release; onClose: () => void; onSaved: (release: Release) => void }) {
@@ -573,11 +574,23 @@ function CreativeAssetsPage() {
   const params = useMemo(() => ({ search: search.trim() || undefined, type: type ? type as CreativeAssetType : undefined, status: status ? status as CreativeAssetStatus : undefined, releaseId: linkedReleaseId, limit: 500 }), [search, type, status, linkedReleaseId]);
   const query = useListCreativeAssets(params);
   const update = useUpdateCreativeAsset();
+  const indexCoverArt = useIndexCoverArtFolder();
   const closeForm = () => { setFormOpen(false); setEditing(undefined); };
   const saved = () => { closeForm(); client.invalidateQueries({ queryKey: getListCreativeAssetsQueryKey() }); client.invalidateQueries({ queryKey: getListReleasesQueryKey() }); client.invalidateQueries({ queryKey: getGetDashboardQueryKey() }); };
   const changeStatus = (asset: CreativeAsset, next: CreativeAssetStatus) => update.mutate({ assetId: asset.id, data: { status: next } }, { onSuccess: () => { setStatusNotice('Asset status updated.'); client.invalidateQueries({ queryKey: getListCreativeAssetsQueryKey() }); client.invalidateQueries({ queryKey: getListReleasesQueryKey() }); client.invalidateQueries({ queryKey: getGetDashboardQueryKey() }); }, onError: () => setStatusNotice('Could not update the asset status. Please try again.') });
-  return <Shell title="Creative assets" kicker="Originals stay in their own place"><div className="creative-intro"><div><span className="intro-kicker"><Link2 size={13} /> DRIVE-LINKED CREATIVE RECORDS</span><h2>Every visual has<br /><em>a way back.</em></h2><p>Artwork, photographs and moving images, tied to their original Drive file and the song or release they belong to.</p></div><div className="creative-stamp"><FileImage size={26} /><span>LINKED<br />NOT COPIED</span></div></div>
-    <div className="catalog-toolbar creative-toolbar"><div className="catalog-search"><Search size={15} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search titles, notes, linked records…" aria-label="Search creative assets" />{search && <button onClick={() => setSearch('')} aria-label="Clear search"><X size={14} /></button>}</div><div className="catalog-controls"><div className="select-wrap filter-select"><select value={type} onChange={(e) => setType(e.target.value)} aria-label="Filter by creative asset type"><option value="">Every kind</option>{CREATIVE_TYPES.map((t) => <option key={t} value={t}>{statusLabel(t.replaceAll('_', ' '))}</option>)}</select><ChevronDown size={14} /></div><div className="select-wrap filter-select"><select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filter by asset status"><option value="">Every status</option>{CREATIVE_STATUSES.map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}</select><ChevronDown size={14} /></div><button className="btn btn-copper" onClick={() => setFormOpen(true)} data-testid="button-link-creative-asset"><Plus size={14} /> Link file</button></div></div>
+  const indexCoverArtFolder = () => {
+    setStatusNotice('');
+    indexCoverArt.mutate({ data: {} }, {
+      onSuccess: (result) => {
+        setStatusNotice(`Indexed ${result.indexedFiles} new cover images; ${result.alreadyPresent} already in the library. Skipped ${result.skippedNonImageFiles} non-image files. Music videos are added individually.`);
+        client.invalidateQueries({ queryKey: getListCreativeAssetsQueryKey() });
+        client.invalidateQueries({ queryKey: getGetDashboardQueryKey() });
+      },
+      onError: () => setStatusNotice('Could not index the approved cover-art folder. Drive files were not changed.'),
+    });
+  };
+  return <Shell title="Creative assets" kicker="Originals stay in their own place"><div className="creative-intro"><div><span className="intro-kicker"><Link2 size={13} /> DRIVE-LINKED CREATIVE RECORDS</span><h2>Every visual has<br /><em>a way back.</em></h2><p>Cover images can be indexed for review. Music videos and other files are linked one at a time; originals stay in Drive.</p></div><div className="creative-stamp"><FileImage size={26} /><span>LINKED<br />NOT COPIED</span></div></div>
+    <div className="catalog-toolbar creative-toolbar"><div className="catalog-search"><Search size={15} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search titles, notes, linked records…" aria-label="Search creative assets" />{search && <button onClick={() => setSearch('')} aria-label="Clear search"><X size={14} /></button>}</div><div className="catalog-controls"><div className="select-wrap filter-select"><select value={type} onChange={(e) => setType(e.target.value)} aria-label="Filter by creative asset type"><option value="">Every kind</option>{CREATIVE_TYPES.map((t) => <option key={t} value={t}>{statusLabel(t.replaceAll('_', ' '))}</option>)}</select><ChevronDown size={14} /></div><div className="select-wrap filter-select"><select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filter by asset status"><option value="">Every status</option>{CREATIVE_STATUSES.map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}</select><ChevronDown size={14} /></div><button className="btn btn-outline" onClick={indexCoverArtFolder} disabled={indexCoverArt.isPending} data-testid="button-index-cover-art">{indexCoverArt.isPending ? <LoaderCircle className="spin" size={14} /> : <FolderSearch size={14} />} Index cover art</button><button className="btn btn-copper" onClick={() => setFormOpen(true)} data-testid="button-link-creative-asset"><Plus size={14} /> Link file</button></div></div>
     {linkedReleaseId && <div className="inline-notice"><Link2 size={15} /> Filtered to creative assets attached to release {linkedReleaseId}. <button className="text-link" onClick={() => setLocation('/creative-assets')}>Clear filter</button></div>}
     {statusNotice && <div className={`inline-notice ${statusNotice.startsWith('Could not') ? 'notice-warn' : ''}`} role="status"><CheckCircle2 size={14} /> {statusNotice}<button className="icon-button" onClick={() => setStatusNotice('')} aria-label="Dismiss status message"><X size={13} /></button></div>}
     <div className="catalog-meta"><span>{query.isLoading ? 'READING CREATIVE RECORDS…' : `${query.data?.length ?? 0} ASSET RECORDS`}</span><span>ORIGINAL FILES REMAIN IN DRIVE</span></div>

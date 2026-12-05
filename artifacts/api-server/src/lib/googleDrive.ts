@@ -4,6 +4,8 @@ export const DRIVE_FOLDER_MIME = "application/vnd.google-apps.folder";
 export const ROOT_FOLDER_NAME = "Infinite Vibes Collective";
 export const TRACKS_FOLDER_NAME = "Tracks (All)";
 export const FINAL_MUSIC_FOLDER_NAME = "Tracks (All) - WAV Files";
+export const COVER_ART_FOLDER_ID = "1joK-T0vh3JVx76KLkCTuGp8qF-tO9i79";
+export const COVER_ART_FOLDER_NAME = "Tracks Cover Art";
 
 export type GoogleDriveFile = {
   id: string;
@@ -157,6 +159,48 @@ export async function getArchiveFile(fileId: string): Promise<GoogleDriveFile> {
   }
   throw new DriveRequestError(
     `This file is not inside the "${ROOT_FOLDER_NAME}" archive.`,
+    403,
+  );
+}
+
+export async function getApprovedCoverArtFolder(): Promise<GoogleDriveFile> {
+  const [folder, archiveFolders] = await Promise.all([
+    fetchDriveFile(COVER_ART_FOLDER_ID),
+    findApprovedArchiveFolders(),
+  ]);
+  if (
+    folder.mimeType !== DRIVE_FOLDER_MIME ||
+    folder.name !== COVER_ART_FOLDER_NAME
+  ) {
+    throw new DriveRequestError(
+      "The approved cover-art folder is unavailable or has changed.",
+      404,
+    );
+  }
+  if (archiveFolders.length === 0) {
+    throw new DriveRequestError(
+      `The "${ROOT_FOLDER_NAME}" folder was not found at the Drive root.`,
+      404,
+    );
+  }
+
+  const archiveIds = new Set(archiveFolders.map((archive) => archive.id));
+  let parentIds = folder.parents ?? [];
+  const visited = new Set<string>();
+  for (let depth = 0; depth < 50 && parentIds.length > 0; depth += 1) {
+    if (parentIds.some((parentId) => archiveIds.has(parentId))) return folder;
+    const nextParentIds = parentIds.filter(
+      (parentId) => !visited.has(parentId),
+    );
+    if (nextParentIds.length === 0) break;
+    nextParentIds.forEach((parentId) => visited.add(parentId));
+    const parents = await Promise.all(
+      nextParentIds.map((parentId) => fetchDriveFile(parentId)),
+    );
+    parentIds = parents.flatMap((parent) => parent.parents ?? []);
+  }
+  throw new DriveRequestError(
+    `The "${COVER_ART_FOLDER_NAME}" folder is no longer inside the "${ROOT_FOLDER_NAME}" archive.`,
     403,
   );
 }

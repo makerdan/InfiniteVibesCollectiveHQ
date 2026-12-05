@@ -337,7 +337,7 @@ export const listCreativeAssetsQueryLimitMax = 500;
 
 export const ListCreativeAssetsQueryParams = zod.object({
   "search": zod.coerce.string().optional(),
-  "type": zod.enum(['song_artwork', 'album_artwork', 'press_photo', 'music_video', 'lyric_video', 'visualizer', 'live_video', 'promo_video', 'other']).optional(),
+  "type": zod.enum(['song_artwork', 'album_artwork', 'cover_art_candidate', 'press_photo', 'music_video', 'lyric_video', 'visualizer', 'live_video', 'promo_video', 'other']).optional(),
   "status": zod.enum(['working', 'approved', 'archived']).optional(),
   "songId": zod.coerce.number().int().optional(),
   "releaseId": zod.coerce.number().int().optional(),
@@ -347,7 +347,7 @@ export const ListCreativeAssetsQueryParams = zod.object({
 export const ListCreativeAssetsResponseItem = zod.object({
   "id": zod.int(),
   "title": zod.string(),
-  "type": zod.enum(['song_artwork', 'album_artwork', 'press_photo', 'music_video', 'lyric_video', 'visualizer', 'live_video', 'promo_video', 'other']),
+  "type": zod.enum(['song_artwork', 'album_artwork', 'cover_art_candidate', 'press_photo', 'music_video', 'lyric_video', 'visualizer', 'live_video', 'promo_video', 'other']),
   "status": zod.enum(['working', 'approved', 'archived']),
   "driveUrl": zod.url(),
   "driveFileId": zod.string(),
@@ -377,7 +377,7 @@ export const createCreativeAssetBodyNotesMax = 10000;
 
 export const CreateCreativeAssetBody = zod.object({
   "title": zod.string().min(1).max(createCreativeAssetBodyTitleMax),
-  "type": zod.enum(['song_artwork', 'album_artwork', 'press_photo', 'music_video', 'lyric_video', 'visualizer', 'live_video', 'promo_video', 'other']),
+  "type": zod.enum(['song_artwork', 'album_artwork', 'cover_art_candidate', 'press_photo', 'music_video', 'lyric_video', 'visualizer', 'live_video', 'promo_video', 'other']),
   "driveUrl": zod.url().max(createCreativeAssetBodyDriveUrlMax),
   "songId": zod.int().nullish(),
   "releaseId": zod.int().nullish(),
@@ -387,7 +387,7 @@ export const CreateCreativeAssetBody = zod.object({
 export const CreateCreativeAssetResponse = zod.object({
   "id": zod.int(),
   "title": zod.string(),
-  "type": zod.enum(['song_artwork', 'album_artwork', 'press_photo', 'music_video', 'lyric_video', 'visualizer', 'live_video', 'promo_video', 'other']),
+  "type": zod.enum(['song_artwork', 'album_artwork', 'cover_art_candidate', 'press_photo', 'music_video', 'lyric_video', 'visualizer', 'live_video', 'promo_video', 'other']),
   "status": zod.enum(['working', 'approved', 'archived']),
   "driveUrl": zod.url(),
   "driveFileId": zod.string(),
@@ -418,7 +418,7 @@ export const updateCreativeAssetBodyNotesMax = 10000;
 
 export const UpdateCreativeAssetBody = zod.object({
   "title": zod.string().min(1).max(updateCreativeAssetBodyTitleMax).optional(),
-  "type": zod.enum(['song_artwork', 'album_artwork', 'press_photo', 'music_video', 'lyric_video', 'visualizer', 'live_video', 'promo_video', 'other']).optional(),
+  "type": zod.enum(['song_artwork', 'album_artwork', 'cover_art_candidate', 'press_photo', 'music_video', 'lyric_video', 'visualizer', 'live_video', 'promo_video', 'other']).optional(),
   "status": zod.enum(['working', 'approved', 'archived']).optional(),
   "songId": zod.int().nullish(),
   "releaseId": zod.int().nullish(),
@@ -428,7 +428,7 @@ export const UpdateCreativeAssetBody = zod.object({
 export const UpdateCreativeAssetResponse = zod.object({
   "id": zod.int(),
   "title": zod.string(),
-  "type": zod.enum(['song_artwork', 'album_artwork', 'press_photo', 'music_video', 'lyric_video', 'visualizer', 'live_video', 'promo_video', 'other']),
+  "type": zod.enum(['song_artwork', 'album_artwork', 'cover_art_candidate', 'press_photo', 'music_video', 'lyric_video', 'visualizer', 'live_video', 'promo_video', 'other']),
   "status": zod.enum(['working', 'approved', 'archived']),
   "driveUrl": zod.url(),
   "driveFileId": zod.string(),
@@ -516,7 +516,7 @@ export const GetReleaseResponse = zod.object({
   "assets": zod.array(zod.object({
   "id": zod.int(),
   "title": zod.string(),
-  "type": zod.enum(['song_artwork', 'album_artwork', 'press_photo', 'music_video', 'lyric_video', 'visualizer', 'live_video', 'promo_video', 'other']),
+  "type": zod.enum(['song_artwork', 'album_artwork', 'cover_art_candidate', 'press_photo', 'music_video', 'lyric_video', 'visualizer', 'live_video', 'promo_video', 'other']),
   "status": zod.enum(['working', 'approved', 'archived']),
   "driveUrl": zod.url(),
   "driveFileId": zod.string(),
@@ -637,6 +637,33 @@ export const IndexDriveFolderResponse = zod.object({
   "imageFiles": zod.int(),
   "documentFiles": zod.int(),
   "totalBytes": zod.int()
+})
+
+
+/**
+ * @summary Index image metadata from the approved cover-art folder
+ */
+export const IndexCoverArtFolderBody = zod.object({
+
+})
+
+export const indexCoverArtFolderResponseIndexedFilesMin = 0;
+
+export const indexCoverArtFolderResponseAlreadyPresentMin = 0;
+
+export const indexCoverArtFolderResponseSkippedNonImageFilesMin = 0;
+
+
+export const indexCoverArtFolderResponseTotalBytesMin = 0;
+
+
+
+export const IndexCoverArtFolderResponse = zod.object({
+  "indexedFiles": zod.int().min(indexCoverArtFolderResponseIndexedFilesMin),
+  "alreadyPresent": zod.int().min(indexCoverArtFolderResponseAlreadyPresentMin),
+  "skippedNonImageFiles": zod.int().min(indexCoverArtFolderResponseSkippedNonImageFilesMin),
+  "foldersVisited": zod.int().min(1),
+  "totalBytes": zod.int().min(indexCoverArtFolderResponseTotalBytesMin)
 })
 
 

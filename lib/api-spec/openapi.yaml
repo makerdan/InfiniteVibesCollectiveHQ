@@ -424,6 +424,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DriveIndexResult"
+  /drive/cover-art/index:
+    post:
+      operationId: indexCoverArtFolder
+      tags: [drive]
+      summary: Index image metadata from the approved cover-art folder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CoverArtIndexInput"
+      responses:
+        "200":
+          description: Cover-art indexing counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CoverArtIndexResult"
   /drive/assets:
     get:
       operationId: listDriveAssets
@@ -644,7 +662,7 @@ components:
     CreativeAssetType:
       type: string
       enum:
-        [song_artwork, album_artwork, press_photo, music_video, lyric_video, visualizer, live_video, promo_video, other]
+        [song_artwork, album_artwork, cover_art_candidate, press_photo, music_video, lyric_video, visualizer, live_video, promo_video, other]
     CreativeAssetStatus:
       type: string
       enum: [working, approved, archived]
@@ -678,6 +696,19 @@ components:
         songId: { type: ["integer", "null"] }
         releaseId: { type: ["integer", "null"] }
         notes: { type: ["string", "null"], maxLength: 10000 }
+    CoverArtIndexInput:
+      type: object
+      additionalProperties: false
+      properties: {}
+    CoverArtIndexResult:
+      type: object
+      required: [indexedFiles, alreadyPresent, skippedNonImageFiles, foldersVisited, totalBytes]
+      properties:
+        indexedFiles: { type: integer, minimum: 0 }
+        alreadyPresent: { type: integer, minimum: 0 }
+        skippedNonImageFiles: { type: integer, minimum: 0 }
+        foldersVisited: { type: integer, minimum: 1 }
+        totalBytes: { type: integer, minimum: 0 }
     CreativeAssetUpdate:
       type: object
       properties:

@@ -32,15 +32,16 @@ A private music headquarters for organizing one artist's songs and connecting th
 
 - The server grants catalog access only to the verified Clerk account matching `HQ_ADMIN_EMAIL`; the address is environment configuration, never source code.
 - Google Drive remains the source of originals. The app reads metadata and links catalog records; it never moves, renames, deletes, or copies Drive files.
-- Stage 1's Drive index can read only `Infinite Vibes Collective / Tracks (All) / Tracks (All) - WAV Files`. The read-only scan indexed 168 WAVs; conservative filename matching now presents 143 review groups, 19 of which contain multiple files. None are linked to songs yet.
-- Stage 2 creative asset links are added one file at a time. The server verifies file metadata and that the file is inside the Infinite Vibes Collective Drive folder; it never downloads or changes the original.
+- Drive indexing is limited to two exact sources: `Infinite Vibes Collective / Tracks (All) / Tracks (All) - WAV Files` for audio, and `Infinite Vibes Collective / Website Images / Tracks Cover Art` for images only.
+- The WAV scan indexed 168 files and produced 143 review groups, 19 of which contain multiple files. None are linked to songs yet.
+- The cover-art scan indexed 199 images as unlinked review candidates and skipped one MP4. Music videos must be linked individually; the server verifies each file is inside the Infinite Vibes Collective Drive folder and never downloads or changes originals.
 - Keep release and distributor data neutral until the artist chooses a distributor; royalty reporting is the last planned stage.
 - The dated distributor comparison and its current unknowns are in `docs/distributor-comparison.md`; no distributor is selected or connected.
 - Clerk MFA is configured in Replit's Clerk dashboard, not in application code; enable it before relying on the app for unreleased music.
 
 ## Product
 
-Stage 1 provides a private dashboard, editable song catalog, song detail records, and a read-only Google Drive index restricted to the final-music WAV folder. Its scan indexed 168 WAVs and generated 143 conservative review groups; no songs were imported automatically. Stage 2 adds structured song metadata, versioned lyrics, distributor-neutral release records, and a creative-asset library that stores Drive links and file metadata for artwork and video.
+Stage 1 provides a private dashboard, editable song catalog, song detail records, and a read-only Google Drive index for the approved WAV folder. Its scan indexed 168 WAVs and generated 143 conservative review groups; no songs were imported automatically. Stage 2 adds structured song metadata, versioned lyrics, distributor-neutral release records, and a creative-asset library. The approved cover-art folder contains 199 unlinked image candidates; music videos remain individual links.
 
 ## User preferences
 

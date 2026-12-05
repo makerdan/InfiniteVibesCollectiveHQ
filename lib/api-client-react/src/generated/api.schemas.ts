@@ -210,6 +210,7 @@ export type CreativeAssetType = typeof CreativeAssetType[keyof typeof CreativeAs
 export const CreativeAssetType = {
   song_artwork: 'song_artwork',
   album_artwork: 'album_artwork',
+  cover_art_candidate: 'cover_art_candidate',
   press_photo: 'press_photo',
   music_video: 'music_video',
   lyric_video: 'lyric_video',
@@ -270,6 +271,21 @@ export interface CreativeAssetInput {
      * @nullable
      */
   notes?: string | null;
+}
+
+export interface CoverArtIndexInput { [key: string]: unknown }
+
+export interface CoverArtIndexResult {
+  /** @minimum 0 */
+  indexedFiles: number;
+  /** @minimum 0 */
+  alreadyPresent: number;
+  /** @minimum 0 */
+  skippedNonImageFiles: number;
+  /** @minimum 1 */
+  foldersVisited: number;
+  /** @minimum 0 */
+  totalBytes: number;
 }
 
 export interface CreativeAssetUpdate {

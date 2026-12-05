@@ -12,6 +12,7 @@ export type CreativeAssetType = typeof CreativeAssetType[keyof typeof CreativeAs
 export const CreativeAssetType = {
   song_artwork: 'song_artwork',
   album_artwork: 'album_artwork',
+  cover_art_candidate: 'cover_art_candidate',
   press_photo: 'press_photo',
   music_video: 'music_video',
   lyric_video: 'lyric_video',

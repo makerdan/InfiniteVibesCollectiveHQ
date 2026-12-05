@@ -7,6 +7,7 @@ import { songsTable } from "./songs";
 export const creativeAssetTypeEnum = pgEnum("creative_asset_type", [
   "song_artwork",
   "album_artwork",
+  "cover_art_candidate",
   "press_photo",
   "music_video",
   "lyric_video",

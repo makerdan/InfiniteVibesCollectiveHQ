@@ -23,7 +23,12 @@ import { toCreativeAsset } from "./shared";
 
 const router: IRouter = Router();
 const GOOGLE_DRIVE_HOSTS = new Set(["drive.google.com", "docs.google.com"]);
-const IMAGE_TYPES = new Set(["song_artwork", "album_artwork", "press_photo"]);
+const IMAGE_TYPES = new Set([
+  "song_artwork",
+  "album_artwork",
+  "cover_art_candidate",
+  "press_photo",
+]);
 const VIDEO_TYPES = new Set([
   "music_video",
   "lyric_video",
