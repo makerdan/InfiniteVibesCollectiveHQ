@@ -32,7 +32,7 @@ A private music headquarters for organizing one artist's songs and connecting th
 
 - The server grants catalog access only to the verified Clerk account matching `HQ_ADMIN_EMAIL`; the address is environment configuration, never source code.
 - Google Drive remains the source of originals. The app reads metadata and links catalog records; it never moves, renames, deletes, or copies Drive files.
-- Stage 1's Drive index can read only `Infinite Vibes Collective / Tracks (All) / Tracks (All) - WAV Files`. The first read-only scan is complete: 168 WAV files are indexed, but no song records have been imported or linked yet.
+- Stage 1's Drive index can read only `Infinite Vibes Collective / Tracks (All) / Tracks (All) - WAV Files`. The read-only scan indexed 168 WAVs; conservative filename matching now presents 143 review groups, 19 of which contain multiple files. None are linked to songs yet.
 - Stage 2 creative asset links are added one file at a time. The server verifies file metadata and that the file is inside the Infinite Vibes Collective Drive folder; it never downloads or changes the original.
 - Keep release and distributor data neutral until the artist chooses a distributor; royalty reporting is the last planned stage.
 - The dated distributor comparison and its current unknowns are in `docs/distributor-comparison.md`; no distributor is selected or connected.
@@ -40,7 +40,7 @@ A private music headquarters for organizing one artist's songs and connecting th
 
 ## Product
 
-Stage 1 provides a private dashboard, editable song catalog, song detail records, and a read-only Google Drive index restricted to the final-music WAV folder. Its first scan indexed 168 WAVs; suggested song groups are awaiting review. Stage 2 adds structured song metadata, versioned lyrics, distributor-neutral release records, and a creative-asset library that stores Drive links and file metadata for artwork and video.
+Stage 1 provides a private dashboard, editable song catalog, song detail records, and a read-only Google Drive index restricted to the final-music WAV folder. Its scan indexed 168 WAVs and generated 143 conservative review groups; no songs were imported automatically. Stage 2 adds structured song metadata, versioned lyrics, distributor-neutral release records, and a creative-asset library that stores Drive links and file metadata for artwork and video.
 
 ## User preferences
 

@@ -22,6 +22,7 @@ import {
   songsTable,
 } from "@workspace/db";
 import { toDriveAsset } from "./shared";
+import { buildDriveGroupingSuggestions } from "../lib/driveGrouping";
 import {
   DRIVE_FOLDER_MIME,
   DriveRequestError,
@@ -48,34 +49,6 @@ function classifyKind(mimeType: string): string {
   }
   if (mimeType.startsWith("application/pdf")) return "document";
   return "other";
-}
-
-function suggestTitle(fileName: string): string {
-  let title = fileName.replace(/\.[^.]+$/, "");
-  title = title
-    .replace(/^(?:\[[^\]]+\]\s*)+/g, "")
-    .replace(/\s*[-_]\s*[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\s*$/i, "")
-    .replace(/\s*[-_]\s*[0-9a-f]{24,}\s*$/i, "")
-    .replace(/\s*[-–—]\s*(?:high|medium|low|ultra\s*hd)\s+quality.*$/i, "")
-    .replace(/\s*[-–—]\s*to\s*edit\b.*$/i, "")
-    .replace(/\s*\((?:mixea|fenix)\s+mastered\)\s*$/i, "")
-    .replace(/\s*\((?:final\s+edit|remastered|remaster|mastered)\)\s*$/i, "")
-    .replace(/[_\s]+/g, " ")
-    .replace(/\s*[-–—]\s*$/, "")
-    .trim();
-  return title || fileName.replace(/\.[^.]+$/, "").trim() || "Untitled recording";
-}
-
-function groupKey(title: string): string {
-  return (
-    title
-      .normalize("NFKD")
-      .toLowerCase()
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "")
-      .slice(0, 180) || "untitled-recording"
-  );
 }
 
 async function listChildren(parentId: string): Promise<GoogleDriveFile[]> {
@@ -202,9 +175,18 @@ router.post("/drive/index", async (req, res): Promise<void> => {
       return;
     }
     const { files, foldersVisited } = await walkFolder(folder.id, folder.name);
+    const suggestions = buildDriveGroupingSuggestions(
+      files.map(({ file }) => ({ id: file.id, name: file.name })),
+    );
     const indexedAt = new Date();
     const rows = files.map(({ file, folderPath }) => {
-      const suggestedTitle = suggestTitle(file.name);
+      const suggestion = suggestions.get(file.id);
+      if (!suggestion) {
+        throw new DriveRequestError(
+          `Could not build a song suggestion for "${file.name}".`,
+          500,
+        );
+      }
       return {
         driveFileId: file.id,
         rootFolderId: folder.id,
@@ -218,8 +200,8 @@ router.post("/drive/index", async (req, res): Promise<void> => {
           file.webViewLink ||
           `https://drive.google.com/open?id=${encodeURIComponent(file.id)}`,
         modifiedTime: file.modifiedTime ? new Date(file.modifiedTime) : null,
-        suggestedTitle,
-        groupKey: groupKey(suggestedTitle),
+        suggestedTitle: suggestion.suggestedTitle,
+        groupKey: suggestion.groupKey,
         indexedAt,
       };
     });
