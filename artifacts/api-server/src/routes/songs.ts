@@ -15,6 +15,7 @@ import {
 import {
   db,
   driveAssetsTable,
+  releasesTable,
   songsTable,
 } from "@workspace/db";
 import { toDriveAsset } from "./shared";
@@ -58,6 +59,15 @@ router.get("/hq/dashboard", async (_req, res): Promise<void> => {
       totalDriveBytes: sql<number>`coalesce(sum(${driveAssetsTable.sizeBytes}), 0)`,
     })
     .from(driveAssetsTable);
+  const [releaseCounts] = await db
+    .select({
+      totalReleases: sql<number>`count(*)`,
+      draftReleases: sql<number>`count(*) filter (where ${releasesTable.status} = 'draft')`,
+      preparingReleases: sql<number>`count(*) filter (where ${releasesTable.status} = 'preparing')`,
+      readyReleases: sql<number>`count(*) filter (where ${releasesTable.status} = 'ready')`,
+      releasedReleases: sql<number>`count(*) filter (where ${releasesTable.status} = 'released')`,
+    })
+    .from(releasesTable);
   const recentRows = await db
     .select({ asset: driveAssetsTable, songTitle: songsTable.title })
     .from(driveAssetsTable)
@@ -72,6 +82,11 @@ router.get("/hq/dashboard", async (_req, res): Promise<void> => {
       totalSongs: Number(songCounts?.totalSongs ?? 0),
       inProgressSongs: Number(songCounts?.inProgressSongs ?? 0),
       releasedSongs: Number(songCounts?.releasedSongs ?? 0),
+      totalReleases: Number(releaseCounts?.totalReleases ?? 0),
+      draftReleases: Number(releaseCounts?.draftReleases ?? 0),
+      preparingReleases: Number(releaseCounts?.preparingReleases ?? 0),
+      readyReleases: Number(releaseCounts?.readyReleases ?? 0),
+      releasedReleases: Number(releaseCounts?.releasedReleases ?? 0),
       indexedFiles: Number(assetCounts?.indexedFiles ?? 0),
       unassignedFiles: Number(assetCounts?.unassignedFiles ?? 0),
       totalDriveBytes: Number(assetCounts?.totalDriveBytes ?? 0),

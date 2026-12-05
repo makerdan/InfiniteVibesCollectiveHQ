@@ -257,6 +257,7 @@ function DashboardPage() {
       </section>
       <section className="metrics-grid enter-delay">
         <Metric label="SONGS IN CATALOG" value={data.totalSongs} detail={`${data.releasedSongs} released · ${data.inProgressSongs} in progress`} icon={Disc3} />
+        <Metric label="RELEASES IN PIPELINE" value={data.totalReleases} detail={`${data.draftReleases} draft · ${data.preparingReleases} preparing · ${data.readyReleases} ready · ${data.releasedReleases} released`} icon={AudioLines} tone="metric-sage" />
         <Metric label="INDEXED DRIVE FILES" value={data.indexedFiles} detail={`${bytes} held in the archive`} icon={Folder} tone="metric-sage" />
         <Metric label="NEED A SONG" value={data.unassignedFiles} detail="Unlinked files to review" icon={Link2} tone="metric-copper" />
       </section>

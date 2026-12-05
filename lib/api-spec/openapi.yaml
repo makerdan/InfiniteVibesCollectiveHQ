@@ -815,11 +815,16 @@ components:
           items: { $ref: "#/components/schemas/ReleaseTrack" }
     Dashboard:
       type: object
-      required: [totalSongs, inProgressSongs, releasedSongs, indexedFiles, unassignedFiles, totalDriveBytes, recentAssets]
+      required: [totalSongs, inProgressSongs, releasedSongs, totalReleases, draftReleases, preparingReleases, readyReleases, releasedReleases, indexedFiles, unassignedFiles, totalDriveBytes, recentAssets]
       properties:
         totalSongs: { type: integer }
         inProgressSongs: { type: integer }
         releasedSongs: { type: integer }
+        totalReleases: { type: integer }
+        draftReleases: { type: integer }
+        preparingReleases: { type: integer }
+        readyReleases: { type: integer }
+        releasedReleases: { type: integer }
         indexedFiles: { type: integer }
         unassignedFiles: { type: integer }
         totalDriveBytes: { type: integer }

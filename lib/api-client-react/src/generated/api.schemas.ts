@@ -408,6 +408,11 @@ export interface Dashboard {
   totalSongs: number;
   inProgressSongs: number;
   releasedSongs: number;
+  totalReleases: number;
+  draftReleases: number;
+  preparingReleases: number;
+  readyReleases: number;
+  releasedReleases: number;
   indexedFiles: number;
   unassignedFiles: number;
   totalDriveBytes: number;
