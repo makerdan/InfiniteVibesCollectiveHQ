@@ -8,7 +8,7 @@ import {
   ChevronDown, CircleHelp, Clock3, Disc3, FileAudio2, FileImage, FileText, FileVideo2,
   Folder, FolderSearch, HardDrive, LayoutDashboard, Link2, LoaderCircle,
   LogOut, Music2, Pencil, Plus, Search, Settings2, ShieldCheck,
-  X, CalendarDays, ExternalLink, Save, Globe2, Eye, EyeOff, Trash2,
+  X, CalendarDays, ExternalLink, Save, Globe2, Eye, EyeOff, Trash2, RefreshCw,
 } from 'lucide-react';
 import { Link, Redirect, Route, Switch, Router as WouterRouter, useLocation, useRoute } from 'wouter';
 import {
@@ -1352,6 +1352,7 @@ function CreativeAssetsPage() {
 
 function DrivePage() {
   const queryClient = useQueryClient();
+  const [refreshing, setRefreshing] = useState(false);
   const [folderSearch, setFolderSearch] = useState('Tracks (All) - WAV Files');
   const [selectedFolder, setSelectedFolder] = useState<DriveFolder | null>(null);
   const [searchStarted, setSearchStarted] = useState(false);
@@ -1368,6 +1369,25 @@ function DrivePage() {
   const groupsQuery = useListDriveGroups({ query: { enabled: true, queryKey: getListDriveGroupsQueryKey() } });
   const songsQuery = useListSongs({ limit: 200 });
   const assign = useAssignDriveAsset();
+  const refreshDrivePage = async () => {
+    setRefreshing(true);
+    setStatusMessage('');
+    try {
+      const results = await Promise.all([
+        assetsQuery.refetch(),
+        groupsQuery.refetch(),
+        songsQuery.refetch(),
+        ...(searchStarted && isAllowedFolderName ? [foldersQuery.refetch()] : []),
+      ]);
+      setStatusMessage(results.some((result) => result.isError)
+        ? 'Could not refresh all Drive index data. Please try again.'
+        : 'Drive index refreshed. To check for new files in Google Drive, use Index this folder.');
+    } catch {
+      setStatusMessage('Could not refresh the Drive index. Please try again.');
+    } finally {
+      setRefreshing(false);
+    }
+  };
   const searchFolders = (event: FormEvent) => { event.preventDefault(); setSelectedFolder(null); setStatusMessage(''); setSearchStarted(true); setFolderSearchKey(folderSearch.trim()); };
   const startIndex = () => {
     if (!selectedFolder) return;
@@ -1405,6 +1425,7 @@ function DrivePage() {
     });
   };
   return <Shell title="Drive index" kicker="Read-only by design">
+    <div className="overview-actions"><button type="button" className="btn btn-outline" onClick={() => void refreshDrivePage()} disabled={refreshing || indexer.isPending || importGroup.isPending || assign.isPending} aria-busy={refreshing} data-testid="button-refresh-drive">{refreshing ? <LoaderCircle size={15} className="spin" /> : <RefreshCw size={15} />}{refreshing ? 'Refreshing…' : 'Refresh'}</button></div>
     <div className="drive-intro"><div><span className="intro-kicker"><ShieldCheck size={13} /> DRIVE FILES ARE NEVER MODIFIED</span><h2>Find the right<br /><em>folder, not a shortcut.</em></h2><p>Index a named folder, review suggested song groups, then bring records into the catalog one at a time.</p></div><div className="drive-stamp"><FolderSearch size={24} /><span>SAFE<br />INDEXING</span></div></div>
     {statusMessage && <div className={`inline-notice ${statusMessage.startsWith('Could not') || statusMessage.startsWith('Indexing could') ? 'notice-warn' : ''}`} role="status" data-testid="status-drive-message"><CheckCircle2 size={16} /><span>{statusMessage}</span><button onClick={() => setStatusMessage('')} aria-label="Dismiss message"><X size={14} /></button></div>}
     <section className="drive-step-panel">
