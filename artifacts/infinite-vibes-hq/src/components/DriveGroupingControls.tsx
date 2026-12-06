@@ -6,7 +6,7 @@ import { FolderPlus, LoaderCircle } from 'lucide-react';
 import { useCombineDriveGroups, type DriveGroup, type DriveGroupSelection } from '@workspace/api-client-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from './ui/form';
-import { captureGroupSelection, groupSelectionIsCurrent } from '../lib/drive-group-selection';
+import { captureGroupSelection, captureSelectedFiles, groupSelectionIsCurrent } from '../lib/drive-group-selection';
 
 const schema = z.object({ title: z.string().trim().min(1, 'Name the combined group.').max(240) });
 
@@ -17,6 +17,7 @@ export function DriveGroupingControls({ groups, selected, setSelected, blocked, 
 }) {
   const [open, setOpen] = useState(false);
   const [snapshot, setSnapshot] = useState<DriveGroupSelection[]>([]);
+  const [selectedFiles, setSelectedFiles] = useState<ReturnType<typeof captureSelectedFiles>>([]);
   const [error, setError] = useState('');
   const mutation = useCombineDriveGroups();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -48,7 +49,7 @@ export function DriveGroupingControls({ groups, selected, setSelected, blocked, 
     <div className="drive-group-selection-tools" data-testid="drive-group-selection-tools">
       <span role="status" data-testid="text-selected-drive-groups">{[...selected].filter((key) => validKeys.has(key)).length} selected</span>
       <button ref={trigger} type="button" className="btn btn-copper" disabled={blocked || selection.length < 2}
-        onClick={() => { setSnapshot(selection); form.reset({ title: '' }); setError(''); setOpen(true); }}
+        onClick={() => { setSnapshot(selection); setSelectedFiles(captureSelectedFiles(groups, selected)); form.reset({ title: '' }); setError(''); setOpen(true); }}
         data-testid="button-group-selected"><FolderPlus size={15} /> Group selected</button>
       {selected.size > 0 && <button type="button" className="btn btn-quiet" disabled={blocked} onClick={() => setSelected(new Set())} data-testid="button-clear-group-selection">Clear selection</button>}
     </div>
@@ -57,6 +58,12 @@ export function DriveGroupingControls({ groups, selected, setSelected, blocked, 
         <DialogHeader><DialogTitle>Group selected suggestions</DialogTitle>
           <DialogDescription>This saves one review group. It does not import a song or change any Drive files.</DialogDescription></DialogHeader>
         <p>{snapshot.length} suggestions · {snapshot.reduce((count, group) => count + group.fileIds.length, 0)} files</p>
+        <section className="drive-grouping-file-preview" aria-labelledby="grouping-files-heading">
+          <h3 id="grouping-files-heading">Selected files</h3>
+          <div className="drive-grouping-file-scroll" role="region" aria-label="Selected filenames" tabIndex={0}>
+            <ul data-testid="list-combined-group-files">{selectedFiles.map((file) => <li key={file.id}>{file.name}</li>)}</ul>
+          </div>
+        </section>
         <Form {...form}><form onSubmit={submit}>
           <FormField control={form.control} name="title" render={({ field }) => <FormItem><FormLabel>Group name</FormLabel><FormControl><input {...field} className="text-input" maxLength={240} autoFocus disabled={mutation.isPending} data-testid="input-combined-group-title" /></FormControl><FormMessage /></FormItem>} />
           {(stale || error) && <p className="form-error" role="alert" data-testid="error-combine-drive-groups">{stale ? 'These suggestions changed. Close this form and select the current suggestions again.' : error}</p>}

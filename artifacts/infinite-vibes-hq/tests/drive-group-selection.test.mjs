@@ -1,6 +1,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { captureGroupSelection, groupSelectionIsCurrent } from '../src/lib/drive-group-selection.ts';
+import { captureGroupSelection, captureSelectedFiles, groupSelectionIsCurrent } from '../src/lib/drive-group-selection.ts';
+test('naming dialog captures every selected filename and excludes unselected groups', () => {
+  const source = [
+    { key: 'a', files: [{ id: 'a1', name: 'Song — Final.wav' }, { id: 'a2', name: 'Song — Alternate.wav' }] },
+    { key: 'b', files: [{ id: 'b1', name: 'Other Song.wav' }] },
+    { key: 'c', files: [{ id: 'c1', name: 'Not Selected.wav' }] },
+  ];
+  const captured = captureSelectedFiles(source, new Set(['a', 'b']));
+  assert.deepEqual(captured.map((file) => file.name), ['Song — Final.wav', 'Song — Alternate.wav', 'Other Song.wav']);
+  source[0].files[0].name = 'Renamed after opening.wav';
+  assert.equal(captured[0].name, 'Song — Final.wav');
+  assert.deepEqual(captureSelectedFiles(source, new Set()), []);
+});
 import { visibleDriveGroups } from '../src/lib/drive-pass-preference.ts';
 import { allReviewGroupsExpanded, toggleAllReviewGroups } from '../src/lib/drive-review-expansion.ts';
 

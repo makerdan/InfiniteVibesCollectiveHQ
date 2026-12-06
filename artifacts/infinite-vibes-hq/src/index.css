@@ -1444,6 +1444,13 @@ html { font-size: 200%; }
 .drive-group-selection-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
 .drive-group-selection-tools > span { color: var(--ink-soft); }
 .drive-grouping-dialog { background: var(--paper-light); color: var(--ink); border-color: var(--line); }
+.drive-grouping-dialog { max-height: 90dvh; overflow-y: auto; }
+.drive-grouping-file-preview { min-width: 0; }
+.drive-grouping-file-preview h3 { font-size: 14px; margin: 0 0 8px; }
+.drive-grouping-file-scroll { max-height: min(28dvh, 220px); overflow-y: auto; border: 1px solid var(--line); border-radius: 6px; }
+.drive-grouping-file-scroll ul { margin: 0; padding: 0; list-style: none; }
+.drive-grouping-file-scroll li { padding: 9px 12px; overflow-wrap: anywhere; font-size: 13px; border-bottom: 1px solid var(--line); }
+.drive-grouping-file-scroll li:last-child { border-bottom: 0; }
 .review-panel .group-card-main, .review-panel .group-actions { flex-wrap: wrap; }
 .review-panel .group-actions { gap: 6px; }
 .pass-undo-notice > span { min-width: 0; overflow-wrap: anywhere; }
