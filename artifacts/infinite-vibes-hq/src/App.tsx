@@ -465,8 +465,7 @@ function DashboardPage() {
   const bytes = data.totalDriveBytes >= 1_000_000_000 ? `${(data.totalDriveBytes / 1_000_000_000).toFixed(1)} GB` : data.totalDriveBytes >= 1_000_000 ? `${(data.totalDriveBytes / 1_000_000).toFixed(1)} MB` : `${(data.totalDriveBytes / 1000).toFixed(0)} KB`;
   return (
     <Shell title="Overview" kicker="The collection, at a glance">
-      <section className="dashboard-intro enter">
-        <div><span className="intro-kicker"><span className="live-dot" /> YOUR STUDIO, IN ORDER</span><h2>A good place to<br /><em>find the thread.</em></h2><p>Everything in the archive, held in one clear view.</p></div>
+      <section className="dashboard-intro dashboard-photo-hero enter">
         <div className="intro-art"><img src={`${basePath}/infinite-vibes-studio-hero.jpeg`} alt="Infinite Vibes Collective lettering in a recording studio" /></div>
       </section>
       <section className="metrics-grid enter-delay">

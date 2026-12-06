@@ -1407,8 +1407,27 @@ html { font-size: 200%; }
   object-fit: cover;
   object-position: center;
 }
+.app-shell .dashboard-intro.dashboard-photo-hero {
+  display: block;
+  min-height: 0;
+  padding: clamp(10px, 1.4vw, 18px);
+}
+.app-shell .dashboard-intro.dashboard-photo-hero::after {
+  display: none;
+}
+.app-shell .dashboard-intro.dashboard-photo-hero .intro-art {
+  display: block;
+  flex: none;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin: 0;
+}
 .app-shell .nav-active-dot { background: var(--violet); }
 @media (max-width: 760px) {
   .app-shell .dashboard-intro { flex-direction: column; align-items: stretch; gap: 18px; }
   .app-shell .dashboard-intro .intro-art { flex: none; width: 100%; max-width: 100%; }
+  .app-shell .dashboard-intro.dashboard-photo-hero { padding: 9px; }
+  .app-shell .dashboard-intro.dashboard-photo-hero .intro-art { aspect-ratio: 3 / 2; }
 }
