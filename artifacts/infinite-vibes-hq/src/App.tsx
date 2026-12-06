@@ -695,6 +695,26 @@ function releaseFiltersQuery(filters: { search: string; type: ReleaseType | ''; 
   return params.toString();
 }
 
+function readReleasePagination(query: string): { page: number; pageSize: number } {
+  const params = new URLSearchParams(query);
+  const rawPage = Number(params.get('page'));
+  const page = Number.isSafeInteger(rawPage) && rawPage > 0 ? rawPage : 1;
+  const rawPageSize = Number(params.get('pageSize'));
+  const pageSize = [12, 24, 48, 100].includes(rawPageSize) ? rawPageSize : 24;
+  return { page, pageSize };
+}
+
+function releaseCatalogQuery(
+  filters: { search: string; type: ReleaseType | ''; status: ReleaseStatus | ''; dateFrom: string; dateTo: string; sort: NonNullable<ListReleasesParams['sort']> },
+  page: number,
+  pageSize: number,
+) {
+  const params = new URLSearchParams(releaseFiltersQuery(filters));
+  if (page > 1) params.set('page', String(page));
+  if (pageSize !== 24) params.set('pageSize', String(pageSize));
+  return params.toString();
+}
+
 function calendarDateKey(date: Date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
@@ -747,10 +767,17 @@ function ReleasesPage() {
   const [dateFrom, setDateFrom] = useState(() => readReleaseFilters(window.location.search).dateFrom);
   const [dateTo, setDateTo] = useState(() => readReleaseFilters(window.location.search).dateTo);
   const [sort, setSort] = useState<NonNullable<ListReleasesParams['sort']>>(() => readReleaseFilters(window.location.search).sort);
-  const [page, setPage] = useState(1);
-  const [pageInput, setPageInput] = useState('1');
-  const [pageSize, setPageSize] = useState(24);
-  useEffect(() => { setPage(1); setPageInput('1'); }, [search, type, status, dateFrom, dateTo, sort, pageSize]);
+  const [page, setPage] = useState(() => readReleasePagination(window.location.search).page);
+  const [pageInput, setPageInput] = useState(() => String(readReleasePagination(window.location.search).page));
+  const [pageSize, setPageSize] = useState(() => readReleasePagination(window.location.search).pageSize);
+  const pageCriteria = JSON.stringify([search, type, status, dateFrom, dateTo, sort, pageSize]);
+  const previousPageCriteria = useRef(pageCriteria);
+  useEffect(() => {
+    if (previousPageCriteria.current === pageCriteria) return;
+    previousPageCriteria.current = pageCriteria;
+    setPage(1);
+    setPageInput('1');
+  }, [pageCriteria]);
   useEffect(() => { setPageInput(String(page)); }, [page]);
   const releaseQuery = useMemo<ListReleasesParams>(() => ({
     search: search.trim() || undefined,
@@ -839,7 +866,7 @@ function ReleasesPage() {
   }, [page, totalPages]);
   const [formOpen, setFormOpen] = useState(false);
   const clearFilters = () => { setSearch(''); setType(''); setStatus(''); setDateFrom(''); setDateTo(''); };
-  const filterQuery = releaseFiltersQuery({ search, type, status, dateFrom, dateTo, sort });
+  const filterQuery = releaseCatalogQuery({ search, type, status, dateFrom, dateTo, sort }, page, pageSize);
   useEffect(() => {
     const nextUrl = `${window.location.pathname}${filterQuery ? `?${filterQuery}` : ''}${window.location.hash}`;
     if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== nextUrl) {
@@ -933,7 +960,11 @@ function ReleasesPage() {
 function ReleaseDetailPage() {
   const [, params] = useRoute('/releases/:releaseId');
   const releaseId = Number(params?.releaseId);
-  const backQuery = releaseFiltersQuery(readReleaseFilters(window.location.search));
+  const backQuery = releaseCatalogQuery(
+    readReleaseFilters(window.location.search),
+    readReleasePagination(window.location.search).page,
+    readReleasePagination(window.location.search).pageSize,
+  );
   const backHref = `/releases${backQuery ? `?${backQuery}` : ''}`;
   const client = useQueryClient();
   const query = useGetRelease(releaseId, { query: { enabled: Number.isFinite(releaseId) && releaseId > 0, queryKey: getGetReleaseQueryKey(releaseId) } });
