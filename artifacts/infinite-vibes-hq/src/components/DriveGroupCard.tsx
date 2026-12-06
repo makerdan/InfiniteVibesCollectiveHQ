@@ -1,4 +1,4 @@
-import { ArrowRight, AudioLines, ChevronDown, FileAudio2, FileImage, FileText, FileVideo2, LoaderCircle, Pause, Play, Plus } from 'lucide-react';
+import { ArrowRight, AudioLines, ChevronDown, FileAudio2, FileImage, FileText, FileVideo2, LoaderCircle, Pause, Play, Plus, SkipForward } from 'lucide-react';
 import type { DriveAsset, DriveGroup } from '@workspace/api-client-react';
 
 type Props = {
@@ -6,8 +6,10 @@ type Props = {
   onPlay: (file: DriveAsset) => void; activeTrackId?: string;
   playing: boolean; loading: boolean;
   expanded: boolean; onToggle: () => void;
+  onPass: () => void;
+  actionsDisabled?: boolean; passing?: boolean;
 };
-export function DriveGroupCard({ group, pending, onImport, onPlay, activeTrackId, playing, loading, expanded, onToggle }: Props) {
+export function DriveGroupCard({ group, pending, onImport, onPlay, activeTrackId, playing, loading, expanded, onToggle, onPass, actionsDisabled = false, passing = false }: Props) {
   return <article className="group-card" data-testid={`card-drive-group-${group.key}`}>
     <div className="group-card-main">
       <span className="group-wave"><AudioLines size={19} /></span>
@@ -21,8 +23,9 @@ export function DriveGroupCard({ group, pending, onImport, onPlay, activeTrackId
         </div>
       </div>
       <div className="group-actions">
+        <button type="button" className="btn btn-quiet" onClick={onPass} disabled={pending || actionsDisabled} aria-busy={passing} aria-label={`Pass on ${group.title}`} data-testid={`button-pass-group-${group.key}`}>{passing ? <LoaderCircle size={14} className="spin" /> : <SkipForward size={14} />}{passing ? 'Passing…' : 'Pass'}</button>
         <button type="button" className="btn btn-quiet" onClick={onToggle} aria-expanded={expanded} data-testid={`button-review-group-${group.key}`}>{expanded ? 'Hide files' : group.fileCount === 1 ? 'Review File' : 'Review files'} <ChevronDown className={expanded ? 'rotate' : ''} size={14} /></button>
-        <button type="button" className="btn btn-copper" onClick={onImport} disabled={pending} data-testid={`button-import-group-${group.key}`}>{pending ? <LoaderCircle className="spin" size={14} /> : <Plus size={14} />} {group.fileCount === 1 ? 'Import File' : 'Import group'}</button>
+        <button type="button" className="btn btn-copper" onClick={onImport} disabled={pending || actionsDisabled} data-testid={`button-import-group-${group.key}`}>{pending ? <LoaderCircle className="spin" size={14} /> : <Plus size={14} />} {group.fileCount === 1 ? 'Import File' : 'Import group'}</button>
       </div>
     </div>
     {expanded && <div className="group-files">{group.files.map((file) => {

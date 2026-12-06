@@ -1439,6 +1439,10 @@ html { font-size: 200%; }
 .app-shell .nav-active-dot { background: var(--violet); }
 .overview-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
 .overview-section { margin-bottom: 24px; }
+.review-panel .group-card-main, .review-panel .group-actions { flex-wrap: wrap; }
+.review-panel .group-actions { gap: 6px; }
+.pass-undo-notice > span { min-width: 0; overflow-wrap: anywhere; }
+.pass-undo-notice .text-link { min-height: 44px; padding: 6px 12px; flex: none; }
 .review-file-actions { display: flex; align-items: center; gap: 8px; flex: none; }
 .review-file-actions a { min-width: 36px; min-height: 36px; border: 1px solid var(--line); border-radius: 5px; }
 .review-file-actions .review-file-play { min-height: 36px; padding: 0 10px; font-size: 13px; }

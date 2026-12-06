@@ -14,6 +14,8 @@ import { Link, Redirect, Route, Switch, Router as WouterRouter, useLocation, use
 import { refreshDrive } from './lib/refresh-drive';
 import { isDriveIntroDismissed, saveDriveIntroPreference } from './lib/drive-intro-preference';
 import { DriveGroupCard } from './components/DriveGroupCard';
+import { useDriveGroupPass } from './hooks/use-drive-group-pass';
+import { visibleDriveGroups } from './lib/drive-pass-preference';
 import { allReviewGroupsExpanded, toggleAllReviewGroups, toggleReviewGroup } from './lib/drive-review-expansion';
 import { DriveReviewAudio, useDriveReviewAudio } from './components/DriveReviewAudio';
 import {
@@ -1356,6 +1358,7 @@ function CreativeAssetsPage() {
 
 function DrivePage() {
   const queryClient = useQueryClient();
+  const groupPass = useDriveGroupPass();
   const { user } = useUser();
   const introDismissed = isDriveIntroDismissed(user?.unsafeMetadata);
   const [introSaving, setIntroSaving] = useState(false);
@@ -1363,7 +1366,7 @@ function DrivePage() {
   const refreshButtonRef = useRef<HTMLButtonElement>(null);
   const showIntroButtonRef = useRef<HTMLButtonElement>(null);
   const toggleIntro = async (dismissed: boolean) => {
-    if (!user || introSaving) return;
+    if (!user || introSaving || groupPass.saving) return;
     setIntroSaving(true);
     setIntroError('');
     try {
@@ -1393,9 +1396,10 @@ function DrivePage() {
   const assetsQuery = useListDriveAssets({ search: assetSearch.trim() || undefined, unassigned: assetFilter === 'unassigned' ? true : undefined, limit: 500 });
   const groupsQuery = useListDriveGroups({ query: { enabled: true, queryKey: getListDriveGroupsQueryKey() } });
   const [expandedReviewGroups, setExpandedReviewGroups] = useState<Set<string>>(() => new Set());
-  const reviewGroupKeys = groupsQuery.data?.map((group) => group.key) ?? [];
+  const visibleReviewGroups = useMemo(() => visibleDriveGroups(groupsQuery.data, groupPass.keys), [groupsQuery.data, groupPass.keys]);
+  const reviewGroupKeys = visibleReviewGroups?.map((group) => group.key) ?? [];
   const allReviewExpanded = allReviewGroupsExpanded(reviewGroupKeys, expandedReviewGroups);
-  const reviewFiles = useMemo(() => groupsQuery.data?.flatMap((group) => group.files), [groupsQuery.data]);
+  const reviewFiles = useMemo(() => visibleReviewGroups?.flatMap((group) => group.files), [visibleReviewGroups]);
   const reviewAudio = useDriveReviewAudio(reviewFiles);
   const songsQuery = useListSongs({ limit: 200 });
   const assign = useAssignDriveAsset();
@@ -1470,7 +1474,9 @@ function DrivePage() {
       <div className="step-heading"><span className="step-number">02</span><div><span className="section-eyebrow">REVIEW BEFORE IMPORT</span><h2>Suggested song groups</h2><p>Each import creates one app-side song record and links its files. Originals stay put.</p></div><span className="read-only-seal"><ShieldCheck size={13} /> READ ONLY</span></div>
       <div className="overview-actions"><button type="button" className="btn btn-outline" disabled={groupsQuery.isLoading || groupsQuery.isError || !reviewGroupKeys.length} aria-expanded={allReviewExpanded} aria-controls="drive-review-groups" onClick={() => setExpandedReviewGroups((current) => toggleAllReviewGroups(reviewGroupKeys, current))} data-testid="button-toggle-all-review-groups"><ChevronDown className={allReviewExpanded ? 'rotate' : ''} size={14} />{allReviewExpanded ? 'Collapse all' : 'Expand all'}</button></div>
       <DriveReviewAudio player={reviewAudio} />
-      {groupsQuery.isLoading ? <div className="group-skeleton"><div /><div /></div> : groupsQuery.isError ? <ErrorState onRetry={() => groupsQuery.refetch()} message="Couldn’t load suggested groups. Index a folder or try again." /> : !groupsQuery.data?.length ? <EmptyState icon={AudioLines} title="No groups to review" text="Once a folder is indexed, likely song groupings will appear here for careful review." /> : <div className="group-list" id="drive-review-groups">{groupsQuery.data.map((group) => <DriveGroupCard key={group.key} group={group} expanded={expandedReviewGroups.has(group.key)} onToggle={() => setExpandedReviewGroups((current) => toggleReviewGroup(reviewGroupKeys, current, group.key))} pending={importGroup.isPending} onImport={() => doImport(group)} onPlay={reviewAudio.play} activeTrackId={reviewAudio.state.track?.id} playing={reviewAudio.state.playing} loading={reviewAudio.state.loading} />)}</div>}
+      {groupPass.error && <p className="form-error" role="alert" data-testid="error-pass-drive-group">{groupPass.error}</p>}
+      {groupPass.notices.map((notice, index) => <div className="inline-notice pass-undo-notice" role="status" key={notice.key} data-testid={`notice-passed-group-${notice.key}`}><span>Passed “{notice.title}”.</span><button ref={index === groupPass.notices.length - 1 ? groupPass.undoButtonRef : undefined} type="button" className="text-link" disabled={groupPass.saving || introSaving} onClick={() => void groupPass.undo(notice.key, notice.title)} aria-label={`Undo passing ${notice.title}`} data-testid={`button-undo-pass-${notice.key}`}>Undo</button></div>)}
+      {groupsQuery.isLoading ? <div className="group-skeleton"><div /><div /></div> : groupsQuery.isError ? <ErrorState onRetry={() => groupsQuery.refetch()} message="Couldn’t load suggested groups. Index a folder or try again." /> : !visibleReviewGroups?.length ? <EmptyState icon={AudioLines} title="No groups to review" text={groupsQuery.data?.length ? 'All current suggestions have been passed. The files remain in the index below.' : 'Once a folder is indexed, likely song groupings will appear here for careful review.'} /> : <div className="group-list" id="drive-review-groups">{visibleReviewGroups.map((group) => <DriveGroupCard key={group.key} group={group} expanded={expandedReviewGroups.has(group.key)} onToggle={() => setExpandedReviewGroups((current) => toggleReviewGroup(reviewGroupKeys, current, group.key))} pending={importGroup.isPending} actionsDisabled={groupPass.saving || introSaving || refreshing} passing={groupPass.savingKey === group.key} onPass={() => void groupPass.pass(group.key, group.title)} onImport={() => doImport(group)} onPlay={reviewAudio.play} activeTrackId={reviewAudio.state.track?.id} playing={reviewAudio.state.playing} loading={reviewAudio.state.loading} />)}</div>}
     </section>
     <section className="drive-step-panel asset-browser">
       <div className="step-heading"><span className="step-number">03</span><div><span className="section-eyebrow">INDEXED ORIGINALS</span><h2>Browse files & link records</h2></div></div>
