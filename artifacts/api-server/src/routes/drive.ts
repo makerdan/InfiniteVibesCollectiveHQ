@@ -27,6 +27,8 @@ import {
 import { toDriveAsset } from "./shared";
 import { buildDriveGroupingSuggestions } from "../lib/driveGrouping";
 import { prepareCoverArtCandidates } from "../lib/coverArtIndex";
+import { syncDriveIndex } from "../lib/driveIndexSync";
+import { parseDriveIndexPage } from "../lib/driveIndexPage";
 import {
   COVER_ART_FOLDER_NAME,
   DRIVE_FOLDER_MIME,
@@ -38,7 +40,6 @@ import {
   driveQuery,
   getApprovedCoverArtFolder,
   findApprovedFinalMusicFolders,
-  type DriveFilesResponse,
   type GoogleDriveFile,
 } from "../lib/googleDrive";
 
@@ -59,22 +60,27 @@ function classifyKind(mimeType: string): string {
 
 async function listChildren(parentId: string): Promise<GoogleDriveFile[]> {
   const files: GoogleDriveFile[] = [];
+  const seenTokens = new Set<string>();
   let pageToken: string | undefined;
   do {
     const params = new URLSearchParams({
       q: `'${driveQuery(parentId)}' in parents and trashed = false`,
       pageSize: "1000",
       fields:
-        "nextPageToken,files(id,name,mimeType,size,parents,webViewLink,modifiedTime)",
+        "nextPageToken,incompleteSearch,files(id,name,mimeType,size,parents,webViewLink,modifiedTime)",
       supportsAllDrives: "true",
       includeItemsFromAllDrives: "true",
     });
     if (pageToken) params.set("pageToken", pageToken);
-    const page = await driveGet<DriveFilesResponse>(
+    const page = parseDriveIndexPage(await driveGet<unknown>(
       `/drive/v3/files?${params.toString()}`,
-    );
-    files.push(...(page.files ?? []));
+    ));
+    files.push(...page.files);
     pageToken = page.nextPageToken;
+    if (pageToken) {
+      if (seenTokens.has(pageToken)) throw new DriveRequestError("Drive repeated a page token; index was not changed.");
+      seenTokens.add(pageToken);
+    }
   } while (pageToken);
   return files;
 }
@@ -245,93 +251,41 @@ router.post("/drive/index", async (req, res): Promise<void> => {
       });
       return;
     }
-    const { files, foldersVisited } = await walkFolder(folder.id, folder.name);
-    const suggestions = buildDriveGroupingSuggestions(
-      files.map(({ file }) => ({ id: file.id, name: file.name })),
-    );
-    const indexedAt = new Date();
-    const rows = files.map(({ file, folderPath }) => {
-      const suggestion = suggestions.get(file.id);
-      if (!suggestion) {
-        throw new DriveRequestError(
-          `Could not build a song suggestion for "${file.name}".`,
-          500,
-        );
-      }
-      return {
-        driveFileId: file.id,
-        rootFolderId: folder.id,
-        parentFolderId: file.parents?.[0] ?? null,
-        folderPath,
-        name: file.name,
-        mimeType: file.mimeType,
-        kind: classifyKind(file.mimeType),
-        sizeBytes: Number(file.size ?? 0),
-        webViewLink:
-          file.webViewLink ||
-          `https://drive.google.com/open?id=${encodeURIComponent(file.id)}`,
-        modifiedTime: file.modifiedTime ? new Date(file.modifiedTime) : null,
-        suggestedTitle: suggestion.suggestedTitle,
-        groupKey: suggestion.groupKey,
-        indexedAt,
-      };
+    const result = await syncDriveIndex(folder, async () => {
+      const { files, foldersVisited } = await walkFolder(folder.id, folder.name);
+      const suggestions = buildDriveGroupingSuggestions(
+        files.map(({ file }) => ({ id: file.id, name: file.name })),
+      );
+      const indexedAt = new Date();
+      const rows = files.map(({ file, folderPath }) => {
+        const suggestion = suggestions.get(file.id);
+        if (!suggestion) {
+          throw new DriveRequestError(
+            `Could not build a song suggestion for "${file.name}".`,
+            500,
+          );
+        }
+        return {
+          driveFileId: file.id,
+          rootFolderId: folder.id,
+          parentFolderId: file.parents?.[0] ?? null,
+          folderPath,
+          name: file.name,
+          mimeType: file.mimeType,
+          kind: classifyKind(file.mimeType),
+          sizeBytes: Number(file.size ?? 0),
+          webViewLink:
+            file.webViewLink ||
+            `https://drive.google.com/open?id=${encodeURIComponent(file.id)}`,
+          modifiedTime: file.modifiedTime ? new Date(file.modifiedTime) : null,
+          suggestedTitle: suggestion.suggestedTitle,
+          groupKey: suggestion.groupKey,
+          indexedAt,
+        };
+      });
+      return { rows, foldersVisited };
     });
-
-    for (let offset = 0; offset < rows.length; offset += 200) {
-      const batch = rows.slice(offset, offset + 200);
-      await db
-        .insert(driveAssetsTable)
-        .values(batch)
-        .onConflictDoUpdate({
-          target: driveAssetsTable.driveFileId,
-          set: {
-            rootFolderId: sql`excluded.root_folder_id`,
-            parentFolderId: sql`excluded.parent_folder_id`,
-            folderPath: sql`excluded.folder_path`,
-            name: sql`excluded.name`,
-            mimeType: sql`excluded.mime_type`,
-            kind: sql`excluded.kind`,
-            sizeBytes: sql`excluded.size_bytes`,
-            webViewLink: sql`excluded.web_view_link`,
-            modifiedTime: sql`excluded.modified_time`,
-            suggestedTitle: sql`excluded.suggested_title`,
-            groupKey: sql`excluded.group_key`,
-            indexedAt: sql`excluded.indexed_at`,
-          },
-        });
-    }
-
-    const counts = rows.reduce(
-      (acc, row) => {
-        if (row.kind === "audio") acc.audioFiles += 1;
-        else if (row.kind === "video") acc.videoFiles += 1;
-        else if (row.kind === "image") acc.imageFiles += 1;
-        else if (row.kind === "document") acc.documentFiles += 1;
-        acc.totalBytes += row.sizeBytes;
-        return acc;
-      },
-      {
-        audioFiles: 0,
-        videoFiles: 0,
-        imageFiles: 0,
-        documentFiles: 0,
-        totalBytes: 0,
-      },
-    );
-    await db.insert(driveIndexRunsTable).values({
-      folderId: folder.id,
-      folderName: folder.name,
-      indexedFiles: rows.length,
-      foldersVisited,
-      totalBytes: counts.totalBytes,
-    });
-    res.json(
-      IndexDriveFolderResponse.parse({
-        indexedFiles: rows.length,
-        foldersVisited,
-        ...counts,
-      }),
-    );
+    res.json(IndexDriveFolderResponse.parse(result));
   } catch (error) {
     const status = error instanceof DriveRequestError ? error.status : 502;
     req.log.error({ err: error }, "Google Drive indexing failed");

@@ -1386,12 +1386,13 @@ function DrivePage() {
             queryClient.invalidateQueries({ queryKey: getListDriveAssetsQueryKey() }, { throwOnError: true }),
             queryClient.invalidateQueries({ queryKey: getListDriveGroupsQueryKey() }, { throwOnError: true }),
             queryClient.invalidateQueries({ queryKey: getGetDashboardQueryKey() }),
-            songsQuery.refetch({ throwOnError: true }),
+            queryClient.invalidateQueries({ queryKey: getListSongsQueryKey() }, { throwOnError: true }),
+            queryClient.invalidateQueries({ predicate: (query) => typeof query.queryKey[0] === 'string' && /^\/api\/songs\/\d+$/.test(query.queryKey[0]) }),
           ]);
         },
       });
       setSelectedFolder(folder);
-      setStatusMessage(`Refresh complete: ${result.indexedFiles} files indexed across ${result.foldersVisited} folders. Drive originals were not changed.`);
+      setStatusMessage(`Refresh complete: ${result.indexedFiles} files across ${result.foldersVisited} folders. Drive renames and removals are now reflected in the index. Song records and Drive originals were not changed.`);
     } catch (error) {
       setStatusMessage(`Could not complete refresh. ${error instanceof Error && (error.message.includes('approved WAV folder') || error.message.includes('WAV folder was not found')) ? error.message : 'Please try again. Drive originals were not changed.'}`);
     } finally {
@@ -1408,6 +1409,8 @@ function DrivePage() {
         queryClient.invalidateQueries({ queryKey: getListDriveAssetsQueryKey() });
         queryClient.invalidateQueries({ queryKey: getListDriveGroupsQueryKey() });
         queryClient.invalidateQueries({ queryKey: getGetDashboardQueryKey() });
+        queryClient.invalidateQueries({ queryKey: getListSongsQueryKey() });
+        queryClient.invalidateQueries({ predicate: (query) => typeof query.queryKey[0] === 'string' && /^\/api\/songs\/\d+$/.test(query.queryKey[0]) });
       },
       onError: () => { setConfirmFolder(false); setStatusMessage('Indexing could not be completed. Your Drive files were not changed. Try again.'); },
     });
@@ -1435,7 +1438,7 @@ function DrivePage() {
     });
   };
   return <Shell title="Drive index" kicker="Read-only by design">
-    <div className="overview-actions"><button type="button" className="btn btn-outline" onClick={() => void refreshDrivePage()} disabled={refreshing || indexer.isPending || importGroup.isPending || assign.isPending} aria-busy={refreshing} data-testid="button-refresh-drive">{refreshing ? <LoaderCircle size={15} className="spin" /> : <RefreshCw size={15} />}{refreshing ? 'Refreshing…' : 'Refresh'}</button></div>
+    <div className="overview-actions"><button type="button" className="btn btn-outline" onClick={() => void refreshDrivePage()} disabled={refreshing || indexer.isPending || importGroup.isPending || assign.isPending} aria-busy={refreshing} title="Update renamed files and remove index entries for files no longer in the approved folder. Song records and Drive originals are kept." data-testid="button-refresh-drive">{refreshing ? <LoaderCircle size={15} className="spin" /> : <RefreshCw size={15} />}{refreshing ? 'Refreshing…' : 'Refresh from Drive'}</button></div>
     <div className="drive-intro"><div><span className="intro-kicker"><ShieldCheck size={13} /> DRIVE FILES ARE NEVER MODIFIED</span><h2>Find the right<br /><em>folder, not a shortcut.</em></h2><p>Index a named folder, review suggested song groups, then bring records into the catalog one at a time.</p></div><div className="drive-stamp"><FolderSearch size={24} /><span>SAFE<br />INDEXING</span></div></div>
     {statusMessage && <div className={`inline-notice ${statusMessage.startsWith('Could not') || statusMessage.startsWith('Indexing could') ? 'notice-warn' : ''}`} role="status" data-testid="status-drive-message"><CheckCircle2 size={16} /><span>{statusMessage}</span><button onClick={() => setStatusMessage('')} aria-label="Dismiss message"><X size={14} /></button></div>}
     <section className="drive-step-panel">
