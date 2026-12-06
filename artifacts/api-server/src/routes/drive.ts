@@ -16,6 +16,8 @@ import {
   ListDriveAssetsQueryParams,
   ListDriveAssetsResponse,
   ListDriveGroupsResponse,
+  CombineDriveGroupsBody,
+  CombineDriveGroupsResponse,
 } from "@workspace/api-zod";
 import {
   creativeAssetsTable,
@@ -24,7 +26,8 @@ import {
   driveIndexRunsTable,
   songsTable,
 } from "@workspace/db";
-import { toDriveAsset } from "./shared";
+import { toDriveAsset, toDriveGroup } from "./shared";
+import { combineDriveGroups, effectiveGroupKey, reviewMutationLock, StaleDriveSelection } from "../lib/driveReviewGroups";
 import { buildDriveGroupingSuggestions } from "../lib/driveGrouping";
 import { prepareCoverArtCandidates } from "../lib/coverArtIndex";
 import { syncDriveIndex } from "../lib/driveIndexSync";
@@ -337,34 +340,43 @@ router.get("/drive/groups", async (_req, res): Promise<void> => {
     { title: string; files: typeof rows }
   >();
   for (const asset of rows) {
-    const current = groups.get(asset.groupKey);
+    const key = asset.manualGroupKey ?? asset.groupKey;
+    const current = groups.get(key);
     if (current) current.files.push(asset);
     else {
-      groups.set(asset.groupKey, {
-        title: asset.suggestedTitle,
+      groups.set(key, {
+        title: asset.manualGroupTitle ?? asset.suggestedTitle,
         files: [asset],
       });
     }
   }
   const payload = [...groups.entries()]
-    .map(([key, group]) => {
-      const files = group.files;
-      const audioCount = files.filter((file) => file.kind === "audio").length;
-      const videoCount = files.filter((file) => file.kind === "video").length;
-      const imageCount = files.filter((file) => file.kind === "image").length;
-      return {
-        key,
-        title: group.title,
-        fileCount: files.length,
-        audioCount,
-        videoCount,
-        imageCount,
-        otherCount: files.length - audioCount - videoCount - imageCount,
-        files: files.map((file) => toDriveAsset(file)),
-      };
-    })
+    .map(([key, group]) => toDriveGroup(key, group.title, group.files))
     .sort((a, b) => b.fileCount - a.fileCount || a.title.localeCompare(b.title));
   res.json(ListDriveGroupsResponse.parse(payload));
+});
+
+router.post("/drive/groups/combine", async (req, res): Promise<void> => {
+  const parsed = CombineDriveGroupsBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message }); return;
+  }
+  const { groups } = parsed.data;
+  const title = parsed.data.title.trim();
+  if (!title || new Set(groups.map((group) => group.key)).size !== groups.length ||
+      groups.some((group) => new Set(group.fileIds).size !== group.fileIds.length)) {
+    res.status(400).json({ error: "Choose at least two distinct suggestions and give the group a name." }); return;
+  }
+  try {
+    const combined = await combineDriveGroups(groups, title);
+    res.json(CombineDriveGroupsResponse.parse(toDriveGroup(combined.key, combined.title, combined.assets)));
+  } catch (error) {
+    if (error instanceof StaleDriveSelection) {
+      res.status(409).json({ error: error.message }); return;
+    }
+    req.log.error({ err: error }, "Combining Drive suggestions failed");
+    res.status(500).json({ error: "The group could not be saved. Please try again." });
+  }
 });
 
 router.post("/drive/groups/:groupKey/import", async (req, res): Promise<void> => {
@@ -379,6 +391,7 @@ router.post("/drive/groups/:groupKey/import", async (req, res): Promise<void> =>
     return;
   }
   const result = await db.transaction(async (tx) => {
+    await tx.execute(reviewMutationLock);
     await tx.execute(
       sql`SELECT pg_advisory_xact_lock(hashtextextended(${params.data.groupKey}, 0))`,
     );
@@ -387,7 +400,7 @@ router.post("/drive/groups/:groupKey/import", async (req, res): Promise<void> =>
       .from(driveAssetsTable)
       .where(
         and(
-          eq(driveAssetsTable.groupKey, params.data.groupKey),
+          eq(effectiveGroupKey, params.data.groupKey),
           isNull(driveAssetsTable.songId),
         ),
       )
@@ -414,7 +427,7 @@ router.post("/drive/groups/:groupKey/import", async (req, res): Promise<void> =>
       .set({ songId: song.id })
       .where(
         and(
-          eq(driveAssetsTable.groupKey, params.data.groupKey),
+          eq(effectiveGroupKey, params.data.groupKey),
           isNull(driveAssetsTable.songId),
         ),
       );
@@ -477,11 +490,13 @@ router.patch("/drive/assets/:assetId/song", async (req, res): Promise<void> => {
     res.status(404).json({ error: "Song not found" });
     return;
   }
-  const [asset] = await db
-    .update(driveAssetsTable)
-    .set({ songId: song.id })
-    .where(eq(driveAssetsTable.driveFileId, params.data.assetId))
-    .returning();
+  const asset = await db.transaction(async (tx) => {
+    await tx.execute(reviewMutationLock);
+    const [updated] = await tx.update(driveAssetsTable)
+      .set({ songId: song.id })
+      .where(eq(driveAssetsTable.driveFileId, params.data.assetId)).returning();
+    return updated;
+  });
   if (!asset) {
     res.status(404).json({ error: "Drive asset not found" });
     return;

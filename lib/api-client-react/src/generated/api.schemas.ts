@@ -601,6 +601,33 @@ export interface DriveGroup {
   files: DriveAsset[];
 }
 
+export interface DriveGroupSelection {
+  /**
+     * @minLength 1
+     * @maxLength 2048
+     */
+  key: string;
+  /**
+     * @minItems 1
+     * @maxItems 25000
+     * @items.minLength 1
+     */
+  fileIds: string[];
+}
+
+export interface DriveGroupCombination {
+  /**
+     * @minLength 1
+     * @maxLength 240
+     */
+  title: string;
+  /**
+     * @minItems 2
+     * @maxItems 200
+     */
+  groups: DriveGroupSelection[];
+}
+
 export interface DriveGroupImportInput {
   /**
      * @minLength 1

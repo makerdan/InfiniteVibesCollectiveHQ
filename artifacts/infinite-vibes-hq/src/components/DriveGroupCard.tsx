@@ -8,10 +8,12 @@ type Props = {
   expanded: boolean; onToggle: () => void;
   onPass: () => void;
   actionsDisabled?: boolean; passing?: boolean;
+  selected: boolean; onSelect: () => void;
 };
-export function DriveGroupCard({ group, pending, onImport, onPlay, activeTrackId, playing, loading, expanded, onToggle, onPass, actionsDisabled = false, passing = false }: Props) {
+export function DriveGroupCard({ group, pending, onImport, onPlay, activeTrackId, playing, loading, expanded, onToggle, onPass, actionsDisabled = false, passing = false, selected, onSelect }: Props) {
   return <article className="group-card" data-testid={`card-drive-group-${group.key}`}>
     <div className="group-card-main">
+      <input type="checkbox" className="drive-group-checkbox" checked={selected} onChange={onSelect} disabled={pending || actionsDisabled} aria-label={`Select ${group.title} for grouping`} data-testid={`checkbox-group-${group.key}`} />
       <span className="group-wave"><AudioLines size={19} /></span>
       <div className="group-copy"><span className="group-kicker">SUGGESTED SONG GROUP</span><h3>{group.title}</h3>
         <div className="group-counts">

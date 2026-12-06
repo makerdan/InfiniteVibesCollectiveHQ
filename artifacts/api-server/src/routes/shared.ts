@@ -1,5 +1,14 @@
 import type { CreativeAsset, DriveAsset } from "@workspace/db";
 
+export function toDriveGroup(key: string, title: string, files: DriveAsset[]) {
+  const audioCount = files.filter((file) => file.kind === "audio").length;
+  const videoCount = files.filter((file) => file.kind === "video").length;
+  const imageCount = files.filter((file) => file.kind === "image").length;
+  return { key, title, fileCount: files.length, audioCount, videoCount, imageCount,
+    otherCount: files.length - audioCount - videoCount - imageCount,
+    files: files.map((file) => toDriveAsset(file)) };
+}
+
 export function toDriveAsset(
   asset: DriveAsset,
   assignedSongTitle: string | null = null,

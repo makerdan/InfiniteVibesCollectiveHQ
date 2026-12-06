@@ -1,5 +1,6 @@
 import { and, eq, notInArray, sql } from "drizzle-orm";
 import { db, driveAssetsTable, driveIndexRunsTable } from "@workspace/db";
+import { reviewMutationLock } from "./driveReviewGroups";
 
 type IndexRow = typeof driveAssetsTable.$inferInsert;
 
@@ -17,6 +18,7 @@ export async function syncDriveIndex(
     );
     // Acquire the lock BEFORE reading Drive so an older scan cannot publish last.
     const { rows, foldersVisited } = await collect();
+    await tx.execute(reviewMutationLock);
     if (rows.some((row) => row.rootFolderId !== folder.id) ||
         new Set(rows.map((row) => row.driveFileId)).size !== rows.length) {
       throw new Error("Invalid Drive snapshot; index was not changed.");

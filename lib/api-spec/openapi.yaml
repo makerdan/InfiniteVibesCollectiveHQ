@@ -684,6 +684,28 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/DriveGroup"
+  /drive/groups/combine:
+    post:
+      operationId: combineDriveGroups
+      tags: [drive]
+      summary: Combine reviewed suggestions without importing a song
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DriveGroupCombination"
+      responses:
+        "200":
+          description: Saved manual review group
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DriveGroup"
+        "400":
+          description: Invalid selection or title
+        "409":
+          description: The selected groups or files changed
   /drive/groups/{groupKey}/import:
     post:
       operationId: importDriveGroup
@@ -1244,6 +1266,28 @@ components:
         files:
           type: array
           items: { $ref: "#/components/schemas/DriveAsset" }
+    DriveGroupCombination:
+      type: object
+      required: [title, groups]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 240 }
+        groups:
+          type: array
+          minItems: 2
+          maxItems: 200
+          items:
+            $ref: "#/components/schemas/DriveGroupSelection"
+    DriveGroupSelection:
+      type: object
+      required: [key, fileIds]
+      properties:
+        key: { type: string, minLength: 1, maxLength: 2048 }
+        fileIds:
+          type: array
+          minItems: 1
+          maxItems: 25000
+          uniqueItems: true
+          items: { type: string, minLength: 1 }
     DriveGroupImportInput:
       type: object
       required: [title]

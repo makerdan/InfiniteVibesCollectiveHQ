@@ -60,6 +60,8 @@ export const driveAssetsTable = pgTable(
     modifiedTime: timestamp("modified_time", { withTimezone: true }),
     suggestedTitle: text("suggested_title").notNull(),
     groupKey: text("group_key").notNull(),
+    manualGroupKey: text("manual_group_key"),
+    manualGroupTitle: text("manual_group_title"),
     songId: integer("song_id").references(() => songsTable.id, {
       onDelete: "set null",
     }),

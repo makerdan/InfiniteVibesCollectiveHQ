@@ -1439,6 +1439,11 @@ html { font-size: 200%; }
 .app-shell .nav-active-dot { background: var(--violet); }
 .overview-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
 .overview-section { margin-bottom: 24px; }
+.drive-group-checkbox { width: 22px; height: 22px; flex: none; cursor: pointer; accent-color: var(--copper); }
+.group-card-main .group-copy { min-width: 0; overflow-wrap: anywhere; }
+.drive-group-selection-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+.drive-group-selection-tools > span { color: var(--ink-soft); }
+.drive-grouping-dialog { background: var(--paper-light); color: var(--ink); border-color: var(--line); }
 .review-panel .group-card-main, .review-panel .group-actions { flex-wrap: wrap; }
 .review-panel .group-actions { gap: 6px; }
 .pass-undo-notice > span { min-width: 0; overflow-wrap: anywhere; }

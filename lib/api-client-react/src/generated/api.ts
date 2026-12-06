@@ -36,6 +36,7 @@ import type {
   DriveAssetAssignment,
   DriveFolder,
   DriveGroup,
+  DriveGroupCombination,
   DriveGroupImportInput,
   DriveIndexInput,
   DriveIndexResult,
@@ -3102,6 +3103,94 @@ export function useListDriveGroups<TData = Awaited<ReturnType<typeof listDriveGr
 
 
 
+
+export const getCombineDriveGroupsUrl = () => {
+
+
+
+
+  return `/api/drive/groups/combine`
+}
+
+/**
+ * @summary Combine reviewed suggestions without importing a song
+ */
+export const combineDriveGroups = async (driveGroupCombination: DriveGroupCombination, options?: Parameters<typeof customFetch>[1]): Promise<DriveGroup> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<DriveGroup>(getCombineDriveGroupsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(driveGroupCombination)
+  }
+);}
+
+
+
+
+
+export const getCombineDriveGroupsMutationKey = () => ['combineDriveGroups'] as const;
+
+export const getCombineDriveGroupsMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof combineDriveGroups>>, TError,CombineDriveGroupsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof combineDriveGroups>>, TError,CombineDriveGroupsMutationVariables, TContext> => {
+
+const mutationKey = getCombineDriveGroupsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof combineDriveGroups>>, CombineDriveGroupsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  combineDriveGroups(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CombineDriveGroupsMutationResult = NonNullable<Awaited<ReturnType<typeof combineDriveGroups>>>
+    export type CombineDriveGroupsMutationBody = BodyType<DriveGroupCombination>
+    export type CombineDriveGroupsMutationError = ErrorType<void>
+    export type CombineDriveGroupsMutationVariables = {data: BodyType<DriveGroupCombination>}
+
+    /**
+ * @summary Combine reviewed suggestions without importing a song
+ */
+export const useCombineDriveGroups = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof combineDriveGroups>>, TError,CombineDriveGroupsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof combineDriveGroups>>,
+        TError,
+        CombineDriveGroupsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCombineDriveGroupsMutationOptions(options), queryClient);
+    }
 
 export const getImportDriveGroupUrl = (groupKey: string,) => {
 

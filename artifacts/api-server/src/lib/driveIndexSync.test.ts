@@ -21,6 +21,7 @@ test("Drive synchronization reconciles complete snapshots safely", async (t) => 
         size_bytes bigint NOT NULL DEFAULT 0, web_view_link text NOT NULL,
         modified_time timestamptz, suggested_title text NOT NULL, group_key text NOT NULL,
         song_id integer REFERENCES songs(id) ON DELETE SET NULL,
+        manual_group_key text, manual_group_title text,
         indexed_at timestamptz NOT NULL DEFAULT now()
       );
       CREATE TABLE drive_index_runs (

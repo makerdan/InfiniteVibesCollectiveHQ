@@ -1055,6 +1055,53 @@ export const ListDriveGroupsResponse = zod.array(ListDriveGroupsResponseItem)
 
 
 /**
+ * @summary Combine reviewed suggestions without importing a song
+ */
+export const combineDriveGroupsBodyTitleMax = 240;
+
+export const combineDriveGroupsBodyGroupsItemKeyMax = 2048;
+
+
+export const combineDriveGroupsBodyGroupsItemFileIdsMax = 25000;
+
+export const combineDriveGroupsBodyGroupsMin = 2;
+export const combineDriveGroupsBodyGroupsMax = 200;
+
+
+
+export const CombineDriveGroupsBody = zod.object({
+  "title": zod.string().min(1).max(combineDriveGroupsBodyTitleMax),
+  "groups": zod.array(zod.object({
+  "key": zod.string().min(1).max(combineDriveGroupsBodyGroupsItemKeyMax),
+  "fileIds": zod.array(zod.string().min(1)).min(1).max(combineDriveGroupsBodyGroupsItemFileIdsMax)
+})).min(combineDriveGroupsBodyGroupsMin).max(combineDriveGroupsBodyGroupsMax)
+})
+
+export const CombineDriveGroupsResponse = zod.object({
+  "key": zod.string(),
+  "title": zod.string(),
+  "fileCount": zod.int(),
+  "audioCount": zod.int(),
+  "videoCount": zod.int(),
+  "imageCount": zod.int(),
+  "otherCount": zod.int(),
+  "files": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "mimeType": zod.string(),
+  "kind": zod.enum(['audio', 'video', 'image', 'document', 'other']),
+  "sizeBytes": zod.int(),
+  "webViewLink": zod.string(),
+  "parentFolderUrl": zod.string().nullable().describe('Containing folder from the last successful index; null when unknown.'),
+  "modifiedTime": zod.coerce.date().nullable(),
+  "suggestedTitle": zod.string(),
+  "assignedSongId": zod.int().nullable(),
+  "assignedSongTitle": zod.string().nullable()
+}))
+})
+
+
+/**
  * @summary Import a reviewed file group as a song
  */
 export const ImportDriveGroupParams = zod.object({
