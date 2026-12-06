@@ -457,8 +457,8 @@ function ErrorState({ onRetry, message = 'We couldn’t reach the archive just n
 function EmptyState({ icon: Icon, title, text, action }: { icon: typeof Music2; title: string; text: string; action?: ReactNode }) {
   return <div className="empty-panel"><span className="empty-icon"><Icon size={20} /></span><h3>{title}</h3><p>{text}</p>{action}</div>;
 }
-function Metric({ label, value, detail, icon: Icon, tone = '' }: { label: string; value: string | number; detail: string; icon: typeof Music2; tone?: string }) {
-  return <article className={`metric ${tone}`}><div className="metric-top"><span>{label}</span><Icon size={16} strokeWidth={1.7} /></div><strong>{value}</strong><small>{detail}</small></article>;
+function Metric({ href, destination, testId, label, value, detail, icon: Icon, tone = '' }: { href: string; destination: string; testId: string; label: string; value: string | number; detail: string; icon: typeof Music2; tone?: string }) {
+  return <Link href={href} className={`metric metric-link ${tone}`} aria-label={`${label}: ${value}. ${detail}. Open ${destination}.`} data-testid={testId}><div className="metric-top"><span>{label}</span><span className="metric-icons"><Icon size={16} strokeWidth={1.7} aria-hidden="true" /><ArrowRight className="metric-arrow" size={14} aria-hidden="true" /></span></div><strong>{value}</strong><small>{detail}</small></Link>;
 }
 function statusLabel(status: string) {
   return status.replace('-', ' ').replace(/\b\w/g, (m) => m.toUpperCase());
@@ -481,10 +481,10 @@ function DashboardPage() {
         <div className="intro-art"><img src={`${basePath}/infinite-vibes-studio-hero.jpeg`} alt="Infinite Vibes Collective lettering in a recording studio" /></div>
       </section>
       <section className="metrics-grid enter-delay">
-        <Metric label="SONGS IN CATALOG" value={data.totalSongs} detail={`${data.releasedSongs} released · ${data.inProgressSongs} in progress`} icon={Disc3} />
-        <Metric label="RELEASES IN PIPELINE" value={data.totalReleases} detail={`${data.draftReleases} draft · ${data.preparingReleases} preparing · ${data.readyReleases} ready · ${data.releasedReleases} released`} icon={AudioLines} tone="metric-sage" />
-        <Metric label="INDEXED DRIVE FILES" value={data.indexedFiles} detail={`${bytes} held in the archive`} icon={Folder} tone="metric-sage" />
-        <Metric label="NEED A SONG" value={data.unassignedFiles} detail="Unlinked files to review" icon={Link2} tone="metric-copper" />
+        <Metric href="/songs" destination="the song catalog" testId="link-overview-songs" label="SONGS IN CATALOG" value={data.totalSongs} detail={`${data.releasedSongs} released · ${data.inProgressSongs} in progress`} icon={Disc3} />
+        <Metric href="/releases" destination="the release library" testId="link-overview-releases" label="RELEASES IN PIPELINE" value={data.totalReleases} detail={`${data.draftReleases} draft · ${data.preparingReleases} preparing · ${data.readyReleases} ready · ${data.releasedReleases} released`} icon={AudioLines} tone="metric-sage" />
+        <Metric href="/drive" destination="the Drive index" testId="link-overview-drive" label="INDEXED DRIVE FILES" value={data.indexedFiles} detail={`${bytes} held in the archive`} icon={Folder} tone="metric-sage" />
+        <Metric href="/drive" destination="the Drive index to review unlinked files" testId="link-overview-unlinked-files" label="NEED A SONG" value={data.unassignedFiles} detail="Unlinked files to review" icon={Link2} tone="metric-copper" />
       </section>
       <section className="panel upcoming-panel">
         <SectionHeader eyebrow="ON THE HORIZON" title="Upcoming releases" trailing={<Link href="/releases" className="text-link" data-testid="link-open-upcoming-releases">View releases <ArrowRight size={14} /></Link>} />
