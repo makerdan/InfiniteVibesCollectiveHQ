@@ -737,19 +737,19 @@ function ReleasesPage() {
       queryKey: getListReleasesQueryKey(calendarQuery),
     },
   });
-  const calendarFirstPageData = calendarFirstPage.data as unknown as { items: Release[]; totalPages: number } | undefined;
+  const calendarFirstPageData = calendarFirstPage.data;
   const calendarAdditionalPages = useQueries({
     queries: Array.from(
       { length: Math.max(0, (calendarFirstPageData?.totalPages ?? 1) - 1) },
       (_, index) => ({
-        ...getListReleasesQueryOptions({ ...calendarQuery, page: index + 2 } as unknown as ListReleasesParams),
+        ...getListReleasesQueryOptions({ ...calendarQuery, page: index + 2 }),
         enabled: view === 'calendar' && !invalidDateRange && !calendarRangeIsEmpty,
       }),
     ),
   });
   const calendarReleases = [
     ...(calendarFirstPageData?.items ?? []),
-    ...calendarAdditionalPages.flatMap((query) => (query.data as unknown as { items: Release[] } | undefined)?.items ?? []),
+    ...calendarAdditionalPages.flatMap((query) => query.data?.items ?? []),
   ];
   const calendarLoading = calendarFirstPage.isLoading || calendarAdditionalPages.some((query) => query.isLoading);
   const calendarFailed = calendarFirstPage.isError || calendarAdditionalPages.some((query) => query.isError);
