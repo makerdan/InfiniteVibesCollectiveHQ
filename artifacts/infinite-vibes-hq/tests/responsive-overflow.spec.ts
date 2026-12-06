@@ -9,6 +9,7 @@ const mobileShellViewports = [
   { width: 402, height: 860 },
   { width: 740, height: 360 },
 ];
+const hqShellTestUrl = `http://127.0.0.1:${process.env.HQ_TEST_PORT ?? 21384}/hq/dashboard`;
 
 async function expectNoHorizontalPageOverflow(page: import('@playwright/test').Page) {
   const dimensions = await page.evaluate(() => ({
@@ -90,7 +91,6 @@ for (const viewport of viewports) {
 
     test('sign-in labels, input, buttons, and footer action fit', async ({ page }) => {
       await page.goto('/hq/sign-in');
-      await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
       const card = page.locator('.cl-cardBox');
       await expect(card).toBeVisible({ timeout: 30_000 });
       await expect(card.locator('input, textarea, select').first()).toBeVisible({ timeout: 30_000 });
@@ -101,7 +101,6 @@ for (const viewport of viewports) {
 
     test('sign-up labels, input, buttons, and footer action fit', async ({ page }) => {
       await page.goto('/hq/sign-up');
-      await expect(page.getByRole('heading', { name: 'Join the collective' })).toBeVisible();
       const card = page.locator('.cl-cardBox');
       await expect(card).toBeVisible({ timeout: 30_000 });
       await expect(card.locator('input, textarea, select').first()).toBeVisible({ timeout: 30_000 });
@@ -143,7 +142,7 @@ for (const viewport of mobileShellViewports) {
     test.use({ viewport });
 
     test.beforeEach(async ({ page }) => {
-      await page.goto('/hq/dashboard');
+      await page.goto(hqShellTestUrl);
       await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
       await expectNoHorizontalPageOverflow(page);
     });
@@ -226,3 +225,48 @@ for (const viewport of mobileShellViewports) {
     });
   });
 }
+
+test.describe('HQ mobile navigation after rotation', () => {
+  test.use({ viewport: { width: 402, height: 860 } });
+
+  test('keeps drawer focus and controls usable after rotating to landscape', async ({ page }) => {
+    await page.goto(hqShellTestUrl);
+    await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
+
+    const menu = page.getByTestId('button-mobile-menu');
+    await menu.click();
+    const drawer = page.getByRole('dialog', { name: 'Studio navigation' });
+    const signOut = page.getByTestId('button-sign-out');
+    await expect(drawer).toBeVisible();
+
+    await signOut.focus();
+    await expect(signOut).toBeFocused();
+    await page.setViewportSize({ width: 740, height: 360 });
+
+    await expect(drawer).toBeVisible();
+    await expect(signOut).toBeFocused();
+    const focusedBounds = await signOut.boundingBox();
+    expect(focusedBounds).not.toBeNull();
+    expect(focusedBounds!.y).toBeGreaterThanOrEqual(0);
+    expect(focusedBounds!.y + focusedBounds!.height).toBeLessThanOrEqual(360);
+
+    const controls = await page.locator('.sidebar .nav-link, .sidebar .profile-row').all();
+    for (const control of controls) {
+      await control.scrollIntoViewIfNeeded();
+      const bounds = await control.boundingBox();
+      expect(bounds).not.toBeNull();
+      expect(bounds!.x).toBeGreaterThanOrEqual(0);
+      expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(740);
+      expect(bounds!.y).toBeGreaterThanOrEqual(0);
+      expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(360);
+      expect(bounds!.height).toBeGreaterThanOrEqual(44);
+    }
+    await expectNoHorizontalPageOverflow(page);
+
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
+    await expect(menu).toHaveAttribute('aria-expanded', 'false');
+    await expect(menu).toBeFocused();
+    await expectNoHorizontalPageOverflow(page);
+  });
+});

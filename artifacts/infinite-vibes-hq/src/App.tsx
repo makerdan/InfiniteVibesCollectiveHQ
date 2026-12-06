@@ -287,6 +287,15 @@ function ShellFrame({
     const first = focusable()[0];
     first?.focus();
 
+    const onResize = () => {
+      requestAnimationFrame(() => {
+        const activeElement = document.activeElement;
+        if (activeElement instanceof HTMLElement && sidebarRef.current?.contains(activeElement)) {
+          activeElement.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
+      });
+    };
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -312,8 +321,10 @@ function ShellFrame({
     };
 
     document.addEventListener('keydown', onKeyDown);
+    window.addEventListener('resize', onResize);
     return () => {
       document.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', onResize);
       document.body.style.overflow = previousOverflow;
     };
   }, [mobileOpen]);
