@@ -1443,6 +1443,9 @@ html { font-size: 200%; }
 .group-card-main .group-copy { min-width: 0; overflow-wrap: anywhere; }
 .drive-group-selection-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
 .drive-group-selection-tools > span { color: var(--ink-soft); }
+.drive-review-toolbar { align-items: center; }
+.drive-review-toolbar .drive-group-selection-tools { margin-bottom: 0; }
+.drive-review-toolbar > .drive-import-all-status { order: 1; }
 .drive-grouping-dialog { background: var(--paper-light); color: var(--ink); border-color: var(--line); }
 .drive-grouping-dialog { max-height: 90dvh; overflow-y: auto; }
 .drive-grouping-file-preview { min-width: 0; }
