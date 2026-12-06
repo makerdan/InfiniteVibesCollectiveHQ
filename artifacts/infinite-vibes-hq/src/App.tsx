@@ -597,6 +597,10 @@ function releaseFiltersQuery(filters: { search: string; type: ReleaseType | ''; 
   return params.toString();
 }
 
+function calendarDateKey(date: Date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
 function ReleaseForm({ initial, onClose, onSaved }: { initial?: Release; onClose: () => void; onSaved: (release: Release) => void }) {
   const create = useCreateRelease();
   const update = useUpdateRelease();
@@ -633,6 +637,11 @@ function ReleaseForm({ initial, onClose, onSaved }: { initial?: Release; onClose
 
 function ReleasesPage() {
   const client = useQueryClient();
+  const [view, setView] = useState<'shelf' | 'calendar'>('shelf');
+  const [calendarMonth, setCalendarMonth] = useState(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  });
   const [search, setSearch] = useState(() => readReleaseFilters(window.location.search).search);
   const [type, setType] = useState<ReleaseType | ''>(() => readReleaseFilters(window.location.search).type);
   const [status, setStatus] = useState<ReleaseStatus | ''>(() => readReleaseFilters(window.location.search).status);
@@ -655,6 +664,62 @@ function ReleasesPage() {
   const hasFilters = Boolean(releaseQuery.search || type || status || dateFrom || dateTo);
   const invalidDateRange = Boolean(dateFrom && dateTo && dateFrom > dateTo);
   const releases = useListReleases(releaseQuery, { query: { enabled: !invalidDateRange, queryKey: getListReleasesQueryKey(releaseQuery) } });
+  const monthStart = calendarDateKey(calendarMonth);
+  const monthEnd = calendarDateKey(new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 0));
+  const calendarStart = dateFrom && dateFrom > monthStart ? dateFrom : monthStart;
+  const calendarEnd = dateTo && dateTo < monthEnd ? dateTo : monthEnd;
+  const calendarRangeIsEmpty = calendarStart > calendarEnd;
+  const calendarQuery = useMemo<ListReleasesParams>(() => ({
+    search: search.trim() || undefined,
+    type: type || undefined,
+    status: status || undefined,
+    dateFrom: calendarStart,
+    dateTo: calendarEnd,
+    sort: 'date_asc',
+    page: 1,
+    pageSize: 100,
+  }), [search, type, status, calendarStart, calendarEnd]);
+  const calendarFirstPage = useListReleases(calendarQuery, {
+    query: {
+      enabled: view === 'calendar' && !invalidDateRange && !calendarRangeIsEmpty,
+      queryKey: getListReleasesQueryKey(calendarQuery),
+    },
+  });
+  const calendarFirstPageData = calendarFirstPage.data as unknown as { items: Release[]; totalPages: number } | undefined;
+  const calendarAdditionalPages = useQueries({
+    queries: Array.from(
+      { length: Math.max(0, (calendarFirstPageData?.totalPages ?? 1) - 1) },
+      (_, index) => ({
+        ...getListReleasesQueryOptions({ ...calendarQuery, page: index + 2 } as unknown as ListReleasesParams),
+        enabled: view === 'calendar' && !invalidDateRange && !calendarRangeIsEmpty,
+      }),
+    ),
+  });
+  const calendarReleases = [
+    ...(calendarFirstPageData?.items ?? []),
+    ...calendarAdditionalPages.flatMap((query) => (query.data as unknown as { items: Release[] } | undefined)?.items ?? []),
+  ];
+  const calendarLoading = calendarFirstPage.isLoading || calendarAdditionalPages.some((query) => query.isLoading);
+  const calendarFailed = calendarFirstPage.isError || calendarAdditionalPages.some((query) => query.isError);
+  const calendarDays = useMemo(() => {
+    const firstWeekday = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1).getDay();
+    const daysInMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 0).getDate();
+    const cellCount = Math.ceil((firstWeekday + daysInMonth) / 7) * 7;
+    return Array.from({ length: cellCount }, (_, index) => {
+      const day = index - firstWeekday + 1;
+      return day > 0 && day <= daysInMonth ? new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), day) : null;
+    });
+  }, [calendarMonth]);
+  const releasesByDate = useMemo(() => {
+    const grouped = new Map<string, Release[]>();
+    for (const release of calendarReleases) {
+      if (!release.releaseDate) continue;
+      const scheduled = grouped.get(release.releaseDate) ?? [];
+      scheduled.push(release);
+      grouped.set(release.releaseDate, scheduled);
+    }
+    return grouped;
+  }, [calendarReleases]);
   const releaseCount = releases.data?.total ?? 0;
   const totalPages = releases.data?.totalPages ?? 0;
   const firstResult = releaseCount === 0 ? 0 : (page - 1) * pageSize + 1;
@@ -684,7 +749,38 @@ function ReleasesPage() {
       <label className="release-date-filter"><span>RELEASE DATE TO</span><input className="text-input" type="date" value={dateTo} min={dateFrom || undefined} onChange={(e) => setDateTo(e.target.value)} aria-label="Release date to" data-testid="input-release-date-to" /></label>
       {hasFilters && <button className="btn btn-outline release-clear-filters" onClick={clearFilters} data-testid="button-clear-release-filters">Clear filters</button>}
     </div>
-    {invalidDateRange ? <EmptyState icon={CalendarDays} title="Choose a valid date range" text="The start date must be on or before the end date." action={<button className="btn btn-outline" onClick={clearFilters} data-testid="button-reset-release-date-range">Clear filters</button>} /> : releases.isLoading ? <div className="loading-surface"><div className="skeleton skeleton-table" /><div className="skeleton skeleton-table" /></div> : releases.isError ? <ErrorState onRetry={() => releases.refetch()} message="Couldn’t read release records." /> : !releases.data?.items.length ? hasFilters ? <EmptyState icon={Disc3} title="No releases match these filters" text="Try a different title, format, stage, or date range." action={<button className="btn btn-outline" onClick={clearFilters} data-testid="button-reset-release-filters">Clear filters</button>} /> : <EmptyState icon={Disc3} title="No releases on the shelf" text="Start a release record when songs begin to gather around a shared idea." action={<button className="btn btn-copper" onClick={() => setFormOpen(true)}><Plus size={14} /> Create a release</button>} /> : <>
+    <div className="release-view-switch" role="group" aria-label="Release catalog view">
+      <button type="button" className={view === 'shelf' ? 'release-view-active' : ''} aria-pressed={view === 'shelf'} onClick={() => setView('shelf')} data-testid="button-release-shelf-view"><Disc3 size={14} /> Shelf</button>
+      <button type="button" className={view === 'calendar' ? 'release-view-active' : ''} aria-pressed={view === 'calendar'} onClick={() => setView('calendar')} data-testid="button-release-calendar-view"><CalendarDays size={14} /> Calendar</button>
+    </div>
+    {invalidDateRange ? <EmptyState icon={CalendarDays} title="Choose a valid date range" text="The start date must be on or before the end date." action={<button className="btn btn-outline" onClick={clearFilters} data-testid="button-reset-release-date-range">Clear filters</button>} /> : view === 'calendar' ? <section className="release-calendar-panel" aria-label="Release calendar">
+      <div className="release-calendar-toolbar">
+        <div className="release-month-controls">
+          <button type="button" className="icon-button" aria-label="Previous month" onClick={() => setCalendarMonth((current) => new Date(current.getFullYear(), current.getMonth() - 1, 1))} data-testid="button-release-calendar-previous"><ArrowLeft size={15} /></button>
+          <h2 aria-live="polite" data-testid="release-calendar-month">{calendarMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</h2>
+          <button type="button" className="icon-button" aria-label="Next month" onClick={() => setCalendarMonth((current) => new Date(current.getFullYear(), current.getMonth() + 1, 1))} data-testid="button-release-calendar-next"><ArrowRight size={15} /></button>
+          <button type="button" className="btn btn-outline release-calendar-today" onClick={() => { const now = new Date(); setCalendarMonth(new Date(now.getFullYear(), now.getMonth(), 1)); }} data-testid="button-release-calendar-today">This month</button>
+        </div>
+        <span className="release-calendar-note">Undated releases remain on the shelf.</span>
+      </div>
+      {calendarLoading ? <div className="loading-surface"><div className="skeleton skeleton-table" /><div className="skeleton skeleton-table" /></div> : calendarFailed ? <ErrorState onRetry={() => { void calendarFirstPage.refetch(); calendarAdditionalPages.forEach((query) => { void query.refetch(); }); }} message="Couldn’t read releases for this month." /> : calendarRangeIsEmpty ? <EmptyState icon={CalendarDays} title="This month is outside the selected date range" text="Choose another month or adjust the release date filters." /> : <div className="release-calendar-grid" data-testid="release-calendar-grid">
+        {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((weekday) => <span className="release-calendar-weekday" key={weekday}>{weekday}</span>)}
+        {calendarDays.map((day, index) => {
+          if (!day) return <div className="release-calendar-day release-calendar-day-empty" aria-hidden="true" key={`empty-${index}`} />;
+          const dayKey = calendarDateKey(day);
+          const dayReleases = releasesByDate.get(dayKey) ?? [];
+          return <article className={`release-calendar-day ${dayReleases.length ? 'release-calendar-day-scheduled' : ''}`} key={dayKey} aria-label={`${day.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}${dayReleases.length ? `, ${dayReleases.length} ${dayReleases.length === 1 ? 'release' : 'releases'}` : ''}`}>
+            <span className="release-calendar-day-number">{day.getDate()}</span>
+            <div className="release-calendar-events">
+              {dayReleases.map((release) => <Link href={`/releases/${release.id}${filterQuery ? `?${filterQuery}` : ''}`} className="release-calendar-event" key={release.id} title={`${release.title} · ${statusLabel(release.status)}`} data-testid={`calendar-release-${release.id}`}>
+                <b>{release.title}</b><small>{statusLabel(release.status)}</small>
+              </Link>)}
+            </div>
+          </article>;
+        })}
+        {!calendarReleases.length && <p className="release-calendar-empty">No dated releases are scheduled for this month.</p>}
+      </div>}
+    </section> : releases.isLoading ? <div className="loading-surface"><div className="skeleton skeleton-table" /><div className="skeleton skeleton-table" /></div> : releases.isError ? <ErrorState onRetry={() => releases.refetch()} message="Couldn’t read release records." /> : !releases.data?.items.length ? hasFilters ? <EmptyState icon={Disc3} title="No releases match these filters" text="Try a different title, format, stage, or date range." action={<button className="btn btn-outline" onClick={clearFilters} data-testid="button-reset-release-filters">Clear filters</button>} /> : <EmptyState icon={Disc3} title="No releases on the shelf" text="Start a release record when songs begin to gather around a shared idea." action={<button className="btn btn-copper" onClick={() => setFormOpen(true)}><Plus size={14} /> Create a release</button>} /> : <>
       <div className="release-grid">{releases.data.items.map((release) => <Link href={`/releases/${release.id}${filterQuery ? `?${filterQuery}` : ''}`} className="release-card" key={release.id} data-testid={`card-release-${release.id}`}><span className="release-card-index">IVC / REL / {String(release.id).padStart(3, '0')}</span><span className="release-card-disc"><Disc3 size={30} strokeWidth={1.1} /></span><span className="release-type">{statusLabel(release.type)} · {release.releaseDate ? new Date(`${release.releaseDate}T00:00:00`).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : 'DATE TBD'}</span><h3>{release.title}</h3><div className="release-card-bottom"><StatusPill status={release.status} /><span><Music2 size={13} /> {release.songCount} {release.songCount === 1 ? 'song' : 'songs'}</span><span><FileImage size={13} /> {release.creativeAssetCount} assets</span><ArrowRight size={15} /></div></Link>)}</div>
       <nav className="release-pagination" aria-label="Release pages">
         <span className="release-pagination-count">Showing {firstResult}–{lastResult} of {releaseCount} {hasFilters ? 'matching ' : ''}releases</span>

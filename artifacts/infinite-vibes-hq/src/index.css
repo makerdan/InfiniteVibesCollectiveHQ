@@ -600,6 +600,28 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .creative-stamp { width: 90px; height: 90px; border-radius: 0; display: flex; flex-direction: column; gap: 8px; font: 7px/1.4 var(--app-font-mono); letter-spacing: .1em; text-align: center; }
 .release-toolbar { margin-top: 20px; }
 .release-toolbar .catalog-meta { color: #7b8582; }
+.release-view-switch { display: flex; justify-content: flex-end; gap: 4px; margin: 0 0 12px; padding: 4px; width: fit-content; margin-left: auto; border: 1px solid var(--line); border-radius: 6px; background: #eee9de; }
+.release-view-switch button { min-height: 32px; display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border: 0; border-radius: 4px; background: transparent; color: #7c8580; font-size: 10px; }
+.release-view-switch button.release-view-active { background: #f9f6ee; color: var(--copper); box-shadow: 0 1px 3px rgba(32,39,37,.08); }
+.release-calendar-panel { border: 1px solid var(--line); border-radius: 7px; padding: 15px; background: #f8f5ed; }
+.release-calendar-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
+.release-month-controls { display: flex; align-items: center; gap: 8px; }
+.release-month-controls .icon-button { width: 32px; height: 32px; }
+.release-month-controls h2 { min-width: 155px; margin: 0; color: var(--ink); text-align: center; font: 25px/1 var(--app-font-serif); }
+.release-calendar-today { min-height: 32px; margin-left: 4px; padding: 6px 9px; font-size: 9px; }
+.release-calendar-note { color: #858b84; font: 8px var(--app-font-mono); text-align: right; }
+.release-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid #e3ddcf; border-left: 1px solid #e3ddcf; position: relative; }
+.release-calendar-weekday { padding: 9px 7px; border-right: 1px solid #e3ddcf; border-bottom: 1px solid #e3ddcf; color: #898d83; text-align: right; font: 8px var(--app-font-mono); letter-spacing: .08em; text-transform: uppercase; }
+.release-calendar-day { min-width: 0; min-height: 110px; padding: 7px; border-right: 1px solid #e3ddcf; border-bottom: 1px solid #e3ddcf; background: rgba(255,255,255,.2); }
+.release-calendar-day-empty { background: #f0ece3; }
+.release-calendar-day-number { display: block; margin-bottom: 5px; color: #83877e; text-align: right; font: 9px var(--app-font-mono); }
+.release-calendar-day-scheduled .release-calendar-day-number { color: var(--copper); font-weight: 500; }
+.release-calendar-events { display: grid; gap: 4px; }
+.release-calendar-event { min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 5px 6px; border-left: 2px solid #a77854; border-radius: 2px; background: #eee5d7; color: var(--ink); text-decoration: none; }
+.release-calendar-event:hover { background: #e8dac5; }
+.release-calendar-event b { overflow: hidden; color: inherit; font-size: 9px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.release-calendar-event small { overflow: hidden; color: #7d8177; font: 7px var(--app-font-mono); text-overflow: ellipsis; white-space: nowrap; }
+.release-calendar-empty { grid-column: 1 / -1; margin: 0; padding: 10px; color: #858b84; text-align: center; font-size: 10px; }
 .release-filters { display: flex; align-items: end; gap: 9px; flex-wrap: wrap; margin: 0 0 18px; }
 .release-filters .release-search { flex: 1 1 235px; width: auto; }
 .release-filters .filter-select { flex: 0 1 150px; }
@@ -689,6 +711,19 @@ button:disabled { cursor: not-allowed; opacity: .58; }
   .release-intro, .creative-intro { min-height: 190px; padding: 23px; }
   .release-intro h2, .creative-intro h2 { font-size: 32px; }
   .release-orbit, .creative-stamp { margin-right: 0; width: 68px; height: 68px; flex: none; }
+  .release-calendar-panel { padding: 9px; }
+  .release-calendar-toolbar { align-items: flex-start; flex-direction: column; }
+  .release-month-controls { width: 100%; justify-content: center; gap: 5px; }
+  .release-month-controls h2 { min-width: 0; flex: 1; font-size: 21px; }
+  .release-calendar-today { margin-left: 2px; padding: 5px 7px; }
+  .release-calendar-note { text-align: left; }
+  .release-calendar-weekday { padding: 7px 2px; text-align: center; font-size: 7px; }
+  .release-calendar-day { min-height: 78px; padding: 4px 3px; }
+  .release-calendar-day-number { margin-bottom: 4px; font-size: 8px; }
+  .release-calendar-events { gap: 2px; }
+  .release-calendar-event { padding: 4px 3px; }
+  .release-calendar-event b { font-size: 7px; }
+  .release-calendar-event small { display: none; }
   .release-grid { grid-template-columns: 1fr; }
   .release-card { min-height: 205px; }
   .release-pagination { align-items: stretch; flex-direction: column; }
