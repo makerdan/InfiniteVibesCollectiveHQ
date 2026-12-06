@@ -463,6 +463,8 @@ export interface WebsiteReleaseAdmin {
 
 export interface WebsiteReleaseUpdate {
   websitePublished: boolean;
+  /** Confirms publishing when cover artwork or a valid listening destination is missing. */
+  allowIncompletePublication?: boolean;
   /**
      * @maxLength 80
      * @nullable
@@ -671,10 +673,6 @@ pageSize?: number;
 
 export type ListReleasesSort = typeof ListReleasesSort[keyof typeof ListReleasesSort];
 
-export type UpdateRelease409 = {
-  error: string;
-};
-
 
 export const ListReleasesSort = {
   recent: 'recent',
@@ -682,6 +680,10 @@ export const ListReleasesSort = {
   date_asc: 'date_asc',
   date_desc: 'date_desc',
 } as const;
+
+export type UpdateRelease409 = {
+  error: string;
+};
 
 export type FindDriveFoldersParams = {
 name: string;

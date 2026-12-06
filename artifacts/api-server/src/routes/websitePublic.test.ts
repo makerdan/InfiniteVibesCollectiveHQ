@@ -53,11 +53,19 @@ test("public website routes hide drafts and expose only configured release field
             { platform: "YouTube Music", url: "https://music.youtube.com/example" },
           ],
         },
+        {
+          title: `Incomplete public release ${stamp}`,
+          websitePublished: true,
+          websiteSlug: `incomplete-public-release-${stamp}`,
+          websiteDescription: "",
+          websiteImageUrl: null,
+          websiteListeningLinks: [],
+        },
       ])
       .returning({ id: releasesTable.id });
     releaseIds = insertedReleases.map(({ id }) => id);
-    const [draftRelease, publicRelease] = releaseIds;
-    assert.ok(draftRelease && publicRelease);
+    const [draftRelease, publicRelease, incompletePublicRelease] = releaseIds;
+    assert.ok(draftRelease && publicRelease && incompletePublicRelease);
 
     const [song] = await db
       .insert(songsTable)
@@ -99,8 +107,8 @@ test("public website routes hide drafts and expose only configured release field
       [key: string]: unknown;
     }[];
     assert.deepEqual(
-      list.map(({ slug }) => slug),
-      [`public-release-${stamp}`],
+      list.map(({ slug }) => slug).sort(),
+      [`incomplete-public-release-${stamp}`, `public-release-${stamp}`].sort(),
     );
     assert.equal(JSON.stringify(list).includes(`Draft-private-note-${stamp}`), false);
 
@@ -167,6 +175,17 @@ test("public website routes hide drafts and expose only configured release field
     assert.equal(publicJson.includes(`Archive-private-note-${stamp}`), false);
     assert.equal(publicJson.includes(`Song-private-note-${stamp}`), false);
     assert.equal(publicJson.includes(`Current-public-lyrics-${stamp}`), false);
+
+    const incompleteDetailResponse = await fetch(
+      `${baseUrl}/public/website/releases/incomplete-public-release-${stamp}`,
+    );
+    assert.equal(incompleteDetailResponse.status, 200);
+    const incompleteDetail = (await incompleteDetailResponse.json()) as {
+      imageUrl: string | null;
+      listeningLinks: { platform: string; url: string }[];
+    };
+    assert.equal(incompleteDetail.imageUrl, null);
+    assert.deepEqual(incompleteDetail.listeningLinks, []);
 
     await db
       .update(releaseTracksTable)
@@ -240,12 +259,17 @@ test("admin website updates validate slugs and reject duplicate addresses", asyn
       isCurrent: true,
     });
 
-    const update = (slug: string, websitePublished = true) =>
+    const update = (
+      slug: string,
+      websitePublished = true,
+      allowIncompletePublication = false,
+    ) =>
       fetch(`${baseUrl}/website/releases/${targetId}`, {
         method: "PATCH",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           websitePublished,
+          allowIncompletePublication,
           websiteSlug: slug,
           websiteDescription: "Public description",
           websiteImageUrl: "/images/cover.png",
@@ -255,7 +279,7 @@ test("admin website updates validate slugs and reject duplicate addresses", asyn
         }),
       });
 
-    const duplicateResponse = await update(`taken-${stamp}`);
+    const duplicateResponse = await update(`taken-${stamp}`, true, true);
     assert.equal(duplicateResponse.status, 409);
     assert.match(
       ((await duplicateResponse.json()) as { error: string }).error,
@@ -265,7 +289,15 @@ test("admin website updates validate slugs and reject duplicate addresses", asyn
     const invalidResponse = await update("not a valid slug");
     assert.equal(invalidResponse.status, 400);
 
-    const savedResponse = await update(`public-${stamp}`);
+    const draftResponse = await update(`draft-${stamp}`, false);
+    assert.equal(draftResponse.status, 200, "incomplete release metadata remains saveable as a draft");
+    const blockedPublishResponse = await update(`public-${stamp}`);
+    assert.equal(blockedPublishResponse.status, 400);
+    assert.match(
+      ((await blockedPublishResponse.json()) as { error: string }).error,
+      /cover artwork and a valid listening destination/i,
+    );
+    const savedResponse = await update(`public-${stamp}`, true, true);
     assert.equal(savedResponse.status, 200);
     const saved = (await savedResponse.json()) as {
       websitePublished: boolean;

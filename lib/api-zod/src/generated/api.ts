@@ -751,6 +751,7 @@ export const updateWebsiteReleaseBodyLyricVisibleSongIdsMax = 100;
 
 export const UpdateWebsiteReleaseBody = zod.object({
   "websitePublished": zod.boolean(),
+  "allowIncompletePublication": zod.boolean().optional().describe('Confirms publishing when cover artwork or a valid listening destination is missing.'),
   "websiteSlug": zod.string().max(updateWebsiteReleaseBodyWebsiteSlugMax).nullable(),
   "websiteDescription": zod.string().max(updateWebsiteReleaseBodyWebsiteDescriptionMax),
   "websiteImageUrl": zod.string().max(updateWebsiteReleaseBodyWebsiteImageUrlMax).nullable(),

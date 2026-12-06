@@ -163,6 +163,23 @@ router.patch("/website/releases/:releaseId", async (req, res): Promise<void> => 
     });
     return;
   }
+  const hasCoverImage = Boolean(input.websiteImageUrl?.trim());
+  const hasListeningDestination = input.websiteListeningLinks.some(
+    (link) =>
+      Boolean(link.platform.trim()) &&
+      /^https?:\/\//i.test(link.url.trim()),
+  );
+  if (
+    input.websitePublished &&
+    (!hasCoverImage || !hasListeningDestination) &&
+    input.allowIncompletePublication !== true
+  ) {
+    res.status(400).json({
+      error:
+        "Add cover artwork and a valid listening destination, or explicitly confirm publishing this incomplete release.",
+    });
+    return;
+  }
   if (
     input.websiteImageUrl &&
     !input.websiteImageUrl.startsWith("/") &&

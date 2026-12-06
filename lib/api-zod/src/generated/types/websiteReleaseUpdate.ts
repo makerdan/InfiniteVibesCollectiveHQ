@@ -9,6 +9,8 @@ import type { WebsiteListeningLink } from './websiteListeningLink';
 
 export interface WebsiteReleaseUpdate {
   websitePublished: boolean;
+  /** Confirms publishing when cover artwork or a valid listening destination is missing. */
+  allowIncompletePublication?: boolean;
   /**
      * @maxLength 80
      * @nullable

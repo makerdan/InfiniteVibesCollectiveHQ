@@ -1038,6 +1038,9 @@ components:
       required: [websitePublished, websiteSlug, websiteDescription, websiteImageUrl, websiteListeningLinks, websiteOrder, lyricVisibleSongIds]
       properties:
         websitePublished: { type: boolean }
+        allowIncompletePublication:
+          type: boolean
+          description: Confirms publishing when cover artwork or a valid listening destination is missing.
         websiteSlug: { type: ["string", "null"], maxLength: 80 }
         websiteDescription: { type: string, maxLength: 10000 }
         websiteImageUrl: { type: ["string", "null"], maxLength: 2048 }
