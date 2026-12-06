@@ -40,7 +40,7 @@ export function DriveGroupCard({ group, pending, onImport, onPlay, activeTrackId
             {active && loading ? <LoaderCircle className="spin" size={14} /> : active && playing ? <Pause size={14} /> : <Play size={14} />} {label}
           </button>}
           {file.parentFolderUrl
-            ? <a href={file.parentFolderUrl} target="_blank" rel="noreferrer" aria-label={`Open containing Drive folder for ${file.name}`} title="Open containing Drive folder" data-testid={`link-review-folder-${file.id}`}><ArrowRight size={16} /></a>
+            ? <a href={file.parentFolderUrl} target="_blank" rel="noreferrer" aria-label={`Open Drive folder and select ${file.name}`} title="Open containing Drive folder and select this file" data-testid={`link-review-folder-${file.id}`}><ArrowRight size={16} /></a>
             : <button type="button" className="icon-button" disabled aria-label={`Containing folder unavailable for ${file.name}; refresh the Drive index`} title="Refresh the Drive index to locate this file's folder"><ArrowRight size={16} /></button>}
         </div>
       </div>;

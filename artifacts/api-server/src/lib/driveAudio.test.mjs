@@ -7,10 +7,14 @@ test('Review arrows map nested files to their immediate containing folder', () =
   const asset = { driveFileId: 'track', name: 'Track.wav', mimeType: 'audio/wav', kind: 'audio',
     rootFolderId: 'scan-root', parentFolderId: 'nested parent', modifiedTime: null, sizeBytes: 10,
     webViewLink: 'https://drive.google.com/file/d/track/view', songId: null, suggestedTitle: 'Track' };
-  assert.equal(toDriveAsset(asset).parentFolderUrl, 'https://drive.google.com/drive/folders/nested%20parent');
+  assert.equal(toDriveAsset(asset).parentFolderUrl, 'https://drive.google.com/drive/folders/nested%20parent?select=track');
   assert.equal(toDriveAsset({ ...asset, parentFolderId: null }).parentFolderUrl, null);
   assert.equal(toDriveAsset({ ...asset, parentFolderId: 'scan-root' }).parentFolderUrl,
-    'https://drive.google.com/drive/folders/scan-root');
+    'https://drive.google.com/drive/folders/scan-root?select=track');
+  const selected = new URL(toDriveAsset({ ...asset, driveFileId: 'track &?#/one' }).parentFolderUrl);
+  assert.equal(selected.pathname, '/drive/folders/nested%20parent');
+  assert.equal(selected.searchParams.get('select'), 'track &?#/one');
+  assert.equal(selected.searchParams.size, 1);
 });
 
 const asset = { driveFileId: 'track', rootFolderId: 'approved', kind: 'audio', mimeType: 'audio/wav' };

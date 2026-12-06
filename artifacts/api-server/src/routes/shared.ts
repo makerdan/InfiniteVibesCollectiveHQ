@@ -14,7 +14,7 @@ export function toDriveAsset(
       asset.webViewLink ||
       `https://drive.google.com/open?id=${encodeURIComponent(asset.driveFileId)}`,
     parentFolderUrl: asset.parentFolderId
-      ? `https://drive.google.com/drive/folders/${encodeURIComponent(asset.parentFolderId)}`
+      ? `https://drive.google.com/drive/folders/${encodeURIComponent(asset.parentFolderId)}?select=${encodeURIComponent(asset.driveFileId)}`
       : null,
     modifiedTime: asset.modifiedTime?.toISOString() ?? null,
     suggestedTitle: asset.suggestedTitle,
