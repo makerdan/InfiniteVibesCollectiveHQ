@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider, useQueries, useQueryClient } from '@tanstack/react-query';
 import { ClerkProvider, Show, SignIn, SignUp, useClerk, useUser } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
@@ -35,6 +35,56 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 const clerkPubKey = publishableKeyFromHost(window.location.hostname, import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
 const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
 const SONG_STATUSES: SongStatus[] = ['idea', 'writing', 'demo', 'production', 'mixing', 'mastering', 'approved', 'released'];
+const ACCENT_OPTIONS = [
+  { id: 'copper', name: 'Copper', color: '#966446', dark: '#794d39', highlight: '#c7a064' },
+  { id: 'sage', name: 'Sage', color: '#53796e', dark: '#3e5e54', highlight: '#a8c1a3' },
+  { id: 'plum', name: 'Plum', color: '#745187', dark: '#583c69', highlight: '#c1a5d2' },
+  { id: 'ocean', name: 'Ocean', color: '#3c6e83', dark: '#2e5364', highlight: '#9fc4d2' },
+] as const;
+type AccentId = typeof ACCENT_OPTIONS[number]['id'];
+type AccentThemeContextValue = {
+  accent: AccentId;
+  setAccent: (nextAccent: AccentId) => boolean;
+};
+const ACCENT_STORAGE_KEY = 'ivc-hq-accent';
+const AccentThemeContext = createContext<AccentThemeContextValue | null>(null);
+
+function getSavedAccent(): AccentId {
+  try {
+    const saved = window.localStorage.getItem(ACCENT_STORAGE_KEY);
+    return ACCENT_OPTIONS.some((option) => option.id === saved) ? saved as AccentId : 'copper';
+  } catch {
+    return 'copper';
+  }
+}
+
+function AccentTheme({ children }: { children: ReactNode }) {
+  const [accent, setAccentState] = useState<AccentId>(getSavedAccent);
+  const setAccent = (nextAccent: AccentId) => {
+    setAccentState(nextAccent);
+    try {
+      window.localStorage.setItem(ACCENT_STORAGE_KEY, nextAccent);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  const selected = ACCENT_OPTIONS.find((option) => option.id === accent) ?? ACCENT_OPTIONS[0];
+  const themeStyle = {
+    '--copper': selected.color,
+    '--copper-dark': selected.dark,
+    '--gold': selected.highlight,
+    '--violet': selected.color,
+  } as CSSProperties;
+
+  return <AccentThemeContext.Provider value={{ accent, setAccent }}><div className="app-theme" style={themeStyle}>{children}</div></AccentThemeContext.Provider>;
+}
+
+function useAccentTheme() {
+  const theme = useContext(AccentThemeContext);
+  if (!theme) throw new Error('AccentTheme must be used within AccentTheme.');
+  return theme;
+}
 
 function stripBase(path: string) {
   return basePath && path.startsWith(basePath) ? path.slice(basePath.length) || '/' : path;
@@ -1222,14 +1272,18 @@ function DriveGroupCard({ group, pending, onImport }: { group: DriveGroup; pendi
 
 function SettingsPage() {
   const { user, isLoaded } = useUser();
+  const { accent, setAccent } = useAccentTheme();
   const health = useHealthCheck();
   const { signOut } = useClerk();
   const healthValue = health.data?.status || 'Unknown';
+  const [accentSaveError, setAccentSaveError] = useState(false);
+  const chooseAccent = (nextAccent: AccentId) => setAccentSaveError(!setAccent(nextAccent));
   return <Shell title="Settings" kicker="The studio infrastructure">
     <div className="settings-intro"><span className="intro-kicker">A SMALL ROOM, KEPT WELL</span><h2>Everything connected.<br /><em>Nothing complicated.</em></h2><p>Account and integration details for the person keeping the archive.</p></div>
     <div className="settings-grid">
       <section className="panel settings-panel"><SectionHeader eyebrow="YOUR ACCOUNT" title="Studio administrator" /><div className="account-card"><span className="account-avatar">{user?.firstName?.[0] ?? 'I'}{user?.lastName?.[0] ?? 'V'}</span><div><b data-testid="text-account-name">{isLoaded ? user?.fullName || 'Studio administrator' : 'Loading account…'}</b><span data-testid="text-account-email">{user?.primaryEmailAddress?.emailAddress || 'Account email'}</span></div><span className="account-verified"><Check size={12} /> VERIFIED</span></div><div className="settings-row"><span>Access level</span><b>Administrator</b></div><div className="settings-row"><span>Workspace</span><b>Infinite Vibes Collective</b></div><button className="btn btn-outline settings-signout" onClick={() => signOut({ redirectUrl: basePath || '/' })} data-testid="button-settings-sign-out"><LogOut size={14} /> Sign out of the studio</button></section>
       <section className="panel settings-panel"><SectionHeader eyebrow="CONNECTED SERVICES" title="Integration status" /><div className="integration-row"><span className="integration-icon"><HardDrive size={18} /></span><div><b>Google Drive</b><small>Folder search is available on demand · originals remain in Drive</small></div><span className="integration-state drive-on-demand">ON DEMAND</span></div><div className="integration-row"><span className="integration-icon health-icon"><Activity size={18} /></span><div><b>HQ service</b><small>{health.isLoading ? 'Checking availability…' : health.isError ? 'Could not confirm service status' : `Service status: ${healthValue}`}</small></div><button className={`service-state ${health.isError ? 'service-error' : ''}`} onClick={() => health.refetch()} data-testid="button-refresh-health">{health.isLoading ? <LoaderCircle size={13} className="spin" /> : <><i /> {health.isError ? 'Retry' : 'Available'}</>}</button></div><div className="integration-footnote"><ShieldCheck size={14} /><p>Drive actions in HQ read file metadata and create catalog links only. We do not reorganize your Drive.</p></div></section>
+      <section className="panel settings-panel"><SectionHeader eyebrow="YOUR WORKSPACE" title="HQ accent color" /><p className="accent-description">Choose the highlight color used by shared buttons, links, and page details.</p><div className="accent-options" role="radiogroup" aria-label="HQ accent color">{ACCENT_OPTIONS.map((option, index) => <button key={option.id} type="button" role="radio" aria-checked={accent === option.id} tabIndex={accent === option.id ? 0 : -1} className={`accent-option ${accent === option.id ? 'accent-option-selected' : ''}`} onClick={() => chooseAccent(option.id)} onKeyDown={(event) => { if (event.key === 'ArrowRight' || event.key === 'ArrowDown' || event.key === 'ArrowLeft' || event.key === 'ArrowUp') { event.preventDefault(); const direction = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1; const next = ACCENT_OPTIONS[(index + direction + ACCENT_OPTIONS.length) % ACCENT_OPTIONS.length]; chooseAccent(next.id); document.querySelector<HTMLButtonElement>(`[data-testid="button-accent-${next.id}"]`)?.focus(); } }} data-testid={`button-accent-${option.id}`}><span className="accent-swatch" style={{ backgroundColor: option.color }} aria-hidden="true">{accent === option.id && <Check size={15} />}</span><span>{option.name}</span></button>)}</div>{accentSaveError && <p className="accent-save-error" role="status">The color is active, but this browser could not save it for reloads.</p>}</section>
     </div>
     <div className="settings-foot">NO EXTRA LAYERS. NO SURPRISES. <span>IVC / HQ / 01</span></div>
   </Shell>;
@@ -1275,7 +1329,7 @@ function ClerkRoutes() {
 
 function App() {
   if (import.meta.env.MODE === 'test') {
-    return <WouterRouter base={basePath}>
+    return <AccentTheme><WouterRouter base={basePath}>
       <Switch>
         <Route path="/dashboard" component={TestHQShell} />
         <Route path="/songs" component={TestHQShell} />
@@ -1286,9 +1340,9 @@ function App() {
         <Route path="/__test/hq-shell" component={TestHQShell} />
         <Route component={TestHQShell} />
       </Switch>
-    </WouterRouter>;
+    </WouterRouter></AccentTheme>;
   }
-  return <WouterRouter base={basePath}><ClerkRoutes /></WouterRouter>;
+  return <AccentTheme><WouterRouter base={basePath}><ClerkRoutes /></WouterRouter></AccentTheme>;
 }
 
 export default App;
