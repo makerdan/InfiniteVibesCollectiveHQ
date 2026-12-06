@@ -395,6 +395,43 @@ function TestHQShell() {
   );
 }
 
+function TestAuthPage({ mode }: { mode: 'sign-in' | 'sign-up' }) {
+  const isSignIn = mode === 'sign-in';
+  return (
+    <div className="auth-backdrop">
+      <BrandStamp />
+      <section className="cl-cardBox test-auth-card" aria-label={isSignIn ? 'Sign in' : 'Sign up'}>
+        <div className="cl-header">
+          <h1 className="cl-headerTitle">{isSignIn ? 'Welcome back' : 'Join the collective'}</h1>
+          <p className="cl-headerSubtitle">
+            {isSignIn ? 'Sign in to return to your studio archive' : 'Create your studio archive account'}
+          </p>
+        </div>
+        <form className="cl-form" onSubmit={(event) => event.preventDefault()}>
+          <div className="cl-formField">
+            <label className="cl-formFieldLabel" htmlFor={`${mode}-email`}>Email address</label>
+            <input
+              className="cl-formFieldInput"
+              id={`${mode}-email`}
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+            />
+          </div>
+          <button className="cl-formButtonPrimary" type="submit">Continue</button>
+        </form>
+        <div className="cl-footerAction">
+          <span className="cl-footerActionText">{isSignIn ? 'New to the collective?' : 'Already have an account?'}</span>
+          <Link className="cl-footerActionLink" href={isSignIn ? '/sign-up' : '/sign-in'}>
+            {isSignIn ? 'Create an account' : 'Sign in'}
+          </Link>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 function BrandMark() {
   return <img className="brand-mark" src={`${basePath}/infinite-vibes-logo.png`} alt="" aria-hidden="true" />;
 }
@@ -1398,6 +1435,9 @@ function App() {
   if (import.meta.env.MODE === 'test') {
     return <AccentTheme><WouterRouter base={basePath}>
       <Switch>
+        <Route path="/" component={Home} />
+        <Route path="/sign-in/*?" component={() => <TestAuthPage mode="sign-in" />} />
+        <Route path="/sign-up/*?" component={() => <TestAuthPage mode="sign-up" />} />
         <Route path="/dashboard" component={TestHQShell} />
         <Route path="/songs" component={TestHQShell} />
         <Route path="/releases" component={TestHQShell} />

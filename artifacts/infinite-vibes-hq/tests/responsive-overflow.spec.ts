@@ -9,7 +9,6 @@ const mobileShellViewports = [
   { width: 402, height: 860 },
   { width: 740, height: 360 },
 ];
-const hqShellTestUrl = `http://127.0.0.1:${process.env.HQ_TEST_PORT ?? 21384}/hq/dashboard`;
 
 async function expectNoHorizontalPageOverflow(page: import('@playwright/test').Page) {
   const dimensions = await page.evaluate(() => ({
@@ -91,6 +90,7 @@ for (const viewport of viewports) {
 
     test('sign-in labels, input, buttons, and footer action fit', async ({ page }) => {
       await page.goto('/hq/sign-in');
+      await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
       const card = page.locator('.cl-cardBox');
       await expect(card).toBeVisible({ timeout: 30_000 });
       await expect(card.locator('input, textarea, select').first()).toBeVisible({ timeout: 30_000 });
@@ -101,6 +101,7 @@ for (const viewport of viewports) {
 
     test('sign-up labels, input, buttons, and footer action fit', async ({ page }) => {
       await page.goto('/hq/sign-up');
+      await expect(page.getByRole('heading', { name: 'Join the collective' })).toBeVisible();
       const card = page.locator('.cl-cardBox');
       await expect(card).toBeVisible({ timeout: 30_000 });
       await expect(card.locator('input, textarea, select').first()).toBeVisible({ timeout: 30_000 });
@@ -142,7 +143,7 @@ for (const viewport of mobileShellViewports) {
     test.use({ viewport });
 
     test.beforeEach(async ({ page }) => {
-      await page.goto(hqShellTestUrl);
+      await page.goto('/hq/dashboard');
       await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
       await expectNoHorizontalPageOverflow(page);
     });

@@ -12,7 +12,7 @@ export default defineConfig({
   timeout: 45_000,
   use: {
     ...devices['Desktop Chrome'],
-    baseURL: process.env.TEST_BASE_URL ?? 'http://localhost:80',
+    baseURL: `http://127.0.0.1:${hqTestPort}`,
     launchOptions: {
       ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
         ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH }

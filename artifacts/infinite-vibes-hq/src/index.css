@@ -368,6 +368,17 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .landing-bottom span:last-child { display: flex; align-items: center; gap: 10px; color: var(--gold); }
 .auth-backdrop { width: 100%; min-width: 0; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 28px; padding: 28px 20px; background: radial-gradient(ellipse at 50% 10%, #e9e0d5 0, #f2eee6 52%, #e8e0d9 100%); }
 .auth-backdrop .auth-brand { align-self: center; margin-bottom: 2px; }
+.test-auth-card { box-sizing: border-box; width: min(100%, 440px); display: flex; flex-direction: column; gap: 22px; padding: clamp(18px, 6vw, 32px); color: #352d32; background: #faf7ef; border: 1px solid #d7ccc0; border-radius: 16px; }
+.test-auth-card .cl-headerTitle { margin: 0 0 8px; font-size: 28px; line-height: 1.2; }
+.test-auth-card .cl-headerSubtitle { margin: 0; color: #81767a; font-size: 14px; line-height: 1.45; }
+.test-auth-card .cl-form { display: flex; flex-direction: column; gap: 18px; width: 100%; min-width: 0; }
+.test-auth-card .cl-formField { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.test-auth-card .cl-formFieldLabel { font-size: 12px; font-weight: 600; }
+.test-auth-card .cl-formFieldInput { box-sizing: border-box; width: 100%; min-width: 0; min-height: 48px; padding: 0 12px; color: #352d32; background: #faf7ef; border: 1px solid #d7ccc0; border-radius: 10px; font: inherit; }
+.test-auth-card .cl-formButtonPrimary { box-sizing: border-box; width: 100%; min-height: 48px; padding: 8px 12px; color: #fffaf1; background: #966446; border: 0; border-radius: 10px; font: 600 14px var(--app-font-sans); white-space: normal; overflow-wrap: anywhere; }
+.test-auth-card .cl-footerAction { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; min-width: 0; padding-top: 16px; border-top: 1px solid #e4d9cf; text-align: center; }
+.test-auth-card .cl-footerActionText, .test-auth-card .cl-footerActionLink { min-width: 0; color: #81767a; font-size: 12px; overflow-wrap: anywhere; }
+.test-auth-card .cl-footerActionLink { color: #966446; font-weight: 600; }
 .access-card { width: min(100%, 440px); padding: 34px; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; background: var(--paper-light); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 24px 70px rgba(53, 45, 50, .12); }
 .access-card h1 { margin: 0; font-family: var(--app-font-serif); font-size: clamp(32px, 6vw, 44px); line-height: 1.06; color: var(--ink); }
 .access-card p { margin: 0; color: #68777a; line-height: 1.65; }
