@@ -16,6 +16,12 @@ export function visibleDriveGroups<T extends { key: string }>(groups: T[] | unde
   return groups?.filter((group) => !passed.has(group.key));
 }
 
+export function driveReviewRows<T extends { key: string }>(groups: T[] | undefined, passed: ReadonlySet<string>, notices: PassUndo[]) {
+  const undos = new Map(notices.map((notice) => [notice.key, notice]));
+  return groups?.filter((group) => !passed.has(group.key) || undos.has(group.key))
+    .map((group) => ({ group, undo: passed.has(group.key) ? undos.get(group.key) : undefined }));
+}
+
 export async function saveDriveGroupPass(account: Account, key: string, passed: boolean) {
   const keys = passedDriveGroupKeys(account.unsafeMetadata);
   if (passed) keys.add(key);

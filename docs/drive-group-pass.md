@@ -5,6 +5,9 @@ client-writable display preferences store passed group keys; these never grant
 access or change server-side file, song, import or assignment records.
 Passing does not delete files. Existing indexed-file browsing remains available.
 Undo is offered per pass for 10 seconds after the account save succeeds.
+Each Undo temporarily replaces its own suggestion in the review list, preserving
+the original ordering. It is not displayed above the list. Expiration removes
+that placeholder; Undo restores the suggestion in that position.
 
 ## Regression Guard
 **Covers:** A failed pass must not hide a group; Undo must restore only the
@@ -14,6 +17,8 @@ remove only the Undo notice, not restore the hidden suggestion.
 **What it checks:** The production visibility selector uses saved account
 preferences; pass and undo preserve unrelated keys/preferences; independent
 notices expire after their own deadlines; save rejection leaves visibility intact.
+Row-selector tests additionally assert original ordering with multiple passes,
+restoration in place, and the final group's Undo remaining available until expiry.
 
 ## Delivery
 

@@ -1,10 +1,32 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { addPassUndo, passedDriveGroupKeys, PASS_UNDO_MS, saveDriveGroupPass, unexpiredPassUndos, visibleDriveGroups } from '../src/lib/drive-pass-preference.ts';
+import { addPassUndo, driveReviewRows, passedDriveGroupKeys, PASS_UNDO_MS, saveDriveGroupPass, unexpiredPassUndos, visibleDriveGroups } from '../src/lib/drive-pass-preference.ts';
 
 function account(initial = {}) {
   return { id: 'owner', unsafeMetadata: initial, async update({ unsafeMetadata }) { this.unsafeMetadata = structuredClone(unsafeMetadata); } };
 }
+
+test('Undo replaces the passed row in place instead of moving above the list', () => {
+  const groups = ['a', 'b', 'c', 'd'].map((key) => ({ key }));
+  const passed = new Set(['b', 'd']);
+  const notices = addPassUndo(addPassUndo([], 'd', 'D', 0), 'b', 'B', 2000);
+  const rows = driveReviewRows(groups, passed, notices);
+  assert.deepEqual(rows.map(({ group }) => group.key), ['a', 'b', 'c', 'd']);
+  assert.deepEqual(rows.filter(({ undo }) => undo).map(({ group }) => group.key), ['b', 'd']);
+  const afterExpiry = driveReviewRows(groups, passed, unexpiredPassUndos(notices, PASS_UNDO_MS));
+  assert.deepEqual(afterExpiry.map(({ group }) => group.key), ['a', 'b', 'c']);
+  passed.delete('b');
+  const restored = driveReviewRows(groups, passed, notices.filter(({ key }) => key !== 'b'));
+  assert.deepEqual(restored.map(({ group }) => group.key), ['a', 'b', 'c', 'd']);
+  assert.equal(restored[1].undo, undefined);
+});
+
+test('the last passed row stays available for Undo until its notice expires', () => {
+  const groups = [{ key: 'only' }];
+  const notices = addPassUndo([], 'only', 'Only', 0);
+  assert.equal(driveReviewRows(groups, new Set(['only']), notices).length, 1);
+  assert.deepEqual(driveReviewRows(groups, new Set(['only']), []), []);
+});
 
 test('Pass persists across account reload; Undo restores only that group', async () => {
   const user = account({ driveIntroDismissed: true });

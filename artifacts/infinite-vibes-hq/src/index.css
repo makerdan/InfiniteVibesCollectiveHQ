@@ -1458,6 +1458,7 @@ html { font-size: 200%; }
 .review-panel .group-actions { gap: 6px; }
 .pass-undo-notice > span { min-width: 0; overflow-wrap: anywhere; }
 .pass-undo-notice .text-link { min-height: 44px; padding: 6px 12px; flex: none; }
+.group-list > .pass-undo-notice { margin-bottom: 0; min-height: 96px; }
 .drive-import-all-status { flex-basis: 100%; min-width: 0; overflow-wrap: anywhere; }
 .drive-import-all-status p { margin: 0 0 10px; }
 .drive-import-all-status details { margin-top: 12px; }
