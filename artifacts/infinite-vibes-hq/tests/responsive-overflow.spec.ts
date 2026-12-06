@@ -208,23 +208,18 @@ for (const viewport of mobileShellViewports) {
 
       await page.getByTestId('button-mobile-menu').click();
       const signOut = page.getByTestId('button-sign-out');
-      await signOut.scrollIntoViewIfNeeded();
       await expect(signOut).toBeVisible();
-      const controlBounds = await page.locator('.sidebar .nav-link, .sidebar .profile-row').evaluateAll((controls) =>
-        controls.map((control) => {
-          const rect = control.getBoundingClientRect();
-          return { left: rect.left, right: rect.right, height: rect.height };
-        }),
-      );
-      for (const bounds of controlBounds) {
-        expect(bounds.left).toBeGreaterThanOrEqual(-1);
-        expect(bounds.right).toBeLessThanOrEqual(viewport.width + 1);
-        expect(bounds.height).toBeGreaterThanOrEqual(44);
+      const controls = await page.locator('.sidebar .nav-link, .sidebar .profile-row').all();
+      for (const control of controls) {
+        await control.scrollIntoViewIfNeeded();
+        const bounds = await control.boundingBox();
+        expect(bounds).not.toBeNull();
+        expect(bounds!.x).toBeGreaterThanOrEqual(0);
+        expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(viewport.width);
+        expect(bounds!.y).toBeGreaterThanOrEqual(0);
+        expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(viewport.height);
+        expect(bounds!.height).toBeGreaterThanOrEqual(44);
       }
-      const signOutBounds = await signOut.boundingBox();
-      expect(signOutBounds).not.toBeNull();
-      expect(signOutBounds!.y).toBeGreaterThanOrEqual(0);
-      expect(signOutBounds!.y + signOutBounds!.height).toBeLessThanOrEqual(viewport.height);
       await expectNoHorizontalPageOverflow(page);
     });
   });

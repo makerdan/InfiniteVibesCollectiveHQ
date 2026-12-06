@@ -1046,6 +1046,7 @@ html { font-size: 200%; }
     min-height: 56px;
     padding-top: 10px;
     padding-bottom: 6px;
+    scroll-margin-bottom: 1px;
   }
 
   .app-shell .mobile-menu {
