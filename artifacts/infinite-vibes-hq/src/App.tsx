@@ -1381,7 +1381,6 @@ function DrivePage() {
   const [selectedFolder, setSelectedFolder] = useState<DriveFolder | null>(null);
   const [searchStarted, setSearchStarted] = useState(false);
   const [folderSearchKey, setFolderSearchKey] = useState('');
-  const [confirmFolder, setConfirmFolder] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
   const [assetFilter, setAssetFilter] = useState<'all' | 'unassigned'>('all');
   const [assetSearch, setAssetSearch] = useState('');
@@ -1423,21 +1422,6 @@ function DrivePage() {
     }
   };
   const searchFolders = (event: FormEvent) => { event.preventDefault(); setSelectedFolder(null); setStatusMessage(''); setSearchStarted(true); setFolderSearchKey(folderSearch.trim()); };
-  const startIndex = () => {
-    if (!selectedFolder) return;
-    indexer.mutate({ data: { folderId: selectedFolder.id } }, {
-      onSuccess: (result) => {
-        setConfirmFolder(false);
-        setStatusMessage(`${result.indexedFiles} files indexed across ${result.foldersVisited} folders.`);
-        queryClient.invalidateQueries({ queryKey: getListDriveAssetsQueryKey() });
-        queryClient.invalidateQueries({ queryKey: getListDriveGroupsQueryKey() });
-        queryClient.invalidateQueries({ queryKey: getGetDashboardQueryKey() });
-        queryClient.invalidateQueries({ queryKey: getListSongsQueryKey() });
-        queryClient.invalidateQueries({ predicate: (query) => typeof query.queryKey[0] === 'string' && /^\/api\/songs\/\d+$/.test(query.queryKey[0]) });
-      },
-      onError: () => { setConfirmFolder(false); setStatusMessage('Indexing could not be completed. Your Drive files were not changed. Try again.'); },
-    });
-  };
   const doImport = (group: DriveGroup) => importGroup.mutate({ groupKey: group.key, data: { title: group.title } }, {
     onSuccess: () => {
       setStatusMessage(`“${group.title}” was added to the song catalog.`);
@@ -1473,7 +1457,7 @@ function DrivePage() {
       {searchStarted && isAllowedFolderName && !foldersQuery.isFetching && foldersQuery.isError && <ErrorState onRetry={() => foldersQuery.refetch()} message="Couldn’t search Drive folders. Check the integration and try again." />}
       {searchStarted && isAllowedFolderName && !foldersQuery.isFetching && !foldersQuery.isError && foldersQuery.data?.length === 0 && <div className="folder-empty">No <b>Tracks (All) - WAV Files</b> folder was found under <b>Infinite Vibes Collective / Tracks (All)</b> in this Drive account.</div>}
       {foldersQuery.data && foldersQuery.data.length > 0 && <div className="folder-results"><div className="result-label">{foldersQuery.data.length} MATCHING {foldersQuery.data.length === 1 ? 'FOLDER' : 'FOLDERS'}</div>{foldersQuery.data.map((folder) => <div className={`folder-result-wrap ${selectedFolder?.id === folder.id ? 'folder-selected' : ''}`} key={folder.id}><button className="folder-result-button" onClick={() => { setSelectedFolder(folder); setStatusMessage(''); }} data-testid={`button-select-folder-${folder.id}`}><span className="folder-icon"><Folder size={17} /></span><span className="folder-result-copy"><b>{folder.name}</b><small>Infinite Vibes Collective / Tracks (All){folder.modifiedTime ? ` · Changed ${new Date(folder.modifiedTime).toLocaleDateString()}` : ''}</small></span>{selectedFolder?.id === folder.id && <CheckCircle2 size={17} className="selected-check" />}</button><a href={folder.webViewLink} target="_blank" rel="noreferrer" className="folder-open" aria-label={`Open ${folder.name} in Drive`} data-testid={`link-folder-${folder.id}`}><ArrowRight size={14} /></a></div>)}</div>}
-      {selectedFolder && <div className="selected-folder-summary"><div><span className="section-eyebrow">SELECTED SOURCE</span><strong><Folder size={16} /> {selectedFolder.name}</strong><small>Within Infinite Vibes Collective / Tracks (All). Indexing reads file metadata only and never moves, renames, or removes Drive files.</small></div><button className="btn btn-copper" onClick={() => setConfirmFolder(true)} disabled={indexer.isPending} data-testid="button-index-folder">{indexer.isPending ? <LoaderCircle className="spin" size={15} /> : <Activity size={15} />} Index this folder <ArrowRight size={14} /></button></div>}
+      {selectedFolder && <div className="selected-folder-summary"><div><span className="section-eyebrow">SELECTED SOURCE</span><strong><Folder size={16} /> {selectedFolder.name}</strong><small>Within Infinite Vibes Collective / Tracks (All). Use Refresh from Drive to update the index.</small></div></div>}
     </section>
     <section className="drive-step-panel review-panel">
       <div className="step-heading"><span className="step-number">02</span><div><span className="section-eyebrow">REVIEW BEFORE IMPORT</span><h2>Suggested song groups</h2><p>Each import creates one app-side song record and links its files. Originals stay put.</p></div><span className="read-only-seal"><ShieldCheck size={13} /> READ ONLY</span></div>
@@ -1484,7 +1468,6 @@ function DrivePage() {
       <div className="asset-browser-tools"><div className="catalog-search"><Search size={15} /><input value={assetSearch} onChange={(e) => setAssetSearch(e.target.value)} placeholder="Search indexed files…" aria-label="Search indexed files" data-testid="input-search-drive-assets" /></div><div className="segmented"><button className={assetFilter === 'all' ? 'segment-active' : ''} onClick={() => setAssetFilter('all')} data-testid="button-filter-all-assets">All files</button><button className={assetFilter === 'unassigned' ? 'segment-active' : ''} onClick={() => setAssetFilter('unassigned')} data-testid="button-filter-unassigned">Unlinked</button></div></div>
       {assetsQuery.isLoading ? <div className="skeleton skeleton-table" /> : assetsQuery.isError ? <ErrorState onRetry={() => assetsQuery.refetch()} /> : !assetsQuery.data?.length ? <EmptyState icon={HardDrive} title="No indexed files yet" text="Files appear after a Drive folder has been indexed." /> : <div className="drive-asset-list">{assetsQuery.data.map((asset) => <div className="drive-asset-row" key={asset.id}><AssetRow asset={asset} />{!asset.assignedSongId && <div className="asset-assign"><label htmlFor={`assign-${asset.id}`}>LINK TO CATALOG</label><div className="select-wrap"><select id={`assign-${asset.id}`} value="" onChange={(e) => assignToSong(asset.id, e.target.value)} disabled={assign.isPending || !songsQuery.data?.length} data-testid={`select-asset-song-${asset.id}`}><option value="">{songsQuery.data?.length ? 'Choose a song…' : 'No songs available'}</option>{songsQuery.data?.map((song) => <option key={song.id} value={song.id}>{song.title}</option>)}</select><ChevronDown size={13} /></div></div>}</div>)}</div>}
     </section>
-      {confirmFolder && selectedFolder && <div className="modal-scrim" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setConfirmFolder(false); }}><div className="modal-card confirm-card" role="dialog" aria-modal="true" aria-labelledby="index-confirm-title"><div className="modal-top"><span className="modal-kicker">SAFE INDEXING</span><button className="icon-button" onClick={() => setConfirmFolder(false)} aria-label="Close" data-testid="button-close-index-confirm"><X size={17} /></button></div><span className="confirm-icon"><ShieldCheck size={22} /></span><h2 id="index-confirm-title">Read, never rearrange.</h2><p className="modal-description">Index <b>Infinite Vibes Collective / Tracks (All) / {selectedFolder.name}</b> and its nested folders? This reads filenames and file details only. Your Drive originals will not be moved, renamed, or deleted.</p><div className="modal-actions"><button className="btn btn-quiet" onClick={() => setConfirmFolder(false)} data-testid="button-cancel-index">Not now</button><button className="btn btn-copper" onClick={startIndex} disabled={indexer.isPending} data-testid="button-confirm-index">{indexer.isPending ? <LoaderCircle className="spin" size={15} /> : <ShieldCheck size={15} />} Index safely</button></div></div></div>}
   </Shell>;
 }
 

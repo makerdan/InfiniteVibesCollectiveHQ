@@ -31,7 +31,8 @@ The button is labeled **Refresh from Drive**. Synchronization removes app-side
 metadata and file-to-song links for originals no longer in the selected source.
 Song titles, lyrics, creative assets, releases and Drive originals are unchanged.
 Renaming a Drive file does not rename its associated song record.
-The same reconciliation runs through **Index this folder**.
+**Refresh from Drive** is the single indexing action; the redundant
+**Index this folder** button and its confirmation dialog were removed.
 
 The backend collects a validated complete listing under a per-folder transaction
 lock, upserts by stable Drive ID, prunes only that root's absent IDs, and records
