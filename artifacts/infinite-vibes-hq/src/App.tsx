@@ -11,8 +11,9 @@ import {
   X, CalendarDays, ExternalLink, Save, Globe2, Eye, EyeOff, Trash2, RefreshCw,
 } from 'lucide-react';
 import { Link, Redirect, Route, Switch, Router as WouterRouter, useLocation, useRoute } from 'wouter';
+import { refreshDrive } from './lib/refresh-drive';
 import {
-  getFindDriveFoldersQueryKey, getGetAdminStatusQueryKey, getGetDashboardQueryKey, getGetReleaseQueryKey, getGetSongQueryKey, getListCreativeAssetsQueryKey, getListDriveAssetsQueryKey,
+  getFindDriveFoldersQueryKey, getFindDriveFoldersQueryOptions, getGetAdminStatusQueryKey, getGetDashboardQueryKey, getGetReleaseQueryKey, getGetSongQueryKey, getListCreativeAssetsQueryKey, getListDriveAssetsQueryKey,
   getListDriveGroupsQueryKey, getListReleasesQueryKey, getListReleasesQueryOptions, getListSongLyricsQueryKey, getListSongLyricsQueryOptions, getListSongsQueryKey, useAssignDriveAsset,
   useCreateSong, useFindDriveFolders, useGetAdminStatus, useGetDashboard, useGetSong, useHealthCheck,
   useImportDriveGroup, useIndexDriveFolder, useListDriveAssets, useListDriveGroups,
@@ -1373,17 +1374,26 @@ function DrivePage() {
     setRefreshing(true);
     setStatusMessage('');
     try {
-      const results = await Promise.all([
-        assetsQuery.refetch(),
-        groupsQuery.refetch(),
-        songsQuery.refetch(),
-        ...(searchStarted && isAllowedFolderName ? [foldersQuery.refetch()] : []),
-      ]);
-      setStatusMessage(results.some((result) => result.isError)
-        ? 'Could not refresh all Drive index data. Please try again.'
-        : 'Drive index refreshed. To check for new files in Google Drive, use Index this folder.');
-    } catch {
-      setStatusMessage('Could not refresh the Drive index. Please try again.');
+      const { folder, result } = await refreshDrive({
+        selectedFolder,
+        findFolders: () => queryClient.fetchQuery({
+          ...getFindDriveFoldersQueryOptions({ name: 'Tracks (All) - WAV Files' }),
+          staleTime: 0,
+        }),
+        indexFolder: (folderId) => indexer.mutateAsync({ data: { folderId } }),
+        reload: async () => {
+          await Promise.all([
+            queryClient.invalidateQueries({ queryKey: getListDriveAssetsQueryKey() }, { throwOnError: true }),
+            queryClient.invalidateQueries({ queryKey: getListDriveGroupsQueryKey() }, { throwOnError: true }),
+            queryClient.invalidateQueries({ queryKey: getGetDashboardQueryKey() }),
+            songsQuery.refetch({ throwOnError: true }),
+          ]);
+        },
+      });
+      setSelectedFolder(folder);
+      setStatusMessage(`Refresh complete: ${result.indexedFiles} files indexed across ${result.foldersVisited} folders. Drive originals were not changed.`);
+    } catch (error) {
+      setStatusMessage(`Could not complete refresh. ${error instanceof Error && (error.message.includes('approved WAV folder') || error.message.includes('WAV folder was not found')) ? error.message : 'Please try again. Drive originals were not changed.'}`);
     } finally {
       setRefreshing(false);
     }
