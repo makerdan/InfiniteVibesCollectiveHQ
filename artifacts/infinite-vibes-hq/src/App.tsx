@@ -377,7 +377,7 @@ function ShellFrame({
           <div className="topbar-right"><span className="system-state"><i /> PRIVATE ARCHIVE</span><span className="topbar-divider" /><span className="today-stamp">{new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span></div>
         </header>
         <main className="page-content">
-          <div className="page-heading"><div><p className="eyebrow">{kicker}</p><h1>{title}</h1></div>{showHeadingMark && <div className="heading-mark">IVC <span>·</span> 01</div>}</div>
+          <div className="page-heading"><div>{kicker && <p className="eyebrow">{kicker}</p>}<h1>{title}</h1></div>{showHeadingMark && <div className="heading-mark">IVC <span>·</span> 01</div>}</div>
           {children}
         </main>
         <footer className="shell-footer"><span>INFINITE VIBES COLLECTIVE</span><span>STUDIO ARCHIVE <b>·</b> 01</span></footer>
@@ -472,11 +472,11 @@ function SectionHeader({ eyebrow, title, trailing }: { eyebrow?: string; title: 
 
 function DashboardPage() {
   const { data, isLoading, isError, refetch } = useGetDashboard();
-  if (isLoading) return <Shell title="Overview" kicker="The collection, at a glance"><PageLoading /></Shell>;
-  if (isError || !data) return <Shell title="Overview" kicker="The collection, at a glance"><ErrorState onRetry={() => refetch()} /></Shell>;
+  if (isLoading) return <Shell title="Overview" kicker=""><PageLoading /></Shell>;
+  if (isError || !data) return <Shell title="Overview" kicker=""><ErrorState onRetry={() => refetch()} /></Shell>;
   const bytes = data.totalDriveBytes >= 1_000_000_000 ? `${(data.totalDriveBytes / 1_000_000_000).toFixed(1)} GB` : data.totalDriveBytes >= 1_000_000 ? `${(data.totalDriveBytes / 1_000_000).toFixed(1)} MB` : `${(data.totalDriveBytes / 1000).toFixed(0)} KB`;
   return (
-    <Shell title="Overview" kicker="The collection, at a glance">
+    <Shell title="Overview" kicker="">
       <section className="dashboard-intro dashboard-photo-hero enter">
         <div className="intro-art"><img src={`${basePath}/infinite-vibes-studio-hero.jpeg`} alt="Infinite Vibes Collective lettering in a recording studio" /></div>
       </section>
