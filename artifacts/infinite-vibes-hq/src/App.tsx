@@ -269,6 +269,7 @@ function ShellFrame({
   const [mobileOpen, setMobileOpen] = useState(false);
   const sidebarRef = useRef<HTMLElement>(null);
   const initials = `${user?.firstName?.[0] ?? 'I'}${user?.lastName?.[0] ?? 'V'}`;
+  const showHeadingMark = location !== '/dashboard';
   const closeMobileMenu = () => {
     setMobileOpen(false);
     requestAnimationFrame(() => {
@@ -376,7 +377,7 @@ function ShellFrame({
           <div className="topbar-right"><span className="system-state"><i /> PRIVATE ARCHIVE</span><span className="topbar-divider" /><span className="today-stamp">{new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span></div>
         </header>
         <main className="page-content">
-          <div className="page-heading"><div><p className="eyebrow">{kicker}</p><h1>{title}</h1></div><div className="heading-mark">IVC <span>·</span> 01</div></div>
+          <div className="page-heading"><div><p className="eyebrow">{kicker}</p><h1>{title}</h1></div>{showHeadingMark && <div className="heading-mark">IVC <span>·</span> 01</div>}</div>
           {children}
         </main>
         <footer className="shell-footer"><span>INFINITE VIBES COLLECTIVE</span><span>STUDIO ARCHIVE <b>·</b> 01</span></footer>
