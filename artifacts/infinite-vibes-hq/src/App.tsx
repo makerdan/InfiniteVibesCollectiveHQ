@@ -183,10 +183,10 @@ function Home() {
         </div>
         <div className="hero-art enter-delay" aria-label="Abstract sound archive artwork">
           <div className="art-rings"><span /><span /><span /><span /></div>
-          <div className="art-disc"><div className="disc-label"><span>IVC</span><small>VOL. 01<br />ARCHIVE</small></div></div>
+          <div className="art-disc"><div className="disc-label"><span>IVC</span><small>ARCHIVE</small></div></div>
           <div className="art-note art-note-one">SIDE A <span>◇</span></div>
           <div className="art-note art-note-two"><AudioLines size={18} /><span>IN THE MAKING</span></div>
-          <span className="art-index">FIG. 001 — COLLECTIVE SOUND</span>
+          <span className="art-index">COLLECTIVE SOUND</span>
         </div>
       </div>
       <div className="landing-bottom">
@@ -274,7 +274,6 @@ function ShellFrame({
   const [mobileOpen, setMobileOpen] = useState(false);
   const sidebarRef = useRef<HTMLElement>(null);
   const initials = `${user?.firstName?.[0] ?? 'I'}${user?.lastName?.[0] ?? 'V'}`;
-  const showHeadingMark = location !== '/dashboard';
   const closeMobileMenu = () => {
     setMobileOpen(false);
     requestAnimationFrame(() => {
@@ -382,10 +381,10 @@ function ShellFrame({
           <div className="topbar-right"><span className="system-state"><i /> PRIVATE ARCHIVE</span><span className="topbar-divider" /><span className="today-stamp">{new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span></div>
         </header>
         <main className="page-content">
-          <div className="page-heading"><div>{kicker && <p className="eyebrow">{kicker}</p>}<h1>{title}</h1></div>{showHeadingMark && <div className="heading-mark">IVC <span>·</span> 01</div>}</div>
+          <div className="page-heading"><div>{kicker && <p className="eyebrow">{kicker}</p>}<h1>{title}</h1></div></div>
           {children}
         </main>
-        <footer className="shell-footer"><span>INFINITE VIBES COLLECTIVE</span><span>STUDIO ARCHIVE <b>·</b> 01</span></footer>
+        <footer className="shell-footer"><span>INFINITE VIBES COLLECTIVE</span><span>STUDIO ARCHIVE</span></footer>
       </div>
     </div>
   );
@@ -1496,7 +1495,7 @@ function SettingsPage() {
       <section className="panel settings-panel"><SectionHeader eyebrow="CONNECTED SERVICES" title="Integration status" /><div className="integration-row"><span className="integration-icon"><HardDrive size={18} /></span><div><b>Google Drive</b><small>Folder search is available on demand · originals remain in Drive</small></div><span className="integration-state drive-on-demand">ON DEMAND</span></div><div className="integration-row"><span className="integration-icon health-icon"><Activity size={18} /></span><div><b>HQ service</b><small>{health.isLoading ? 'Checking availability…' : health.isError ? 'Could not confirm service status' : `Service status: ${healthValue}`}</small></div><button className={`service-state ${health.isError ? 'service-error' : ''}`} onClick={() => health.refetch()} data-testid="button-refresh-health">{health.isLoading ? <LoaderCircle size={13} className="spin" /> : <><i /> {health.isError ? 'Retry' : 'Available'}</>}</button></div><div className="integration-footnote"><ShieldCheck size={14} /><p>Drive actions in HQ read file metadata and create catalog links only. We do not reorganize your Drive.</p></div></section>
       <section className="panel settings-panel"><SectionHeader eyebrow="YOUR WORKSPACE" title="HQ accent color" /><p className="accent-description">Choose the highlight color used by shared buttons, links, and page details.</p><div className="accent-options" role="radiogroup" aria-label="HQ accent color">{ACCENT_OPTIONS.map((option, index) => <button key={option.id} type="button" role="radio" aria-checked={accent === option.id} tabIndex={accent === option.id ? 0 : -1} className={`accent-option ${accent === option.id ? 'accent-option-selected' : ''}`} onClick={() => chooseAccent(option.id)} onKeyDown={(event) => { if (event.key === 'ArrowRight' || event.key === 'ArrowDown' || event.key === 'ArrowLeft' || event.key === 'ArrowUp') { event.preventDefault(); const direction = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1; const next = ACCENT_OPTIONS[(index + direction + ACCENT_OPTIONS.length) % ACCENT_OPTIONS.length]; chooseAccent(next.id); document.querySelector<HTMLButtonElement>(`[data-testid="button-accent-${next.id}"]`)?.focus(); } }} data-testid={`button-accent-${option.id}`}><span className="accent-swatch" style={{ backgroundColor: option.color }} aria-hidden="true">{accent === option.id && <Check size={15} />}</span><span>{option.name}</span></button>)}</div>{accentSaveError && <p className="accent-save-error" role="status">The color is active, but this browser could not save it for reloads.</p>}</section>
     </div>
-    <div className="settings-foot">NO EXTRA LAYERS. NO SURPRISES. <span>IVC / HQ / 01</span></div>
+    <div className="settings-foot">NO EXTRA LAYERS. NO SURPRISES. <span>IVC / HQ</span></div>
   </Shell>;
 }
 
