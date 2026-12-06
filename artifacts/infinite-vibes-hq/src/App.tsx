@@ -700,8 +700,8 @@ function ReleasesPage() {
   const [sort, setSort] = useState<NonNullable<ListReleasesParams['sort']>>(() => readReleaseFilters(window.location.search).sort);
   const [page, setPage] = useState(1);
   const [pageInput, setPageInput] = useState('1');
-  const pageSize = 24;
-  useEffect(() => { setPage(1); setPageInput('1'); }, [search, type, status, dateFrom, dateTo, sort]);
+  const [pageSize, setPageSize] = useState(24);
+  useEffect(() => { setPage(1); setPageInput('1'); }, [search, type, status, dateFrom, dateTo, sort, pageSize]);
   useEffect(() => { setPageInput(String(page)); }, [page]);
   const releaseQuery = useMemo<ListReleasesParams>(() => ({
     search: search.trim() || undefined,
@@ -712,7 +712,7 @@ function ReleasesPage() {
     sort,
     page,
     pageSize,
-  }), [search, type, status, dateFrom, dateTo, sort, page]);
+  }), [search, type, status, dateFrom, dateTo, sort, page, pageSize]);
   const hasFilters = Boolean(releaseQuery.search || type || status || dateFrom || dateTo);
   const invalidDateRange = Boolean(dateFrom && dateTo && dateFrom > dateTo);
   const releases = useListReleases(releaseQuery, { query: { enabled: !invalidDateRange, queryKey: getListReleasesQueryKey(releaseQuery) } });
@@ -846,6 +846,7 @@ function ReleasesPage() {
       <nav className="release-pagination" aria-label="Release pages">
         <span className="release-pagination-count">Showing {firstResult}–{lastResult} of {releaseCount} {hasFilters ? 'matching ' : ''}releases</span>
         <div className="release-pagination-controls">
+          <label className="release-page-size"><span>Per page</span><select value={pageSize} onChange={(e) => { setPage(1); setPageSize(Number(e.target.value)); }} aria-label="Releases per page" data-testid="select-release-page-size"><option value={12}>12</option><option value={24}>24</option><option value={48}>48</option><option value={100}>100</option></select></label>
           <button className="btn btn-outline" onClick={() => setPage((current) => Math.max(1, current - 1))} disabled={page <= 1} aria-label="Previous release page" data-testid="button-previous-release-page"><ArrowLeft size={14} /> Previous</button>
           <form className="release-page-jump" onSubmit={jumpToPage} noValidate>
             <label htmlFor="release-page-number">Go to page</label>
