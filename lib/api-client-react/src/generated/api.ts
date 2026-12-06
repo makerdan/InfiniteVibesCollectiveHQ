@@ -3192,6 +3192,107 @@ export const useImportDriveGroup = <TError = ErrorType<void>,
       return useMutation(getImportDriveGroupMutationOptions(options), queryClient);
     }
 
+export const getStreamDriveAudioUrl = (assetId: string,) => {
+
+
+
+
+  return `/api/drive/assets/${assetId}/audio`
+}
+
+/**
+ * @summary Stream an indexed audio original to the authenticated HQ admin
+ */
+export const streamDriveAudio = async (assetId: string, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getStreamDriveAudioUrl(assetId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getStreamDriveAudioQueryKey = (assetId: string,) => {
+    return [
+    `/api/drive/assets/${assetId}/audio`
+    ] as const;
+    }
+
+
+export const getStreamDriveAudioQueryOptions = <TData = Awaited<ReturnType<typeof streamDriveAudio>>, TError = ErrorType<void>>(assetId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof streamDriveAudio>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStreamDriveAudioQueryKey(assetId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof streamDriveAudio>>> = ({ signal }) => streamDriveAudio(assetId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: assetId !== null && assetId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof streamDriveAudio>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StreamDriveAudioQueryResult = NonNullable<Awaited<ReturnType<typeof streamDriveAudio>>>
+export type StreamDriveAudioQueryError = ErrorType<void>
+
+
+export function useStreamDriveAudio<TData = Awaited<ReturnType<typeof streamDriveAudio>>, TError = ErrorType<void>>(
+ assetId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof streamDriveAudio>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof streamDriveAudio>>,
+          TError,
+          Awaited<ReturnType<typeof streamDriveAudio>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStreamDriveAudio<TData = Awaited<ReturnType<typeof streamDriveAudio>>, TError = ErrorType<void>>(
+ assetId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof streamDriveAudio>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof streamDriveAudio>>,
+          TError,
+          Awaited<ReturnType<typeof streamDriveAudio>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStreamDriveAudio<TData = Awaited<ReturnType<typeof streamDriveAudio>>, TError = ErrorType<void>>(
+ assetId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof streamDriveAudio>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Stream an indexed audio original to the authenticated HQ admin
+ */
+
+export function useStreamDriveAudio<TData = Awaited<ReturnType<typeof streamDriveAudio>>, TError = ErrorType<void>>(
+ assetId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof streamDriveAudio>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStreamDriveAudioQueryOptions(assetId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getAssignDriveAssetUrl = (assetId: string,) => {
 
 

@@ -42,7 +42,7 @@ The public Infinite Vibes Collective website and private music headquarters live
 ## Architecture decisions
 
 - The server grants catalog access only to the verified Clerk account matching `HQ_ADMIN_EMAIL`; the address is environment configuration, never source code.
-- Google Drive remains the source of originals. The app reads metadata and links catalog records; it never moves, renames, deletes, or copies Drive files.
+- Google Drive remains the source of originals. The app reads metadata, links catalog records, and streams private audio previews; it never moves, renames, deletes, or stores copies of Drive files.
 - Drive indexing is limited to two exact sources: `Infinite Vibes Collective / Tracks (All) / Tracks (All) - WAV Files` for audio, and `Infinite Vibes Collective / Website Images / Tracks Cover Art` for images only.
 - The WAV scan indexed 168 files and produced 143 review groups, 19 of which contain multiple files. None are linked to songs yet.
 - The cover-art scan indexed 199 images as unlinked review candidates and skipped one MP4. Creative assets now has a review queue for the working candidates; artwork classification, links, and archiving happen only after an explicit admin action. Music videos must be linked individually; the server verifies each file is inside the Infinite Vibes Collective Drive folder and never downloads or changes originals.

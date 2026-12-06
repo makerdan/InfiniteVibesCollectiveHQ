@@ -50,6 +50,7 @@ export const GetDashboardResponse = zod.object({
   "kind": zod.enum(['audio', 'video', 'image', 'document', 'other']),
   "sizeBytes": zod.int(),
   "webViewLink": zod.string(),
+  "parentFolderUrl": zod.string().nullable().describe('Containing folder from the last successful index; null when unknown.'),
   "modifiedTime": zod.coerce.date().nullable(),
   "suggestedTitle": zod.string(),
   "assignedSongId": zod.int().nullable(),
@@ -181,6 +182,7 @@ export const GetSongResponse = zod.object({
   "kind": zod.enum(['audio', 'video', 'image', 'document', 'other']),
   "sizeBytes": zod.int(),
   "webViewLink": zod.string(),
+  "parentFolderUrl": zod.string().nullable().describe('Containing folder from the last successful index; null when unknown.'),
   "modifiedTime": zod.coerce.date().nullable(),
   "suggestedTitle": zod.string(),
   "assignedSongId": zod.int().nullable(),
@@ -1015,6 +1017,7 @@ export const ListDriveAssetsResponseItem = zod.object({
   "kind": zod.enum(['audio', 'video', 'image', 'document', 'other']),
   "sizeBytes": zod.int(),
   "webViewLink": zod.string(),
+  "parentFolderUrl": zod.string().nullable().describe('Containing folder from the last successful index; null when unknown.'),
   "modifiedTime": zod.coerce.date().nullable(),
   "suggestedTitle": zod.string(),
   "assignedSongId": zod.int().nullable(),
@@ -1041,6 +1044,7 @@ export const ListDriveGroupsResponseItem = zod.object({
   "kind": zod.enum(['audio', 'video', 'image', 'document', 'other']),
   "sizeBytes": zod.int(),
   "webViewLink": zod.string(),
+  "parentFolderUrl": zod.string().nullable().describe('Containing folder from the last successful index; null when unknown.'),
   "modifiedTime": zod.coerce.date().nullable(),
   "suggestedTitle": zod.string(),
   "assignedSongId": zod.int().nullable(),
@@ -1089,12 +1093,30 @@ export const ImportDriveGroupResponse = zod.object({
   "kind": zod.enum(['audio', 'video', 'image', 'document', 'other']),
   "sizeBytes": zod.int(),
   "webViewLink": zod.string(),
+  "parentFolderUrl": zod.string().nullable().describe('Containing folder from the last successful index; null when unknown.'),
   "modifiedTime": zod.coerce.date().nullable(),
   "suggestedTitle": zod.string(),
   "assignedSongId": zod.int().nullable(),
   "assignedSongTitle": zod.string().nullable()
 }))
 })
+
+
+/**
+ * @summary Stream an indexed audio original to the authenticated HQ admin
+ */
+export const streamDriveAudioPathAssetIdRegExp = new RegExp('^[A-Za-z0-9_-]{1,256}$');
+
+
+export const StreamDriveAudioParams = zod.object({
+  "assetId": zod.coerce.string().regex(streamDriveAudioPathAssetIdRegExp)
+})
+
+export const StreamDriveAudioHeader = zod.object({
+  "Range": zod.string().optional().describe('One HTTP byte range, including open-ended or suffix ranges.')
+})
+
+export const StreamDriveAudioResponse = zod.unknown()
 
 
 /**
@@ -1115,6 +1137,7 @@ export const AssignDriveAssetResponse = zod.object({
   "kind": zod.enum(['audio', 'video', 'image', 'document', 'other']),
   "sizeBytes": zod.int(),
   "webViewLink": zod.string(),
+  "parentFolderUrl": zod.string().nullable().describe('Containing folder from the last successful index; null when unknown.'),
   "modifiedTime": zod.coerce.date().nullable(),
   "suggestedTitle": zod.string(),
   "assignedSongId": zod.int().nullable(),

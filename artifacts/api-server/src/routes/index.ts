@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import healthRouter from "./health";
 import songsRouter from "./songs";
 import driveRouter from "./drive";
+import driveAudioRouter from "./driveAudio";
 import authRouter from "./auth";
 import lyricsRouter from "./lyrics";
 import releasesRouter from "./releases";
@@ -15,6 +16,8 @@ const router: IRouter = Router();
 router.use(healthRouter);
 router.use(authRouter);
 router.use(websitePublicRouter);
+// Audio has the same admin gate inside its router (including range and HEAD requests).
+router.use(driveAudioRouter);
 router.use(requireAdmin);
 router.use(websiteAdminRouter);
 router.use(songsRouter);

@@ -13,6 +13,8 @@ import {
 import { Link, Redirect, Route, Switch, Router as WouterRouter, useLocation, useRoute } from 'wouter';
 import { refreshDrive } from './lib/refresh-drive';
 import { isDriveIntroDismissed, saveDriveIntroPreference } from './lib/drive-intro-preference';
+import { DriveGroupCard } from './components/DriveGroupCard';
+import { DriveReviewAudio, useDriveReviewAudio } from './components/DriveReviewAudio';
 import {
   getFindDriveFoldersQueryKey, getFindDriveFoldersQueryOptions, getGetAdminStatusQueryKey, getGetDashboardQueryKey, getGetReleaseQueryKey, getGetSongQueryKey, getListCreativeAssetsQueryKey, getListDriveAssetsQueryKey,
   getListDriveGroupsQueryKey, getListReleasesQueryKey, getListReleasesQueryOptions, getListSongLyricsQueryKey, getListSongLyricsQueryOptions, getListSongsQueryKey, useAssignDriveAsset,
@@ -1390,6 +1392,8 @@ function DrivePage() {
   const importGroup = useImportDriveGroup();
   const assetsQuery = useListDriveAssets({ search: assetSearch.trim() || undefined, unassigned: assetFilter === 'unassigned' ? true : undefined, limit: 500 });
   const groupsQuery = useListDriveGroups({ query: { enabled: true, queryKey: getListDriveGroupsQueryKey() } });
+  const reviewFiles = useMemo(() => groupsQuery.data?.flatMap((group) => group.files), [groupsQuery.data]);
+  const reviewAudio = useDriveReviewAudio(reviewFiles);
   const songsQuery = useListSongs({ limit: 200 });
   const assign = useAssignDriveAsset();
   const refreshDrivePage = async () => {
@@ -1461,7 +1465,8 @@ function DrivePage() {
     </section>
     <section className="drive-step-panel review-panel">
       <div className="step-heading"><span className="step-number">02</span><div><span className="section-eyebrow">REVIEW BEFORE IMPORT</span><h2>Suggested song groups</h2><p>Each import creates one app-side song record and links its files. Originals stay put.</p></div><span className="read-only-seal"><ShieldCheck size={13} /> READ ONLY</span></div>
-      {groupsQuery.isLoading ? <div className="group-skeleton"><div /><div /></div> : groupsQuery.isError ? <ErrorState onRetry={() => groupsQuery.refetch()} message="Couldn’t load suggested groups. Index a folder or try again." /> : !groupsQuery.data?.length ? <EmptyState icon={AudioLines} title="No groups to review" text="Once a folder is indexed, likely song groupings will appear here for careful review." /> : <div className="group-list">{groupsQuery.data.map((group) => <DriveGroupCard key={group.key} group={group} pending={importGroup.isPending} onImport={() => doImport(group)} />)}</div>}
+      <DriveReviewAudio player={reviewAudio} />
+      {groupsQuery.isLoading ? <div className="group-skeleton"><div /><div /></div> : groupsQuery.isError ? <ErrorState onRetry={() => groupsQuery.refetch()} message="Couldn’t load suggested groups. Index a folder or try again." /> : !groupsQuery.data?.length ? <EmptyState icon={AudioLines} title="No groups to review" text="Once a folder is indexed, likely song groupings will appear here for careful review." /> : <div className="group-list">{groupsQuery.data.map((group) => <DriveGroupCard key={group.key} group={group} pending={importGroup.isPending} onImport={() => doImport(group)} onPlay={reviewAudio.play} activeTrackId={reviewAudio.state.track?.id} playing={reviewAudio.state.playing} loading={reviewAudio.state.loading} />)}</div>}
     </section>
     <section className="drive-step-panel asset-browser">
       <div className="step-heading"><span className="step-number">03</span><div><span className="section-eyebrow">INDEXED ORIGINALS</span><h2>Browse files & link records</h2></div></div>
@@ -1469,11 +1474,6 @@ function DrivePage() {
       {assetsQuery.isLoading ? <div className="skeleton skeleton-table" /> : assetsQuery.isError ? <ErrorState onRetry={() => assetsQuery.refetch()} /> : !assetsQuery.data?.length ? <EmptyState icon={HardDrive} title="No indexed files yet" text="Files appear after a Drive folder has been indexed." /> : <div className="drive-asset-list">{assetsQuery.data.map((asset) => <div className="drive-asset-row" key={asset.id}><AssetRow asset={asset} />{!asset.assignedSongId && <div className="asset-assign"><label htmlFor={`assign-${asset.id}`}>LINK TO CATALOG</label><div className="select-wrap"><select id={`assign-${asset.id}`} value="" onChange={(e) => assignToSong(asset.id, e.target.value)} disabled={assign.isPending || !songsQuery.data?.length} data-testid={`select-asset-song-${asset.id}`}><option value="">{songsQuery.data?.length ? 'Choose a song…' : 'No songs available'}</option>{songsQuery.data?.map((song) => <option key={song.id} value={song.id}>{song.title}</option>)}</select><ChevronDown size={13} /></div></div>}</div>)}</div>}
     </section>
   </Shell>;
-}
-
-function DriveGroupCard({ group, pending, onImport }: { group: DriveGroup; pending: boolean; onImport: () => void }) {
-  const [expanded, setExpanded] = useState(false);
-  return <article className="group-card" data-testid={`card-drive-group-${group.key}`}><div className="group-card-main"><span className="group-wave"><AudioLines size={19} /></span><div className="group-copy"><span className="group-kicker">SUGGESTED SONG GROUP</span><h3>{group.title}</h3><div className="group-counts"><span>{group.fileCount} {group.fileCount === 1 ? 'file' : 'files'}</span>{group.audioCount > 0 && <span><AudioLines size={12} /> {group.audioCount} audio</span>}{group.videoCount > 0 && <span><FileVideo2 size={12} /> {group.videoCount} video</span>}{group.imageCount > 0 && <span><FileImage size={12} /> {group.imageCount} image</span>}{group.otherCount > 0 && <span>{group.otherCount} other</span>}</div></div><div className="group-actions"><button className="btn btn-quiet" onClick={() => setExpanded((v) => !v)} data-testid={`button-review-group-${group.key}`}>{expanded ? 'Hide files' : group.fileCount === 1 ? 'Review File' : 'Review files'} <ChevronDown className={expanded ? 'rotate' : ''} size={14} /></button><button className="btn btn-copper" onClick={onImport} disabled={pending} data-testid={`button-import-group-${group.key}`}>{pending ? <LoaderCircle className="spin" size={14} /> : <Plus size={14} />} {group.fileCount === 1 ? 'Import File' : 'Import group'}</button></div></div>{expanded && <div className="group-files">{group.files.map((file) => <div className="group-file" key={file.id}><span className={`file-icon file-${file.kind}`}><FileText size={14} /></span><span>{file.name}</span><a href={file.webViewLink} target="_blank" rel="noreferrer" aria-label={`Open ${file.name}`}><ArrowRight size={13} /></a></div>)}</div>}</article>;
 }
 
 function SettingsPage() {

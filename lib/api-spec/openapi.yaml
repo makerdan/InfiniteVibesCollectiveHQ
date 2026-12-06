@@ -716,6 +716,50 @@ paths:
                 $ref: "#/components/schemas/SongDetail"
         "404":
           description: Suggested group not found
+  /drive/assets/{assetId}/audio:
+    get:
+      operationId: streamDriveAudio
+      tags: [drive]
+      summary: Stream an indexed audio original to the authenticated HQ admin
+      parameters:
+        - in: path
+          name: assetId
+          required: true
+          schema: { type: string, pattern: "^[A-Za-z0-9_-]{1,256}$" }
+        - in: header
+          name: Range
+          schema: { type: string }
+          description: One HTTP byte range, including open-ended or suffix ranges.
+      responses:
+        "200":
+          description: Audio stream; private and never cached
+          content:
+            audio/*:
+              schema: { type: string, format: binary }
+        "206":
+          description: Requested byte range of the audio stream
+          headers:
+            Content-Range:
+              schema: { type: string }
+            Accept-Ranges:
+              schema: { type: string }
+          content:
+            audio/*:
+              schema: { type: string, format: binary }
+        "400": { description: Invalid asset identifier }
+        "401": { description: Sign-in required }
+        "403": { description: Not the HQ admin or original outside the approved source }
+        "404": { description: Indexed original not found }
+        "415": { description: File is not audio }
+        "416":
+          description: Requested byte range is invalid or unsatisfiable
+          headers:
+            Content-Range:
+              schema: { type: string }
+        "424": { description: Drive access is unavailable }
+        "502": { description: Drive streaming failed }
+        "503": { description: Admin verification or Drive service unavailable }
+        "504": { description: Drive streaming timed out }
   /drive/assets/{assetId}/song:
     patch:
       operationId: assignDriveAsset
@@ -1169,7 +1213,7 @@ components:
         totalBytes: { type: integer }
     DriveAsset:
       type: object
-      required: [id, name, mimeType, kind, sizeBytes, webViewLink, modifiedTime, suggestedTitle, assignedSongId, assignedSongTitle]
+      required: [id, name, mimeType, kind, sizeBytes, webViewLink, parentFolderUrl, modifiedTime, suggestedTitle, assignedSongId, assignedSongTitle]
       properties:
         id: { type: string }
         name: { type: string }
@@ -1179,6 +1223,9 @@ components:
           enum: [audio, video, image, document, other]
         sizeBytes: { type: integer }
         webViewLink: { type: string }
+        parentFolderUrl:
+          type: ["string", "null"]
+          description: Containing folder from the last successful index; null when unknown.
         modifiedTime: { type: ["string", "null"], format: date-time }
         suggestedTitle: { type: string }
         assignedSongId: { type: ["integer", "null"] }

@@ -142,6 +142,11 @@ export interface DriveAsset {
   kind: DriveAssetKind;
   sizeBytes: number;
   webViewLink: string;
+  /**
+     * Containing folder from the last successful index; null when unknown.
+     * @nullable
+     */
+  parentFolderUrl: string | null;
   /** @nullable */
   modifiedTime: string | null;
   suggestedTitle: string;

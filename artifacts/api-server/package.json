@@ -9,6 +9,7 @@
     "start": "node --enable-source-maps ./dist/index.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test:drive-grouping": "node --experimental-strip-types --test src/lib/driveGrouping.test.mjs",
+    "test:drive-audio": "tsx --test src/routes/driveAudio.test.mjs src/lib/driveAudio.test.mjs",
     "test:cover-art-index": "node --experimental-strip-types --test src/lib/coverArtIndex.test.mjs",
     "test:release-tracklist": "tsx --test src/routes/releases.test.ts",
     "test:drive-import-concurrency": "tsx --test src/routes/drive.import.test.ts",

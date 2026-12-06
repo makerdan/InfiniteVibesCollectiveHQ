@@ -1439,6 +1439,17 @@ html { font-size: 200%; }
 .app-shell .nav-active-dot { background: var(--violet); }
 .overview-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
 .overview-section { margin-bottom: 24px; }
+.review-file-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.review-file-actions a { min-width: 36px; min-height: 36px; border: 1px solid var(--line); border-radius: 5px; }
+.review-file-actions .review-file-play { min-height: 36px; padding: 0 10px; font-size: 13px; }
+.drive-audio-player { margin: 12px 0 18px; padding: 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+.drive-audio-player[hidden] { display: none; }
+.drive-audio-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.drive-audio-heading strong { min-width: 0; overflow-wrap: anywhere; font-size: 16px; }
+.drive-audio-player audio { display: block; width: 100%; }
+.drive-audio-status { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.drive-audio-error { font-size: 14px; line-height: 1.5; }
+.drive-audio-error p { margin: 8px 0; }
 .drive-intro-dismissible { position: relative; padding-top: 48px; }
 .drive-intro-dismissible .drive-intro-dismiss { position: absolute; top: 8px; right: 8px; min-width: 36px; min-height: 36px; color: var(--ink); }
 .app-shell .dashboard-lower { grid-template-columns: minmax(0, 1fr); }

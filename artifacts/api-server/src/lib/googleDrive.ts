@@ -15,6 +15,8 @@ export type GoogleDriveFile = {
   parents?: string[];
   webViewLink?: string;
   modifiedTime?: string;
+  trashed?: boolean;
+  capabilities?: { canDownload?: boolean };
 };
 
 export type DriveFilesResponse = {
@@ -31,9 +33,10 @@ export class DriveRequestError extends Error {
   }
 }
 
-export async function driveGet<T>(path: string): Promise<T> {
+export async function driveGet<T>(path: string, signal?: AbortSignal): Promise<T> {
   const response = await new ReplitConnectors().proxy("google-drive", path, {
     method: "GET",
+    signal,
   });
   const text = await response.text();
   let body: unknown;
@@ -57,9 +60,9 @@ export function driveQuery(value: string): string {
   return value.replaceAll("\\", "\\\\").replaceAll("'", "\\'");
 }
 
-export async function getDriveRootId(): Promise<string> {
+export async function getDriveRootId(signal?: AbortSignal): Promise<string> {
   const root = await driveGet<Pick<GoogleDriveFile, "id">>(
-    "/drive/v3/files/root?fields=id",
+    "/drive/v3/files/root?fields=id", signal,
   );
   return root.id;
 }
@@ -67,6 +70,7 @@ export async function getDriveRootId(): Promise<string> {
 export async function listFoldersByName(
   parentId: string,
   name: string,
+  signal?: AbortSignal,
 ): Promise<GoogleDriveFile[]> {
   const params = new URLSearchParams({
     q: `'${driveQuery(parentId)}' in parents and name = '${driveQuery(name)}' and mimeType = '${DRIVE_FOLDER_MIME}' and trashed = false`,
@@ -76,39 +80,40 @@ export async function listFoldersByName(
     includeItemsFromAllDrives: "true",
   });
   const result = await driveGet<DriveFilesResponse>(
-    `/drive/v3/files?${params.toString()}`,
+    `/drive/v3/files?${params.toString()}`, signal,
   );
   return result.files ?? [];
 }
 
-export async function findApprovedArchiveFolders(): Promise<GoogleDriveFile[]> {
-  const rootId = await getDriveRootId();
-  return listFoldersByName(rootId, ROOT_FOLDER_NAME);
+export async function findApprovedArchiveFolders(signal?: AbortSignal): Promise<GoogleDriveFile[]> {
+  const rootId = await getDriveRootId(signal);
+  return listFoldersByName(rootId, ROOT_FOLDER_NAME, signal);
 }
 
-export async function findApprovedFinalMusicFolders(): Promise<
+export async function findApprovedFinalMusicFolders(signal?: AbortSignal): Promise<
   GoogleDriveFile[]
 > {
-  const archiveFolders = await findApprovedArchiveFolders();
+  const archiveFolders = await findApprovedArchiveFolders(signal);
   const tracksFolders = (
     await Promise.all(
       archiveFolders.map((archive) =>
-        listFoldersByName(archive.id, TRACKS_FOLDER_NAME),
+        listFoldersByName(archive.id, TRACKS_FOLDER_NAME, signal),
       ),
     )
   ).flat();
   return (
     await Promise.all(
       tracksFolders.map((tracks) =>
-        listFoldersByName(tracks.id, FINAL_MUSIC_FOLDER_NAME),
+        listFoldersByName(tracks.id, FINAL_MUSIC_FOLDER_NAME, signal),
       ),
     )
   ).flat();
 }
 
-export async function fetchDriveFile(fileId: string): Promise<GoogleDriveFile> {
+export async function fetchDriveFile(fileId: string, signal?: AbortSignal): Promise<GoogleDriveFile> {
   return driveGet<GoogleDriveFile>(
-    `/drive/v3/files/${encodeURIComponent(fileId)}?fields=id,name,mimeType,size,parents,webViewLink,modifiedTime&supportsAllDrives=true`,
+    `/drive/v3/files/${encodeURIComponent(fileId)}?fields=id,name,mimeType,size,parents,webViewLink,modifiedTime,trashed,capabilities(canDownload)&supportsAllDrives=true`,
+    signal,
   );
 }
 
