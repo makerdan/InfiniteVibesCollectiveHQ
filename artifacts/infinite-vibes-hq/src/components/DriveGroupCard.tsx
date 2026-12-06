@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { ArrowRight, AudioLines, ChevronDown, FileAudio2, FileImage, FileText, FileVideo2, LoaderCircle, Pause, Play, Plus } from 'lucide-react';
 import type { DriveAsset, DriveGroup } from '@workspace/api-client-react';
 
@@ -6,9 +5,9 @@ type Props = {
   group: DriveGroup; pending: boolean; onImport: () => void;
   onPlay: (file: DriveAsset) => void; activeTrackId?: string;
   playing: boolean; loading: boolean;
+  expanded: boolean; onToggle: () => void;
 };
-export function DriveGroupCard({ group, pending, onImport, onPlay, activeTrackId, playing, loading }: Props) {
-  const [expanded, setExpanded] = useState(false);
+export function DriveGroupCard({ group, pending, onImport, onPlay, activeTrackId, playing, loading, expanded, onToggle }: Props) {
   return <article className="group-card" data-testid={`card-drive-group-${group.key}`}>
     <div className="group-card-main">
       <span className="group-wave"><AudioLines size={19} /></span>
@@ -22,7 +21,7 @@ export function DriveGroupCard({ group, pending, onImport, onPlay, activeTrackId
         </div>
       </div>
       <div className="group-actions">
-        <button type="button" className="btn btn-quiet" onClick={() => setExpanded((value) => !value)} aria-expanded={expanded} data-testid={`button-review-group-${group.key}`}>{expanded ? 'Hide files' : group.fileCount === 1 ? 'Review File' : 'Review files'} <ChevronDown className={expanded ? 'rotate' : ''} size={14} /></button>
+        <button type="button" className="btn btn-quiet" onClick={onToggle} aria-expanded={expanded} data-testid={`button-review-group-${group.key}`}>{expanded ? 'Hide files' : group.fileCount === 1 ? 'Review File' : 'Review files'} <ChevronDown className={expanded ? 'rotate' : ''} size={14} /></button>
         <button type="button" className="btn btn-copper" onClick={onImport} disabled={pending} data-testid={`button-import-group-${group.key}`}>{pending ? <LoaderCircle className="spin" size={14} /> : <Plus size={14} />} {group.fileCount === 1 ? 'Import File' : 'Import group'}</button>
       </div>
     </div>
