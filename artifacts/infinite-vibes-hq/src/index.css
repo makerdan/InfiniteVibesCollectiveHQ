@@ -629,10 +629,14 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .release-calendar-day-number { display: block; margin-bottom: 5px; color: #83877e; text-align: right; font: 9px var(--app-font-mono); }
 .release-calendar-day-scheduled .release-calendar-day-number { color: var(--copper); font-weight: 500; }
 .release-calendar-events { display: grid; gap: 4px; }
+.release-calendar-event-list { display: grid; gap: 4px; min-width: 0; }
 .release-calendar-event { min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 5px 6px; border-left: 2px solid #a77854; border-radius: 2px; background: #eee5d7; color: var(--ink); text-decoration: none; }
 .release-calendar-event:hover { background: #e8dac5; }
 .release-calendar-event b { overflow: hidden; color: inherit; font-size: 9px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .release-calendar-event small { overflow: hidden; color: #7d8177; font: 7px var(--app-font-mono); text-overflow: ellipsis; white-space: nowrap; }
+.release-calendar-more { justify-self: start; min-height: 22px; padding: 2px 3px; border: 0; background: transparent; color: var(--copper); font: 8px var(--app-font-mono); text-align: left; cursor: pointer; }
+.release-calendar-more:hover { text-decoration: underline; }
+.release-calendar-more:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
 .release-calendar-empty { grid-column: 1 / -1; margin: 0; padding: 10px; color: #858b84; text-align: center; font-size: 10px; }
 .release-filters { display: flex; align-items: end; gap: 9px; flex-wrap: wrap; margin: 0 0 18px; }
 .release-filters .release-search { flex: 1 1 235px; width: auto; }

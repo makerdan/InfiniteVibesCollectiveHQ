@@ -646,6 +646,7 @@ function LyricsSection({ songId }: { songId: number }) {
 
 const RELEASE_TYPES: ReleaseType[] = ['single', 'ep', 'album', 'deluxe', 'compilation'];
 const RELEASE_STATUSES: ReleaseStatus[] = ['draft', 'preparing', 'ready', 'released'];
+const MAX_VISIBLE_CALENDAR_RELEASES = 2;
 const CREATIVE_TYPES: CreativeAssetType[] = ['song_artwork', 'album_artwork', 'cover_art_candidate', 'press_photo', 'music_video', 'lyric_video', 'visualizer', 'live_video', 'promo_video', 'other'];
 const CREATIVE_STATUSES: CreativeAssetStatus[] = ['working', 'approved', 'archived'];
 
@@ -725,6 +726,7 @@ function ReleaseForm({ initial, onClose, onSaved }: { initial?: Release; onClose
 function ReleasesPage() {
   const client = useQueryClient();
   const [view, setView] = useState<'shelf' | 'calendar'>('shelf');
+  const [expandedCalendarDates, setExpandedCalendarDates] = useState<Set<string>>(() => new Set());
   const [calendarMonth, setCalendarMonth] = useState(() => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), 1);
@@ -867,12 +869,30 @@ function ReleasesPage() {
           if (!day) return <div className="release-calendar-day release-calendar-day-empty" aria-hidden="true" key={`empty-${index}`} />;
           const dayKey = calendarDateKey(day);
           const dayReleases = releasesByDate.get(dayKey) ?? [];
+          const isExpanded = expandedCalendarDates.has(dayKey);
+          const visibleReleases = isExpanded ? dayReleases : dayReleases.slice(0, MAX_VISIBLE_CALENDAR_RELEASES);
+          const hiddenReleaseCount = dayReleases.length - visibleReleases.length;
           return <article className={`release-calendar-day ${dayReleases.length ? 'release-calendar-day-scheduled' : ''}`} key={dayKey} aria-label={`${day.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}${dayReleases.length ? `, ${dayReleases.length} ${dayReleases.length === 1 ? 'release' : 'releases'}` : ''}`}>
             <span className="release-calendar-day-number">{day.getDate()}</span>
             <div className="release-calendar-events">
-              {dayReleases.map((release) => <Link href={`/releases/${release.id}${filterQuery ? `?${filterQuery}` : ''}`} className="release-calendar-event" key={release.id} title={`${release.title} · ${statusLabel(release.status)}`} data-testid={`calendar-release-${release.id}`}>
-                <b>{release.title}</b><small>{statusLabel(release.status)}</small>
-              </Link>)}
+              <div className="release-calendar-event-list" id={`calendar-events-${dayKey}`}>
+                {visibleReleases.map((release) => <Link href={`/releases/${release.id}${filterQuery ? `?${filterQuery}` : ''}`} className="release-calendar-event" key={release.id} title={`${release.title} · ${statusLabel(release.status)}`} data-testid={`calendar-release-${release.id}`}>
+                  <b>{release.title}</b><small>{statusLabel(release.status)}</small>
+                </Link>)}
+              </div>
+              {dayReleases.length > MAX_VISIBLE_CALENDAR_RELEASES && <button
+                type="button"
+                className="release-calendar-more"
+                aria-expanded={isExpanded}
+                aria-controls={`calendar-events-${dayKey}`}
+                onClick={() => setExpandedCalendarDates((current) => {
+                  const next = new Set(current);
+                  if (next.has(dayKey)) next.delete(dayKey);
+                  else next.add(dayKey);
+                  return next;
+                })}
+                data-testid={`calendar-toggle-releases-${dayKey}`}
+              >{isExpanded ? 'Show fewer' : `Show ${hiddenReleaseCount} more`}</button>}
             </div>
           </article>;
         })}
