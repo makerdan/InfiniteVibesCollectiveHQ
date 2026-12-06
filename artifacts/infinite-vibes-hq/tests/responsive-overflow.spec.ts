@@ -7,6 +7,7 @@ const viewports = [
 const mobileShellViewports = [
   { width: 320, height: 640 },
   { width: 402, height: 860 },
+  { width: 740, height: 360 },
 ];
 const hqShellTestUrl = `http://127.0.0.1:${process.env.HQ_TEST_PORT ?? 21384}/hq/dashboard`;
 
