@@ -1,0 +1,1 @@
+- [Orval temporary outputs](orval-temporary-outputs.md) — when redirecting generated files, keep mutator source files under the temporary workspace to preserve relative imports.

@@ -2,8 +2,14 @@ import { defineConfig, InputTransformerFn } from "orval";
 import path from "path";
 
 const root = path.resolve(__dirname, "..", "..");
-const apiClientReactSrc = path.resolve(root, "lib", "api-client-react", "src");
-const apiZodSrc = path.resolve(root, "lib", "api-zod", "src");
+const generatedOutputRoot = process.env.API_CODEGEN_OUTPUT_ROOT;
+const apiClientReactSource = path.resolve(root, "lib", "api-client-react", "src");
+const apiClientReactSrc = generatedOutputRoot
+  ? path.resolve(generatedOutputRoot, "api-client-react", "src")
+  : apiClientReactSource;
+const apiZodSrc = generatedOutputRoot
+  ? path.resolve(generatedOutputRoot, "api-zod", "src")
+  : path.resolve(root, "lib", "api-zod", "src");
 
 // Our exports make assumptions about the title of the API being "Api" (i.e. generated output is `api.ts`).
 const titleTransformer: InputTransformerFn = (config) => {
