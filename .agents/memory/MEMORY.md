@@ -1,1 +1,2 @@
 - [Orval temporary outputs](orval-temporary-outputs.md) — when redirecting generated files, keep mutator source files under the temporary workspace to preserve relative imports.
+- [Shared builds after merges](shared-builds-after-merges.md) — missing exports in leaf typechecks may be stale declarations; check source and rebuild dependencies before regenerating.
