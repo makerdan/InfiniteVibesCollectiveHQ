@@ -1442,7 +1442,7 @@ html { font-size: 200%; }
 .drive-group-checkbox { width: 22px; height: 22px; flex: none; cursor: pointer; accent-color: var(--copper); }
 .group-card-main .group-copy { min-width: 0; overflow-wrap: anywhere; }
 .drive-group-selection-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
-.drive-group-selection-tools > span { color: var(--ink-soft); font-family: var(--app-font-sans); font-size: 16px; font-weight: 600; line-height: 1.4; letter-spacing: .01em; white-space: nowrap; }
+.drive-group-selection-tools > span { color: var(--ink-soft); font-family: var(--app-font-sans); font-size: 24px; font-weight: 600; line-height: 1.4; letter-spacing: .01em; white-space: nowrap; }
 .drive-review-toolbar { align-items: center; }
 .drive-review-toolbar .drive-group-selection-tools { margin-bottom: 0; }
 .drive-review-toolbar > .drive-import-all-status { order: 1; }
