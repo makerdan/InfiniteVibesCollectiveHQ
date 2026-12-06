@@ -486,10 +486,13 @@ function DashboardPage() {
         <Metric href="/drive" destination="the Drive index" testId="link-overview-drive" label="INDEXED DRIVE FILES" value={data.indexedFiles} detail={`${bytes} held in the archive`} icon={Folder} tone="metric-sage" />
         <Metric href="/drive" destination="the Drive index to review unlinked files" testId="link-overview-unlinked-files" label="NEED A SONG" value={data.unassignedFiles} detail="Unlinked files to review" icon={Link2} tone="metric-copper" />
       </section>
-      <section className="panel upcoming-panel">
+      <nav className="overview-actions" aria-label="Overview actions">
+        <Link href="/drive" className="text-link" data-testid="link-review-drive">Review your index <ArrowRight size={14} /></Link>
+      </nav>
+      <section className={data.upcomingReleases.length ? 'panel upcoming-panel' : 'overview-section'}>
         <SectionHeader eyebrow="ON THE HORIZON" title="Upcoming releases" trailing={<Link href="/releases" className="text-link" data-testid="link-open-upcoming-releases">View releases <ArrowRight size={14} /></Link>} />
         {!data.upcomingReleases.length
-          ? <EmptyState icon={CalendarDays} title="Nothing scheduled yet" text="Dated releases that are still in the pipeline will appear here." />
+          ? null
           : <div className="upcoming-release-list">{data.upcomingReleases.map((release) => (
             <Link href={`/releases/${release.id}`} className="upcoming-release-row" key={release.id} data-testid={`upcoming-release-${release.id}`}>
               <span className="upcoming-date"><CalendarDays size={14} />{new Date(`${release.releaseDate}T00:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
@@ -500,13 +503,9 @@ function DashboardPage() {
           ))}</div>}
       </section>
       <section className="dashboard-lower">
-        <div className="panel recent-panel">
+        <div className={data.recentAssets.length ? 'panel recent-panel' : 'overview-section'}>
           <SectionHeader eyebrow="LATEST IN THE ARCHIVE" title="Recently indexed" trailing={<Link href="/drive" className="text-link" data-testid="link-open-drive">Open Drive index <ArrowRight size={14} /></Link>} />
-          {data.recentAssets.length === 0 ? <EmptyState icon={FolderSearch} title="The archive is quiet" text="Indexed Drive assets will show here when a folder has been reviewed." action={<Link href="/drive" className="btn btn-outline" data-testid="link-index-drive">Set up Drive index <ArrowRight size={14} /></Link>} /> : <div className="asset-list">{data.recentAssets.slice(0, 6).map((asset) => <AssetRow key={asset.id} asset={asset} />)}</div>}
-        </div>
-        <div className="dashboard-side">
-          <div className="panel workflow-panel"><div className="workflow-symbol"><AudioLines size={21} /></div><span className="section-eyebrow">THE KEEPING SYSTEM</span><h3>Files stay where<br /><em>they belong.</em></h3><p>Drive indexing is read-only. Importing builds a catalog record and links the original files without changing them.</p><Link href="/drive" className="text-link" data-testid="link-review-drive">Review your index <ArrowRight size={14} /></Link></div>
-          <div className="tiny-note"><span className="tiny-line" /><p>GOOD WORK HAS A WAY<br />OF FINDING ITS WAY BACK.</p><span>IVC · EST. IN SOUND</span></div>
+          {data.recentAssets.length === 0 ? <Link href="/drive" className="text-link" data-testid="link-index-drive">Set up Drive index <ArrowRight size={14} /></Link> : <div className="asset-list">{data.recentAssets.slice(0, 6).map((asset) => <AssetRow key={asset.id} asset={asset} />)}</div>}
         </div>
       </section>
     </Shell>
