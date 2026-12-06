@@ -13,7 +13,7 @@ import {
 import { Link, Redirect, Route, Switch, Router as WouterRouter, useLocation, useRoute } from 'wouter';
 import {
   getFindDriveFoldersQueryKey, getGetAdminStatusQueryKey, getGetDashboardQueryKey, getGetReleaseQueryKey, getGetSongQueryKey, getListCreativeAssetsQueryKey, getListDriveAssetsQueryKey,
-  getListDriveGroupsQueryKey, getListReleasesQueryKey, getListReleasesQueryOptions, getListSongLyricsQueryKey, getListSongsQueryKey, useAssignDriveAsset,
+  getListDriveGroupsQueryKey, getListReleasesQueryKey, getListReleasesQueryOptions, getListSongLyricsQueryKey, getListSongLyricsQueryOptions, getListSongsQueryKey, useAssignDriveAsset,
   useCreateSong, useFindDriveFolders, useGetAdminStatus, useGetDashboard, useGetSong, useHealthCheck,
   useImportDriveGroup, useIndexDriveFolder, useListDriveAssets, useListDriveGroups,
   useListSongs, useUpdateSong, useCreateSongLyric, useUpdateSongLyric, useListSongLyrics, useCreateRelease, useGetRelease, useListReleases, useUpdateRelease, useUpdateReleaseTracklist,
@@ -947,6 +947,12 @@ function WebsiteReleaseEditor({ releaseId, compact = false }: { releaseId: numbe
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
   const [publishWarning, setPublishWarning] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const previewLyrics = useQueries({
+    queries: (previewOpen ? query.data?.tracks ?? [] : []).map((track) => getListSongLyricsQueryOptions(track.songId, {
+      query: { enabled: track.hasCurrentLyrics, queryKey: getListSongLyricsQueryKey(track.songId) },
+    })),
+  });
   useEffect(() => {
     if (!query.data) return;
     const item = query.data;
@@ -974,6 +980,14 @@ function WebsiteReleaseEditor({ releaseId, compact = false }: { releaseId: numbe
   if (query.isLoading) return <div className="website-editor-loading"><span className="skeleton" /></div>;
   if (query.isError || !query.data) return <div className="website-editor-error"><span>Website settings could not be loaded.</span><button className="text-link" onClick={() => query.refetch()} data-testid={`button-retry-website-release-${releaseId}`}>Retry <ArrowRight size={13} /></button></div>;
   const current = query.data;
+  const previewTracks = current.tracks.map((track, index) => ({
+    title: track.title,
+    lyrics: lyrics.includes(track.songId)
+      ? previewLyrics[index]?.data?.find((version) => version.isCurrent)?.content ?? null
+      : null,
+    hasLyricsError: lyrics.includes(track.songId) && Boolean(previewLyrics[index]?.isError),
+    lyricsLoading: lyrics.includes(track.songId) && Boolean(previewLyrics[index]?.isLoading),
+  }));
   return <form className={`website-release-editor ${compact ? 'compact-editor' : ''}`} onSubmit={(event) => { event.preventDefault(); save(); }}>
     {!compact && <SectionHeader eyebrow="PUBLICATION SETTINGS" title="Website presentation" trailing={<span className={`publish-pill ${published ? 'is-published' : ''}`}><i />{published ? 'PUBLIC' : 'HIDDEN'}</span>} />}
     <div className="website-release-fields">
@@ -990,9 +1004,61 @@ function WebsiteReleaseEditor({ releaseId, compact = false }: { releaseId: numbe
       {current.tracks.length ? <div className="website-track-list">{current.tracks.map((track) => { const checked = lyrics.includes(track.songId); return <label className={`website-track-option ${!track.hasCurrentLyrics ? 'lyrics-unavailable' : ''}`} key={track.songId} data-testid={`website-track-${releaseId}-${track.songId}`}><span className="website-track-icon">{checked ? <Eye size={14} /> : <EyeOff size={14} />}</span><span className="website-track-copy"><b>{track.title}</b><small>{track.hasCurrentLyrics ? (checked ? 'Current lyrics are public' : 'Current lyrics stay private') : 'No current lyrics available'}</small></span><input type="checkbox" checked={checked} disabled={!track.hasCurrentLyrics} onChange={(e) => setLyrics((ids) => e.target.checked ? [...ids, track.songId] : ids.filter((id) => id !== track.songId))} data-testid={`toggle-website-lyrics-${releaseId}-${track.songId}`} /></label>; })}</div> : <p className="social-empty">No linked tracks yet. Add songs to the release tracklist first.</p>}
     </div>
     {publishWarning && <div className="website-publish-warning" role="alert" data-testid={`warning-incomplete-publication-${releaseId}`}><div><b>This release is missing public information.</b><p>{!imageUrl.trim() && !links.some((link) => link.platform.trim() && /^https?:\/\//i.test(link.url.trim())) ? 'Add cover artwork and at least one valid listening destination.' : !imageUrl.trim() ? 'Add cover artwork before publishing.' : 'Add at least one valid listening destination before publishing.'} Visitors will see a placeholder for missing artwork and no listening buttons for missing links.</p></div><div className="website-warning-actions"><button type="button" className="btn btn-outline" onClick={() => setPublishWarning(false)} data-testid={`button-review-publication-${releaseId}`}>Review details</button><button type="button" className="btn btn-copper" onClick={() => save(true)} disabled={update.isPending} data-testid={`button-publish-incomplete-${releaseId}`}>Publish anyway</button></div></div>}
+    <section className="website-preview-section">
+      <div className="website-preview-toolbar">
+        <div><span className="section-eyebrow">PRIVATE REVIEW</span><p>Check the public layout without publishing this release.</p></div>
+        <button type="button" className="btn btn-outline" aria-expanded={previewOpen} aria-controls={`website-release-preview-${releaseId}`} onClick={() => setPreviewOpen((open) => !open)} data-testid={`button-preview-website-release-${releaseId}`}>
+          <Eye size={14} /> {previewOpen ? 'Hide preview' : 'Preview release'}
+        </button>
+      </div>
+      {previewOpen && <WebsiteReleasePreview
+        id={`website-release-preview-${releaseId}`}
+        title={current.title}
+        description={description}
+        imageUrl={imageUrl}
+        links={links.filter((link) => link.platform.trim() && /^https?:\/\//i.test(link.url))}
+        tracks={previewTracks}
+      />}
+    </section>
     {error && <p className="form-error" role="alert" data-testid={`status-website-release-error-${releaseId}`}>{error}</p>}
     <div className="website-form-footer"><span className={saved ? 'save-feedback save-success' : 'save-feedback'} data-testid={`status-website-release-${releaseId}`}>{saved ? <><CheckCircle2 size={14} /> Website settings saved</> : 'Publishing changes never alters the archive record.'}</span><button type="submit" className="btn btn-copper" disabled={update.isPending} data-testid={`button-save-website-release-${releaseId}`}>{update.isPending ? <LoaderCircle size={14} className="spin" /> : <Save size={14} />} Save website settings</button></div>
   </form>;
+}
+
+function WebsiteReleasePreview({ id, title, description, imageUrl, links, tracks }: {
+  id: string;
+  title: string;
+  description: string;
+  imageUrl: string;
+  links: WebsiteListeningLink[];
+  tracks: { title: string; lyrics: string | null; hasLyricsError: boolean; lyricsLoading: boolean }[];
+}) {
+  const safeImageUrl = /^https?:\/\//i.test(imageUrl) || imageUrl.startsWith('/') ? imageUrl : '';
+  return <div className="website-release-preview" id={id} data-testid={id}>
+    <div className="website-preview-private-note"><EyeOff size={13} /> Preview only · this release is not being published</div>
+    <div className="website-preview-page">
+      <div className="website-preview-artwork">
+        {safeImageUrl ? <img src={safeImageUrl} alt={`${title || 'Release'} artwork`} /> : <div className="website-preview-artwork-empty"><span>Infinite Vibes Collective</span><strong>{title || 'Release title'}</strong></div>}
+      </div>
+      <div className="website-preview-heading">
+        <span className="section-eyebrow">COLLECTIVE MUSIC</span>
+        <h3>{title || 'Release title'}</h3>
+        {description && <p>{description}</p>}
+        {links.length > 0 && <div className="website-preview-links" aria-label="Preview listening links">
+          {links.map((link, index) => <a key={`${link.platform}-${link.url}-${index}`} href={link.url} target="_blank" rel="noreferrer">{link.platform}<span aria-hidden="true">↗</span></a>)}
+        </div>}
+      </div>
+      <div className="website-preview-tracklist">
+        <h4>Tracklist</h4>
+        {tracks.length ? <ol>{tracks.map((track, index) => <li key={`${track.title}-${index}`}>
+          <div><span>{String(index + 1).padStart(2, '0')}</span><b>{track.title}</b></div>
+          {track.lyricsLoading && <small className="website-preview-lyrics-status">Loading current lyrics…</small>}
+          {track.hasLyricsError && <small className="website-preview-lyrics-error">Could not load current lyrics.</small>}
+          {track.lyrics && <details><summary>Lyrics</summary><pre>{track.lyrics}</pre></details>}
+        </li>)}</ol> : <p>Track information will be available soon.</p>}
+      </div>
+    </div>
+  </div>;
 }
 
 function ReleaseTracklist({ releaseId, tracks }: { releaseId: number; tracks: ReleaseTrack[] }) {
