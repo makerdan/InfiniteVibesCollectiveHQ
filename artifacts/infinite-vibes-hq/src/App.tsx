@@ -649,8 +649,10 @@ function ReleasesPage() {
   const [dateTo, setDateTo] = useState(() => readReleaseFilters(window.location.search).dateTo);
   const [sort, setSort] = useState<NonNullable<ListReleasesParams['sort']>>(() => readReleaseFilters(window.location.search).sort);
   const [page, setPage] = useState(1);
+  const [pageInput, setPageInput] = useState('1');
   const pageSize = 24;
-  useEffect(() => { setPage(1); }, [search, type, status, dateFrom, dateTo, sort]);
+  useEffect(() => { setPage(1); setPageInput('1'); }, [search, type, status, dateFrom, dateTo, sort]);
+  useEffect(() => { setPageInput(String(page)); }, [page]);
   const releaseQuery = useMemo<ListReleasesParams>(() => ({
     search: search.trim() || undefined,
     type: type || undefined,
@@ -724,6 +726,15 @@ function ReleasesPage() {
   const totalPages = releases.data?.totalPages ?? 0;
   const firstResult = releaseCount === 0 ? 0 : (page - 1) * pageSize + 1;
   const lastResult = Math.min(page * pageSize, releaseCount);
+  const jumpToPage = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const enteredPage = Number(pageInput);
+    const validPage = Number.isFinite(enteredPage)
+      ? Math.min(Math.max(Math.floor(enteredPage), 1), Math.max(totalPages, 1))
+      : 1;
+    setPageInput(String(validPage));
+    setPage(validPage);
+  };
   useEffect(() => {
     if (totalPages > 0 && page > totalPages) setPage(totalPages);
   }, [page, totalPages]);
@@ -786,6 +797,12 @@ function ReleasesPage() {
         <span className="release-pagination-count">Showing {firstResult}–{lastResult} of {releaseCount} {hasFilters ? 'matching ' : ''}releases</span>
         <div className="release-pagination-controls">
           <button className="btn btn-outline" onClick={() => setPage((current) => Math.max(1, current - 1))} disabled={page <= 1} aria-label="Previous release page" data-testid="button-previous-release-page"><ArrowLeft size={14} /> Previous</button>
+          <form className="release-page-jump" onSubmit={jumpToPage} noValidate>
+            <label htmlFor="release-page-number">Go to page</label>
+            <input id="release-page-number" type="number" min={1} max={Math.max(totalPages, 1)} step={1} value={pageInput} onChange={(event) => setPageInput(event.target.value)} aria-label="Go to release page" data-testid="input-release-page" />
+            <span>of {totalPages}</span>
+            <button className="btn btn-outline" type="submit" data-testid="button-jump-to-release-page">Go</button>
+          </form>
           <span className="release-pagination-page" aria-live="polite">Page {page} of {totalPages}</span>
           <button className="btn btn-outline" onClick={() => setPage((current) => Math.min(totalPages, current + 1))} disabled={page >= totalPages} aria-label="Next release page" data-testid="button-next-release-page">Next <ArrowRight size={14} /></button>
         </div>
