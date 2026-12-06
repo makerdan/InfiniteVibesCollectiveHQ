@@ -424,21 +424,24 @@ router.post("/drive/groups/:groupKey/import", async (req, res): Promise<void> =>
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  const assets = await db
-    .select()
-    .from(driveAssetsTable)
-    .where(
-      and(
-        eq(driveAssetsTable.groupKey, params.data.groupKey),
-        isNull(driveAssetsTable.songId),
-      ),
-    );
-  if (assets.length === 0) {
-    res.status(404).json({ error: "This suggested group is no longer available." });
-    return;
-  }
-
   const result = await db.transaction(async (tx) => {
+    await tx.execute(
+      sql`SELECT pg_advisory_xact_lock(hashtextextended(${params.data.groupKey}, 0))`,
+    );
+    const assets = await tx
+      .select()
+      .from(driveAssetsTable)
+      .where(
+        and(
+          eq(driveAssetsTable.groupKey, params.data.groupKey),
+          isNull(driveAssetsTable.songId),
+        ),
+      )
+      .for("update");
+    if (assets.length === 0) {
+      return null;
+    }
+
     const [existing] = await tx
       .select()
       .from(songsTable)
@@ -468,11 +471,25 @@ router.post("/drive/groups/:groupKey/import", async (req, res): Promise<void> =>
       .orderBy(desc(driveAssetsTable.modifiedTime));
     return { song, assets: linked, created: !existing };
   });
+  if (!result) {
+    res
+      .status(409)
+      .json({ error: "This suggested group has already been imported." });
+    return;
+  }
+
   const songDto = {
     id: result.song.id,
     title: result.song.title,
     status: result.song.status,
     notes: result.song.notes,
+    alternateTitle: result.song.alternateTitle,
+    genre: result.song.genre,
+    mood: result.song.mood,
+    language: result.song.language,
+    bpm: result.song.bpm,
+    musicalKey: result.song.musicalKey,
+    explicitFlag: result.song.explicitFlag,
     createdAt: result.song.createdAt.toISOString(),
     updatedAt: result.song.updatedAt.toISOString(),
     assetCount: result.assets.length,
