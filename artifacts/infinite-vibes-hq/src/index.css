@@ -1443,6 +1443,10 @@ html { font-size: 200%; }
 .review-panel .group-actions { gap: 6px; }
 .pass-undo-notice > span { min-width: 0; overflow-wrap: anywhere; }
 .pass-undo-notice .text-link { min-height: 44px; padding: 6px 12px; flex: none; }
+.drive-import-all-status { flex-basis: 100%; min-width: 0; overflow-wrap: anywhere; }
+.drive-import-all-status p { margin: 0 0 10px; }
+.drive-import-all-status details { margin-top: 12px; }
+.drive-import-all-status summary { cursor: pointer; }
 .review-file-actions { display: flex; align-items: center; gap: 8px; flex: none; }
 .review-file-actions a { min-width: 36px; min-height: 36px; border: 1px solid var(--line); border-radius: 5px; }
 .review-file-actions .review-file-play { min-height: 36px; padding: 0 10px; font-size: 13px; }
