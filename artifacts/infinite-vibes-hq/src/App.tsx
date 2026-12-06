@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { Link, Redirect, Route, Switch, Router as WouterRouter, useLocation, useRoute } from 'wouter';
 import { refreshDrive } from './lib/refresh-drive';
+import { isDriveIntroDismissed, saveDriveIntroPreference } from './lib/drive-intro-preference';
 import {
   getFindDriveFoldersQueryKey, getFindDriveFoldersQueryOptions, getGetAdminStatusQueryKey, getGetDashboardQueryKey, getGetReleaseQueryKey, getGetSongQueryKey, getListCreativeAssetsQueryKey, getListDriveAssetsQueryKey,
   getListDriveGroupsQueryKey, getListReleasesQueryKey, getListReleasesQueryOptions, getListSongLyricsQueryKey, getListSongLyricsQueryOptions, getListSongsQueryKey, useAssignDriveAsset,
@@ -1353,6 +1354,28 @@ function CreativeAssetsPage() {
 
 function DrivePage() {
   const queryClient = useQueryClient();
+  const { user } = useUser();
+  const introDismissed = isDriveIntroDismissed(user?.unsafeMetadata);
+  const [introSaving, setIntroSaving] = useState(false);
+  const [introError, setIntroError] = useState('');
+  const refreshButtonRef = useRef<HTMLButtonElement>(null);
+  const showIntroButtonRef = useRef<HTMLButtonElement>(null);
+  const toggleIntro = async (dismissed: boolean) => {
+    if (!user || introSaving) return;
+    setIntroSaving(true);
+    setIntroError('');
+    try {
+      await saveDriveIntroPreference(user, dismissed);
+      if (dismissed) requestAnimationFrame(() => {
+        if (!refreshButtonRef.current?.disabled) refreshButtonRef.current?.focus();
+        else showIntroButtonRef.current?.focus();
+      });
+    } catch {
+      setIntroError('Could not save this choice to your account. Please try again.');
+    } finally {
+      setIntroSaving(false);
+    }
+  };
   const [refreshing, setRefreshing] = useState(false);
   const [folderSearch, setFolderSearch] = useState('Tracks (All) - WAV Files');
   const [selectedFolder, setSelectedFolder] = useState<DriveFolder | null>(null);
@@ -1438,8 +1461,9 @@ function DrivePage() {
     });
   };
   return <Shell title="Drive index" kicker="Read-only by design">
-    <div className="overview-actions"><button type="button" className="btn btn-outline" onClick={() => void refreshDrivePage()} disabled={refreshing || indexer.isPending || importGroup.isPending || assign.isPending} aria-busy={refreshing} title="Update renamed files and remove index entries for files no longer in the approved folder. Song records and Drive originals are kept." data-testid="button-refresh-drive">{refreshing ? <LoaderCircle size={15} className="spin" /> : <RefreshCw size={15} />}{refreshing ? 'Refreshing…' : 'Refresh from Drive'}</button></div>
-    <div className="drive-intro"><div><span className="intro-kicker"><ShieldCheck size={13} /> DRIVE FILES ARE NEVER MODIFIED</span><h2>Find the right<br /><em>folder, not a shortcut.</em></h2><p>Index a named folder, review suggested song groups, then bring records into the catalog one at a time.</p></div><div className="drive-stamp"><FolderSearch size={24} /><span>SAFE<br />INDEXING</span></div></div>
+    <div className="overview-actions"><button ref={refreshButtonRef} type="button" className="btn btn-outline" onClick={() => void refreshDrivePage()} disabled={refreshing || indexer.isPending || importGroup.isPending || assign.isPending} aria-busy={refreshing} title="Update renamed files and remove index entries for files no longer in the approved folder. Song records and Drive originals are kept." data-testid="button-refresh-drive">{refreshing ? <LoaderCircle size={15} className="spin" /> : <RefreshCw size={15} />}{refreshing ? 'Refreshing…' : 'Refresh from Drive'}</button>{introDismissed && <button ref={showIntroButtonRef} type="button" className="text-link" disabled={introSaving || !user} aria-busy={introSaving} onClick={() => void toggleIntro(false)} data-testid="button-show-drive-intro">{introSaving ? 'Saving…' : 'Show introduction'}</button>}</div>
+    {introError && <p className="form-error" role="alert" data-testid="error-drive-intro-preference">{introError}</p>}
+    {!introDismissed && <div className="drive-intro drive-intro-dismissible" data-testid="drive-introduction"><button type="button" className="icon-button drive-intro-dismiss" disabled={introSaving || !user} aria-busy={introSaving} onClick={() => void toggleIntro(true)} aria-label={introSaving ? 'Saving introduction preference' : 'Dismiss Drive introduction'} data-testid="button-dismiss-drive-intro">{introSaving ? <LoaderCircle size={18} className="spin" /> : <X size={18} />}</button><div><span className="intro-kicker"><ShieldCheck size={13} /> DRIVE FILES ARE NEVER MODIFIED</span><h2>Find the right<br /><em>folder, not a shortcut.</em></h2><p>Index a named folder, review suggested song groups, then bring records into the catalog one at a time.</p></div><div className="drive-stamp"><FolderSearch size={24} /><span>SAFE<br />INDEXING</span></div></div>}
     {statusMessage && <div className={`inline-notice ${statusMessage.startsWith('Could not') || statusMessage.startsWith('Indexing could') ? 'notice-warn' : ''}`} role="status" data-testid="status-drive-message"><CheckCircle2 size={16} /><span>{statusMessage}</span><button onClick={() => setStatusMessage('')} aria-label="Dismiss message"><X size={14} /></button></div>}
     <section className="drive-step-panel">
       <div className="step-heading"><span className="step-number">01</span><div><span className="section-eyebrow">CHOOSE A SOURCE</span><h2>Find the named folder</h2></div></div>

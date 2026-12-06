@@ -1439,6 +1439,8 @@ html { font-size: 200%; }
 .app-shell .nav-active-dot { background: var(--violet); }
 .overview-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
 .overview-section { margin-bottom: 24px; }
+.drive-intro-dismissible { position: relative; padding-top: 48px; }
+.drive-intro-dismissible .drive-intro-dismiss { position: absolute; top: 8px; right: 8px; min-width: 36px; min-height: 36px; color: var(--ink); }
 .app-shell .dashboard-lower { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 760px) {
   .app-shell .dashboard-intro { flex-direction: column; align-items: stretch; gap: 18px; }
